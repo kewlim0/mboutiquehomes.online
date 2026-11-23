@@ -123,6 +123,26 @@
         .agr-acts button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.7rem; font-weight: 800; padding: 0.5rem; border-radius: 0.75rem; background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
         .agr-acts button.danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
         .agr-acts button:active { transform: scale(0.96); }
+        /* passport photos of a unit: a card in the unit view + a gallery page */
+        .pp-ico.on { background: linear-gradient(135deg, #6366f1, #4338ca); box-shadow: 0 8px 16px -8px rgba(67, 56, 202, 0.8); }
+        .pp-card { background: linear-gradient(135deg, #eef2ff, #e0e7ff); border-color: #c7d2fe; }
+        .pp-card.agr-empty { background: #f8fafc; border: 1.5px dashed #cbd5e1; }
+        .pp-card .agr-go { color: #4f46e5; }
+        .pp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+        .pp-tile { position: relative; aspect-ratio: 1 / 1; border-radius: 0.9rem; overflow: hidden; background: #e2e8f0; border: 1.5px solid #e2e8f0; padding: 0; }
+        .pp-tile img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.35s ease; }
+        .pp-tile img.ld { opacity: 1; }
+        .pp-tile:active { transform: scale(0.97); }
+        .pp-del { position: absolute; top: 0.3rem; right: 0.3rem; width: 1.8rem; height: 1.8rem; border-radius: 999px; background: rgba(15, 23, 42, 0.65); color: #fff; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; border: 0; backdrop-filter: blur(4px); }
+        .pp-del:active { background: #dc2626; }
+        .pp-n { position: absolute; left: 0.3rem; bottom: 0.3rem; font-size: 0.62rem; font-weight: 800; color: #fff; background: rgba(15, 23, 42, 0.6); border-radius: 999px; padding: 0.05rem 0.45rem; }
+        .pp-add { aspect-ratio: 1 / 1; border-radius: 0.9rem; border: 2px dashed #a5b4fc; background: #eef2ff; color: #4f46e5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; font-size: 0.68rem; font-weight: 800; }
+        .pp-add i { font-size: 1.3rem; }
+        .pp-status { margin: 0.75rem 1rem 0; padding: 0.7rem 0.85rem; border-radius: 1rem; background: #eef2ff; border: 1.5px solid #c7d2fe; font-size: 0.74rem; font-weight: 700; color: #3730a3; }
+        .pp-status.bad { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+        .pp-bar { height: 0.45rem; border-radius: 999px; background: #c7d2fe; overflow: hidden; margin-top: 0.5rem; }
+        .pp-bar u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #6366f1, #4338ca); border-radius: 999px; transition: width 0.3s ease; }
+        .pp-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(241, 245, 249, 0), #f1f5f9 35%); }
         .list-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.2rem 0.1rem 0.7rem; }
         .list-title { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #94a3b8; }
         .list-title span { margin-left: 0.3rem; background: #e2e8f0; color: #64748b; border-radius: 999px; padding: 0.05rem 0.5rem; letter-spacing: 0; }
@@ -290,6 +310,19 @@
     <div id="selExtra" class="sel-extra hidden"></div>
 </div>
 <input type="file" id="agrInput" accept="application/pdf,image/jpeg,image/png,image/webp" hidden>
+<input type="file" id="ppInput" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden>
+<!-- passport photos of a unit -->
+<div id="ppSheet" class="sheet hidden">
+    <div class="inner w-full max-w-[480px] mx-auto min-h-screen flex flex-col">
+        <div class="bg-white/95 backdrop-blur-md px-4 py-3 border-b border-slate-200 sticky top-0 z-10 flex items-center gap-2.5">
+            <button onclick="closePassports()" class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center border border-slate-200 text-xs" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            <div class="min-w-0 flex-1"><div class="font-extrabold text-sm truncate">护照照片</div><p id="ppSub" class="text-[11px] text-slate-500 truncate">&nbsp;</p></div>
+        </div>
+        <div id="ppStatus" class="pp-status hidden"></div>
+        <div class="px-4 pt-4 pb-32" id="ppBody"></div>
+    </div>
+    <div class="pp-foot"><div class="w-full max-w-[480px] mx-auto"><button type="button" class="btn btn-green w-full" onclick="pickPassports()"><i class="fa-solid fa-images"></i>添加护照照片（可以一次选很多张）</button></div></div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -493,7 +526,7 @@ function renderUnit(u) {
     const head = `<div class="card p-4 mb-4"><div class="flex items-center justify-between gap-2"><div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Unit details</div><button onclick="openUnit(${u.id})" class="chip gray"><i class="fa-solid fa-pen"></i>Edit</button></div>
         ${info.length ? `<div class="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5">${info.map((r) => `<div class="min-w-0"><div class="text-[10px] font-bold text-slate-400">${r[0]}</div><div class="text-[12.5px] font-bold break-words">${esc(r[1])}</div></div>`).join('')}</div>` : '<div class="text-xs text-slate-400 mt-2">No account numbers yet.</div>'}
         ${u.rentRm ? `<div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs"><span class="font-bold text-slate-500">${esc(rentMode(u.rentMode)) || 'Rent'}${u.rentDue ? ' · ' + esc(u.rentDue.split('\n')[0]) : ''}</span><span class="font-extrabold text-slate-800">${money(u.rentRm).replace('.00', '')}</span></div>` : ''}
-        ${agreementBox(u)}</div>`;
+        ${agreementBox(u)}${passportBox(u)}</div>`;
     if (!bills.length) return head + '<div class="text-center text-slate-400 text-sm py-10">No bills yet. Tap “Bill” to start one.</div>';
     const list = bills.map((b) => {
         const s = stats([b]); const total = sum(b.items);
@@ -572,6 +605,87 @@ async function uploadAgreement(id, file) {
 async function deleteAgreement(id) {
     if (!confirm('删除这份 Tenancy agreement 吗？文件会从服务器上永久删除。')) return;
     try { await trkSaving.run(async () => { await api('DELETE', 'rental-units/' + id + '/agreement'); await reload(); }, '删除中…'); refreshAgreementEditor(id); toast('已删除'); } catch (e) { toast(e.message); }
+}
+
+
+// ---------- passport photos (any number per unit; pick many at once) ----------
+let ppUnit = null, ppBusy = false;
+const ppUrl = (uid, pid, thumb) => '/api/admin/rental-units/' + uid + '/passports/' + pid + (thumb ? '?thumb=1' : '');
+function passportBox(u) {
+    const n = (u.passports || []).length;
+    const sub = n ? `${n} 张 · 点这里查看 / 添加` : '还没有上传 · 点这里选择照片（可多选）';
+    return `<div class="agr-box"><button type="button" class="agr-card pp-card${n ? '' : ' agr-empty'}" onclick="openPassports(${u.id})"><span class="agr-ico pp-ico${n ? ' on' : ''}"><i class="fa-solid fa-passport"></i></span><span class="agr-main"><b>护照照片</b><small>${sub}</small></span><i class="fa-solid ${n ? 'fa-chevron-right' : 'fa-cloud-arrow-up'} agr-go"></i></button></div>`;
+}
+function openPassports(id) {
+    ppUnit = id; renderPassports();
+    sheetShow($('ppSheet')); $('ppSheet').scrollTop = 0; document.body.style.overflow = 'hidden';
+}
+function closePassports() { if (ppBusy && !confirm('还在上传中，现在关闭的话剩下的照片不会上传。确定关闭吗？')) return; sheetHide($('ppSheet')); document.body.style.overflow = ''; ppUnit = null; ppBusy = false; ppStatus(null); }
+function renderPassports() {
+    const u = data.units.find((x) => x.id === ppUnit); if (!u) return;
+    const list = u.passports || [];
+    $('ppSub').textContent = (u.name || '') + (u.clientName ? ' · ' + u.clientName : '') + (list.length ? ' · ' + list.length + ' 张' : '');
+    $('ppBody').innerHTML = list.length
+        ? `<div class="pp-grid">${list.map((p, i) => `<div class="pp-tile" role="button" tabindex="0" onclick="viewPassport(${u.id}, ${p.id})" aria-label="${esc(p.name)}"><img alt="" loading="lazy" src="${ppUrl(u.id, p.id, true)}" onload="this.classList.add('ld')" onerror="this.classList.add('ld')"><span class="pp-n">${i + 1}</span><button type="button" class="pp-del" onclick="event.stopPropagation(); deletePassport(${u.id}, ${p.id})" aria-label="删除"><i class="fa-regular fa-trash-can"></i></button></div>`).join('')}<button type="button" class="pp-add" onclick="pickPassports()"><i class="fa-solid fa-plus"></i>添加</button></div>
+           <p class="text-[11px] text-slate-400 font-semibold mt-3 text-center">点照片可以放大查看 · 照片只有管理员登入后才看得到</p>`
+        : `<button type="button" class="agr-card agr-empty pp-card" style="padding:1.6rem 1rem;justify-content:center;flex-direction:column;text-align:center" onclick="pickPassports()"><span class="agr-ico" style="width:3.2rem;height:3.2rem;font-size:1.4rem"><i class="fa-solid fa-passport"></i></span><span class="agr-main" style="align-items:center"><b style="font-size:0.9rem">还没有护照照片</b><small style="white-space:normal">点这里选择照片，可以一次选好几张</small></span></button>`;
+}
+function viewPassport(uid, pid) {
+    const u = data.units.find((x) => x.id === uid); const p = u && (u.passports || []).find((x) => x.id === pid); if (!p) return;
+    trkPdf.open({ url: ppUrl(uid, pid, false), title: p.name || 'Passport', type: p.type });
+}
+async function deletePassport(uid, pid) {
+    if (!confirm('删除这张护照照片吗？文件会从服务器上永久删除。')) return;
+    try { await trkSaving.run(async () => { await api('DELETE', 'rental-units/' + uid + '/passports/' + pid); await reload(); }, '删除中…'); if (ppUnit === uid) renderPassports(); toast('已删除'); } catch (e) { toast(e.message); }
+}
+function pickPassports() { if (ppBusy) { toast('还在上传中，请稍等'); return; } $('ppInput').click(); }
+// a small JPEG preview made in the browser, so the gallery does not have to download every full-size phone photo
+async function makeThumb(file) {
+    try {
+        let img;
+        try { img = await createImageBitmap(file); }
+        catch (e) { img = await new Promise((ok, no) => { const im = new Image(); const u = URL.createObjectURL(file); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => { URL.revokeObjectURL(u); no(e); }; im.src = u; }); }
+        const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight; if (!w || !h) return null;
+        const k = Math.min(1, 480 / Math.max(w, h));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        if (img.close) img.close();
+        return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.72));
+    } catch (e) { return null; }
+}
+function ppStatus(html, pct, bad) {
+    const el = $('ppStatus');
+    if (html === null) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+    el.classList.remove('hidden'); el.classList.toggle('bad', !!bad);
+    el.innerHTML = html + (pct === undefined ? '' : `<div class="pp-bar"><u style="width:${pct}%"></u></div>`);
+}
+async function uploadPassports(uid, picked) {
+    const files = picked.filter((f) => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
+    if (!files.length) { toast('请选择照片文件'); return; }
+    ppBusy = true; let ok = 0; const fails = [];
+    for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        ppStatus(`上传中 ${i + 1} / ${files.length} · ${esc(f.name)}`, Math.round((i / files.length) * 100));
+        if (f.size > 15 * 1024 * 1024) { fails.push(`${f.name}：超过 15MB（${fmtSize(f.size)}）`); continue; }
+        try {
+            const fd = new FormData(); fd.append('file', f, f.name);
+            const th = await makeThumb(f); if (th) fd.append('thumb', th, 'thumb.jpg');
+            const res = await fetch('/api/admin/rental-units/' + uid + '/passports', { method: 'POST', credentials: 'same-origin', body: fd });
+            const out = await res.json().catch(() => ({}));
+            if (res.status === 401) { location.replace('/admin/?next=%2Ftracker%2Fbill%2F'); return; }
+            if (res.status === 413) throw new Error('太大，服务器没有收下（' + fmtSize(f.size) + '）');
+            if (!res.ok) throw new Error(out.error || '上传失败');
+            ok++;
+            const k = data.units.findIndex((x) => x.id === uid); if (k >= 0 && out.unit) data.units[k] = out.unit;
+            if (ppUnit === uid) renderPassports();                  // each photo appears as soon as it is saved
+        } catch (e) { fails.push(`${f.name}：${e.message}`); }
+    }
+    ppBusy = false;
+    render();                                                      // the count on the unit card
+    if (ppUnit === uid) renderPassports();
+    if (fails.length) ppStatus(`已上传 ${ok} 张，${fails.length} 张没成功：<br>` + fails.map(esc).join('<br>'), undefined, true);
+    else { ppStatus(null); }
+    toast(ok ? `已上传 ${ok} 张护照照片` + (fails.length ? `，${fails.length} 张失败` : '') : '上传失败');
 }
 
 function openUnitView(id) { slideView('fwd', () => { resetSel(); unitId = id; history.pushState({ unit: id }, ''); render(); window.scrollTo(0, 0); }); }
@@ -981,6 +1095,7 @@ async function deleteUnit() {
 }
 
 async function reload() { data = await api('GET', 'rentals'); render(); }
+$('ppInput').addEventListener('change', (e) => { const list = Array.from(e.target.files || []); e.target.value = ''; if (list.length && ppUnit) uploadPassports(ppUnit, list); });
 $('agrInput').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) uploadAgreement(agrTarget, f); });
 history.replaceState({ unit: null }, '');
 // placeholders in the shape of the unit list while it loads

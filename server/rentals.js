@@ -8,6 +8,10 @@ const { HttpError } = require('./validate');
 // Tenancy agreements are private documents: they live in this folder (not under uploads/ or public/), are never served as a
 // plain link, and are only handed out by an admin-only route.
 const AGREEMENT_DIR = path.join(__dirname, '..', 'private-files', 'agreements');
+// Passport photos of the tenants of a unit (several per unit): the same rules, in their own folder. The daily backup already
+// covers everything under private-files/.
+const PASSPORT_DIR = path.join(__dirname, '..', 'private-files', 'passports');
+const MAX_PASSPORTS_PER_UNIT = 40;
 
 // ---------- tables ----------
 let ready = null;
@@ -43,6 +47,19 @@ function ensureRentals() {
           ADD COLUMN agreement_size INT UNSIGNED NULL,
           ADD COLUMN agreement_at TIMESTAMP NULL`);
       }
+      // passport photos: any number per unit; they go away with the unit (the files are removed by deleteUnit)
+      await pool.query(`CREATE TABLE IF NOT EXISTS rental_passports (
+        id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        unit_id    INT UNSIGNED NOT NULL,
+        file       VARCHAR(80)  NOT NULL,
+        thumb_file VARCHAR(90)  NULL,
+        name       VARCHAR(200) NOT NULL DEFAULT '',
+        type       VARCHAR(60)  NOT NULL,
+        size       INT UNSIGNED NOT NULL DEFAULT 0,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        KEY idx_passports_unit (unit_id),
+        CONSTRAINT fk_passports_unit FOREIGN KEY (unit_id) REFERENCES rental_units(id) ON DELETE CASCADE
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`);
       await pool.query(`CREATE TABLE IF NOT EXISTS rental_tenants (
         id         INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
         unit_id    INT UNSIGNED NULL,
@@ -188,7 +205,9 @@ const mapUnit = (r) => ({
   ownerAcc: r.owner_acc || '', notes: r.notes || '',
   // only what the page needs: never the file's place on disk
   agreement: r.agreement_file ? { name: r.agreement_name, type: r.agreement_type, size: r.agreement_size, at: r.agreement_at } : null,
+  passports: [],     // filled in by listAll / oneUnit
 });
+const mapPassport = (r) => ({ id: r.id, name: r.name, type: r.type, size: r.size, at: r.created_at, thumb: !!r.thumb_file });
 const mapTenant = (r) => ({
   id: r.id, unitId: r.unit_id, name: r.name, fullName: r.full_name, passport: r.passport, email: r.email, phone: r.phone, notes: r.notes || '',
 });
@@ -205,14 +224,22 @@ async function listAll() {
   const [items] = await pool.query('SELECT * FROM rental_bill_items ORDER BY bill_id ASC, sort_order ASC, id ASC');
   const byBill = new Map();
   for (const it of items) { if (!byBill.has(it.bill_id)) byBill.set(it.bill_id, []); byBill.get(it.bill_id).push(mapItem(it)); }
+  const [passports] = await pool.query('SELECT id, unit_id, name, type, size, thumb_file, created_at FROM rental_passports ORDER BY id ASC');
+  const byUnit = new Map();
+  for (const p of passports) { if (!byUnit.has(p.unit_id)) byUnit.set(p.unit_id, []); byUnit.get(p.unit_id).push(mapPassport(p)); }
   return {
-    units: units.map(mapUnit),
+    units: units.map((r) => ({ ...mapUnit(r), passports: byUnit.get(r.id) || [] })),
     tenants: tenants.map(mapTenant),
     bills: bills.map((b) => ({ id: b.id, unitId: b.unit_id, billDate: b.bill_date, received: !!b.received, notes: b.notes, items: byBill.get(b.id) || [] })),
   };
 }
 
-async function oneUnit(unitId) { const [[r]] = await pool.query('SELECT * FROM rental_units WHERE id = ?', [unitId]); return r ? mapUnit(r) : null; }
+async function oneUnit(unitId) {
+  const [[r]] = await pool.query('SELECT * FROM rental_units WHERE id = ?', [unitId]);
+  if (!r) return null;
+  const [pp] = await pool.query('SELECT id, unit_id, name, type, size, thumb_file, created_at FROM rental_passports WHERE unit_id = ? ORDER BY id ASC', [unitId]);
+  return { ...mapUnit(r), passports: pp.map(mapPassport) };
+}
 async function oneTenant(tid) { const [[r]] = await pool.query('SELECT * FROM rental_tenants WHERE id = ?', [tid]); return r ? mapTenant(r) : null; }
 async function oneBill(bid) {
   const [[b]] = await pool.query("SELECT id, unit_id, DATE_FORMAT(bill_date, '%Y-%m-%d') AS bill_date, received, notes FROM rental_bills WHERE id = ?", [bid]);
@@ -238,9 +265,38 @@ async function updateUnit(unitId, u) {
 async function deleteUnit(unitId) {
   await ensureRentals();
   const old = await agreementRow(unitId);
+  const [pp] = await pool.query('SELECT file, thumb_file FROM rental_passports WHERE unit_id = ?', [unitId]);   // the rows go with the unit (ON DELETE CASCADE)
   const [res] = await pool.query('DELETE FROM rental_units WHERE id = ?', [unitId]);
   if (res.affectedRows && old && old.agreement_file) fs.unlink(path.join(AGREEMENT_DIR, old.agreement_file), () => {});   // the contract goes with the unit
+  if (res.affectedRows) for (const f of pp) { removePassportFiles(f); }                                                   // and so do the passport photos
   return res.affectedRows > 0;
+}
+
+// ---------- passport photos ----------
+function removePassportFiles(row) {
+  for (const f of [row.file, row.thumb_file]) if (f) fs.unlink(path.join(PASSPORT_DIR, path.basename(f)), () => {});
+}
+async function passportCount(unitId) { const [[r]] = await pool.query('SELECT COUNT(*) AS n FROM rental_passports WHERE unit_id = ?', [unitId]); return r.n; }
+// store a photo that is already in PASSPORT_DIR under its final name(s)
+async function addPassport(unitId, f) {
+  await ensureRentals();
+  if (!(await agreementRow(unitId))) return null;
+  await pool.query('INSERT INTO rental_passports (unit_id, file, thumb_file, name, type, size) VALUES (?,?,?,?,?,?)', [unitId, f.file, f.thumb || null, f.name, f.type, f.size]);
+  return oneUnit(unitId);
+}
+async function getPassport(unitId, pid) {
+  await ensureRentals();
+  const [[r]] = await pool.query('SELECT file, thumb_file, name, type FROM rental_passports WHERE id = ? AND unit_id = ?', [pid, unitId]);
+  if (!r) return null;
+  return { file: path.join(PASSPORT_DIR, path.basename(r.file)), thumb: r.thumb_file ? path.join(PASSPORT_DIR, path.basename(r.thumb_file)) : null, name: r.name, type: r.type };
+}
+async function deletePassport(unitId, pid) {
+  await ensureRentals();
+  const [[r]] = await pool.query('SELECT file, thumb_file FROM rental_passports WHERE id = ? AND unit_id = ?', [pid, unitId]);
+  if (!r) return null;
+  await pool.query('DELETE FROM rental_passports WHERE id = ? AND unit_id = ?', [pid, unitId]);
+  removePassportFiles(r);
+  return oneUnit(unitId);
 }
 
 // ---------- tenancy agreement file ----------
@@ -375,6 +431,7 @@ async function importAll(data) {
 
 module.exports = {
   ensureRentals, listAll, unit, tenant, bill, AGREEMENT_DIR, setAgreement, clearAgreement, getAgreement, agreementRow,
+  PASSPORT_DIR, MAX_PASSPORTS_PER_UNIT, passportCount, addPassport, getPassport, deletePassport,
   createUnit, updateUnit, deleteUnit, createTenant, updateTenant, deleteTenant,
   createBill, updateBill, deleteBill, setItemStatus, setBillReceived, importAll,
 };

@@ -386,6 +386,61 @@ admin.delete('/rental-units/:id/agreement', wrap(async (req, res) => {
   unit ? res.json({ unit }) : notFound(res);
 }));
 
+// Passport photos of a unit: any number per unit (the page sends them one after the other, several at once from the photo picker).
+// Admin only; stored in private-files/passports (not under uploads/ or public/) and only handed out by the routes below.
+fs.mkdirSync(rentals.PASSPORT_DIR, { recursive: true });
+const passportUpload = multer({
+  storage: multer.diskStorage({
+    destination: rentals.PASSPORT_DIR,
+    filename: (req, file, cb) => cb(null, crypto.randomBytes(18).toString('hex') + (file.fieldname === 'thumb' ? '.thumb.tmp' : '.tmp')),
+  }),
+  limits: { fileSize: 15 * 1024 * 1024, files: 2 },
+}).fields([{ name: 'file', maxCount: 1 }, { name: 'thumb', maxCount: 1 }]);   // thumb = a small JPEG made by the browser so the gallery loads fast
+admin.post('/rental-units/:id/passports', (req, res, next) => {
+  if (REMOTE_DB) return res.status(403).json({ error: '当前连接的是线上数据库，本地不能上传护照照片（文件只会存在你的电脑里）。请到线上后台上传。' });
+  next();
+}, passportUpload, wrap(async (req, res) => {
+  const unitId = idParam(req);
+  const f = req.files && req.files.file && req.files.file[0];
+  const t = req.files && req.files.thumb && req.files.thumb[0];
+  const dropAll = () => { for (const x of [f, t]) if (x) fs.unlink(x.path, () => {}); };
+  if (!f) { dropAll(); return res.status(400).json({ error: '没有收到照片' }); }
+  const kind = detectAgreementType(f.path);
+  if (!kind || kind.ext === 'pdf') { dropAll(); return res.status(400).json({ error: '护照只支持 JPG / PNG / WebP 照片（iPhone 的 HEIC 请先改成「兼容性最佳」或转成 JPG）' }); }
+  if (!(await rentals.agreementRow(unitId))) { dropAll(); return notFound(res); }
+  if ((await rentals.passportCount(unitId)) >= rentals.MAX_PASSPORTS_PER_UNIT) { dropAll(); return res.status(400).json({ error: `每个单位最多 ${rentals.MAX_PASSPORTS_PER_UNIT} 张护照照片` }); }
+  const base = f.filename.replace(/\.tmp$/, '');
+  const finalName = base + '.' + kind.ext;
+  fs.renameSync(f.path, path.join(rentals.PASSPORT_DIR, finalName));
+  // the thumbnail must really be a small JPEG, otherwise it is simply dropped and the gallery falls back to the full photo
+  let thumbName = null;
+  if (t) {
+    let ok = false;
+    try { const fd = fs.openSync(t.path, 'r'); const b = Buffer.alloc(3); fs.readSync(fd, b, 0, 3, 0); fs.closeSync(fd); ok = t.size <= 400 * 1024 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff; } catch (e) { ok = false; }
+    if (ok) { thumbName = base + '.thumb.jpg'; fs.renameSync(t.path, path.join(rentals.PASSPORT_DIR, thumbName)); } else fs.unlink(t.path, () => {});
+  }
+  let name = Buffer.from(f.originalname || '', 'latin1').toString('utf8').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').trim().slice(0, 150) || ('passport.' + kind.ext);
+  if (!/\.[A-Za-z0-9]{2,5}$/.test(name)) name += '.' + kind.ext;
+  const unit = await rentals.addPassport(unitId, { file: finalName, thumb: thumbName, name, type: kind.type, size: f.size });
+  res.status(201).json({ unit });
+}));
+admin.get('/rental-units/:id/passports/:pid', wrap(async (req, res) => {
+  const pid = Number.parseInt(req.params.pid, 10);
+  const p = Number.isInteger(pid) && pid > 0 ? await rentals.getPassport(idParam(req), pid) : null;
+  if (!p) return notFound(res);
+  const useThumb = req.query.thumb === '1' && p.thumb && fs.existsSync(p.thumb);
+  const file = useThumb ? p.thumb : p.file;
+  if (!fs.existsSync(file)) return notFound(res);
+  noStore(res);
+  res.set({ 'Content-Type': useThumb ? 'image/jpeg' : p.type, 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(p.name)}`, 'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'" });
+  res.sendFile(file);
+}));
+admin.delete('/rental-units/:id/passports/:pid', wrap(async (req, res) => {
+  const pid = Number.parseInt(req.params.pid, 10);
+  const unit = Number.isInteger(pid) && pid > 0 ? await rentals.deletePassport(idParam(req), pid) : null;
+  unit ? res.json({ unit }) : notFound(res);
+}));
+
 // Floor-plan PDFs of an Upcoming Listing project: upload (PDF only), view, remove. Admin only; the files are not reachable any other way.
 fs.mkdirSync(upcoming.FLOORPLAN_DIR, { recursive: true });
 const floorplanUpload = multer({
@@ -694,7 +749,7 @@ app.use((req, res) => {
 // ---------- errors ----------
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError) {
-    return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? (/\/upload-video$/.test(req.path) ? '视频不能超过 300MB' : /\/(agreement|files)$/.test(req.path) ? '文件不能超过 20MB' : '图片不能超过 6MB') : '上传失败' });
+    return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? (/\/upload-video$/.test(req.path) ? '视频不能超过 300MB' : /\/(agreement|files)$/.test(req.path) ? '文件不能超过 20MB' : /\/passports$/.test(req.path) ? '每张照片不能超过 15MB' : '图片不能超过 6MB') : '上传失败' });
   }
   if (err instanceof v.HttpError) return res.status(err.status).json({ error: err.message });
   console.error(err);
