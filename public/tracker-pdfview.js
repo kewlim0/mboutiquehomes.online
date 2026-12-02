@@ -2,7 +2,8 @@
 // A page inside the app with an X: the browser's own PDF page has no way back in an installed app.
 // pdf.js draws the pages itself (same on iPhone and Android) and is only downloaded when the first PDF is opened.
 // A page is drawn while it is near the screen and freed when it is far away. Pinch with two fingers to zoom.
-// Use:  trkPdf.open({ url, title, type })   (type: the MIME type; image/* is shown as a photo, anything else as a PDF)
+// Use:  trkPdf.open({ url, title, type, share, fileName })   (type: the MIME type; image/* is shown as a photo, anything else as a PDF;
+//        share: true adds a green button that forwards the file itself (WhatsApp, email…) through the phone's share sheet)
 (() => {
 'use strict';
 const PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -11,12 +12,13 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let built = false, closedByPop = false, prevOverflow = '';
 function build() {
     if (built) return; built = true;
-    const st = document.createElement('style'); st.textContent = ".pdfv { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: #0f172a; font-family: inherit; }\n.pdfv.hidden { display: none; }\n.pdfv-bar { display: flex; align-items: center; gap: 0.5rem; padding: max(0.6rem, env(safe-area-inset-top)) 0.7rem 0.6rem; background: #0f172a; color: #fff; }\n.pdfv-bar button { width: 2.4rem; height: 2.4rem; border: 0; border-radius: 0.85rem; display: grid; place-items: center; flex-shrink: 0; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }\n.pdfv-bar button:active { background: rgba(255, 255, 255, 0.24); }\n.pdfv-bar #pdfvZoom { width: auto; min-width: 3.2rem; padding: 0 0.5rem; font-size: 0.72rem; }\n.pdfv-title { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pdfv-main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }\n.pdfv-body { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; background: #334155; padding: 0.5rem 0.5rem max(0.8rem, env(safe-area-inset-bottom)); }\n.pdfv-pages { display: flex; flex-direction: column; align-items: center; width: max-content; min-width: 100%; gap: 0.5rem; }\n.pdfv-page { position: relative; flex-shrink: 0; background: #fff; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.6); }\n.pdfv-page canvas, .pdfv-page img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }\n.pdfv-msg { padding: 3rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; line-height: 1.9; color: #e2e8f0; }\n.pdfv-msg a { color: #86efac; font-weight: 800; }\n.pdfv-load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; background: #334155; color: #e2e8f0; font-size: 0.78rem; font-weight: 700; }\n.pdfv-load.hidden { display: none; }\n.pdfv-track { width: min(70vw, 18rem); height: 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }\n.pdfv-fill { height: 100%; width: 0; border-radius: 999px; background: #22c55e; transition: width 0.15s linear; }\n.pdfv-load.ind .pdfv-fill { width: 38%; transition: none; animation: pdfvInd 1.1s ease-in-out infinite; }\n@keyframes pdfvInd { 0% { transform: translateX(-110%); } 100% { transform: translateX(270%); } }\n"; document.head.appendChild(st);
-    document.body.insertAdjacentHTML('beforeend', "<div id=\"pdfv\" class=\"pdfv hidden\" role=\"dialog\" aria-modal=\"true\" aria-label=\"\u9884\u89c8\"><div class=\"pdfv-bar\"><button type=\"button\" id=\"pdfvClose\" aria-label=\"\u5173\u95ed\u9884\u89c8\"><i class=\"fa-solid fa-xmark\"></i></button><div class=\"pdfv-title\" id=\"pdfvTitle\"></div><button type=\"button\" id=\"pdfvOut\" aria-label=\"\u7f29\u5c0f\"><i class=\"fa-solid fa-minus\"></i></button><button type=\"button\" id=\"pdfvZoom\" aria-label=\"\u6062\u590d 100%\">100%</button><button type=\"button\" id=\"pdfvIn\" aria-label=\"\u653e\u5927\"><i class=\"fa-solid fa-plus\"></i></button></div><div class=\"pdfv-main\"><div class=\"pdfv-body\" id=\"pdfvBody\"></div><div class=\"pdfv-load hidden\" id=\"pdfvLoad\"><div class=\"pdfv-track\"><div class=\"pdfv-fill\" id=\"pdfvFill\"></div></div><div id=\"pdfvPct\">0%</div></div></div></div>\n");
+    const st = document.createElement('style'); st.textContent = ".pdfv { position: fixed; inset: 0; z-index: 2000; display: flex; flex-direction: column; background: #0f172a; font-family: inherit; }\n.pdfv.hidden { display: none; }\n.pdfv-bar { display: flex; align-items: center; gap: 0.5rem; padding: max(0.6rem, env(safe-area-inset-top)) 0.7rem 0.6rem; background: #0f172a; color: #fff; }\n.pdfv-bar button { width: 2.4rem; height: 2.4rem; border: 0; border-radius: 0.85rem; display: grid; place-items: center; flex-shrink: 0; background: rgba(255, 255, 255, 0.12); color: #fff; font-size: 0.95rem; font-weight: 800; cursor: pointer; -webkit-tap-highlight-color: transparent; }\n.pdfv-bar button:active { background: rgba(255, 255, 255, 0.24); }\n.pdfv-bar button.hidden { display: none; }\n.pdfv-bar #pdfvShare { background: #16a34a; }\n.pdfv-bar #pdfvShare:active { background: #15803d; }\n.pdfv-bar #pdfvZoom { width: auto; min-width: 3.2rem; padding: 0 0.5rem; font-size: 0.72rem; }\n.pdfv-title { flex: 1; min-width: 0; font-size: 0.85rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.pdfv-main { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }\n.pdfv-body { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-x pan-y; background: #334155; padding: 0.5rem 0.5rem max(0.8rem, env(safe-area-inset-bottom)); }\n.pdfv-pages { display: flex; flex-direction: column; align-items: center; width: max-content; min-width: 100%; gap: 0.5rem; }\n.pdfv-page { position: relative; flex-shrink: 0; background: #fff; box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.6); }\n.pdfv-page canvas, .pdfv-page img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }\n.pdfv-msg { padding: 3rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; line-height: 1.9; color: #e2e8f0; }\n.pdfv-msg a { color: #86efac; font-weight: 800; }\n.pdfv-load { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; background: #334155; color: #e2e8f0; font-size: 0.78rem; font-weight: 700; }\n.pdfv-load.hidden { display: none; }\n.pdfv-track { width: min(70vw, 18rem); height: 0.5rem; border-radius: 999px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }\n.pdfv-fill { height: 100%; width: 0; border-radius: 999px; background: #22c55e; transition: width 0.15s linear; }\n.pdfv-load.ind .pdfv-fill { width: 38%; transition: none; animation: pdfvInd 1.1s ease-in-out infinite; }\n@keyframes pdfvInd { 0% { transform: translateX(-110%); } 100% { transform: translateX(270%); } }\n"; document.head.appendChild(st);
+    document.body.insertAdjacentHTML('beforeend', "<div id=\"pdfv\" class=\"pdfv hidden\" role=\"dialog\" aria-modal=\"true\" aria-label=\"\u9884\u89c8\"><div class=\"pdfv-bar\"><button type=\"button\" id=\"pdfvClose\" aria-label=\"\u5173\u95ed\u9884\u89c8\"><i class=\"fa-solid fa-xmark\"></i></button><div class=\"pdfv-title\" id=\"pdfvTitle\"></div><button type=\"button\" id=\"pdfvShare\" class=\"hidden\" aria-label=\"\u8f6c\u53d1 / \u5206\u4eab\"><i class=\"fa-solid fa-share-nodes\"></i></button><button type=\"button\" id=\"pdfvOut\" aria-label=\"\u7f29\u5c0f\"><i class=\"fa-solid fa-minus\"></i></button><button type=\"button\" id=\"pdfvZoom\" aria-label=\"\u6062\u590d 100%\">100%</button><button type=\"button\" id=\"pdfvIn\" aria-label=\"\u653e\u5927\"><i class=\"fa-solid fa-plus\"></i></button></div><div class=\"pdfv-main\"><div class=\"pdfv-body\" id=\"pdfvBody\"></div><div class=\"pdfv-load hidden\" id=\"pdfvLoad\"><div class=\"pdfv-track\"><div class=\"pdfv-fill\" id=\"pdfvFill\"></div></div><div id=\"pdfvPct\">0%</div></div></div></div>\n");
     $('pdfvClose').addEventListener('click', () => closePdf(false));
     $('pdfvIn').addEventListener('click', () => pdfZoom(1));
     $('pdfvOut').addEventListener('click', () => pdfZoom(-1));
     $('pdfvZoom').addEventListener('click', () => pdfZoom(0));
+    $('pdfvShare').addEventListener('click', shareFile);
     pinch();
 }
 let pdfJsLoading = null;
@@ -31,7 +33,7 @@ function loadPdfJs() {
     return pdfJsLoading;
 }
 const ZMIN = 1, ZMAX = 5;
-const PV = { doc: null, token: 0, zoom: 1, pages: [], io: null };
+const PV = { doc: null, token: 0, zoom: 1, pages: [], io: null, file: null, name: '' };
 function pdfFree(p) {
     if (p.task) { try { p.task.cancel(); } catch (e) { /* already done */ } p.task = null; }
     p.drawn = false; p.stale = false; const c = p.div.firstChild; if (c) { c.width = 0; c.height = 0; c.remove(); }
@@ -111,9 +113,23 @@ async function download(url, my, onFrac) {   // the file as bytes, reporting how
     const bytes = new Uint8Array(got); let o = 0; for (const c of parts) { bytes.set(c, o); o += c.length; }
     return { bytes, type };
 }
+// forward the file that is on screen: the phone's share sheet (WhatsApp, Telegram, email…), a download where there is none
+const EXT = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic' };
+async function shareFile() {
+    if (!PV.file) return;
+    const type = PV.file.type, ext = EXT[type] || '';
+    let name = (PV.name || 'file').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'file';
+    if (ext && !name.toLowerCase().endsWith(ext) && !(ext === '.jpg' && /\.jpe?g$/i.test(name))) name += ext;
+    const file = new File([PV.file.bytes], name, { type });
+    try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }    // closed the share sheet
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 async function openPdf(opts) {
     build();
-    const my = ++PV.token; PV.zoom = 1; $('pdfvZoom').textContent = '100%'; $('pdfvTitle').textContent = opts.title || '';
+    const my = ++PV.token; PV.zoom = 1; PV.file = null; PV.name = opts.fileName || opts.title || ''; $('pdfvShare').classList.add('hidden'); $('pdfvZoom').textContent = '100%'; $('pdfvTitle').textContent = opts.title || '';
     const body = $('pdfvBody'); body.innerHTML = ''; body.scrollTop = 0; body.scrollLeft = 0; setProgress(null);
     if ($('pdfv').classList.contains('hidden')) prevOverflow = document.body.style.overflow;
     $('pdfv').classList.remove('hidden'); document.body.style.overflow = 'hidden';
@@ -122,6 +138,8 @@ async function openPdf(opts) {
         const wantImage = /^image\//.test(opts.type || '');
         const [lib, file] = await Promise.all([wantImage ? null : loadPdfJs(), download(opts.url, my, setProgress)]);
         if (my !== PV.token || !file) return;
+        if (opts.share) { PV.file = { bytes: file.bytes.slice(),   // a copy: pdf.js hands the original over to its worker
+            type: (file.type || opts.type || '').split(';')[0].trim() || (wantImage ? 'image/jpeg' : 'application/pdf') }; $('pdfvShare').classList.remove('hidden'); }
         const isImage = wantImage || /^image\//.test(file.type);
         PV.pages = []; body.innerHTML = '<div class="pdfv-pages" id="pdfvPages"></div>'; const wrap = $('pdfvPages');
         if (isImage) {
@@ -154,7 +172,7 @@ function closePdf(fromPopstate) {
     if (!built || $('pdfv').classList.contains('hidden')) return;
     PV.token++; if (PV.io) { PV.io.disconnect(); PV.io = null; }
     PV.pages.forEach((p) => { pdfFree(p); if (p.blobUrl) URL.revokeObjectURL(p.blobUrl); }); PV.pages = []; if (PV.doc) { PV.doc.destroy(); PV.doc = null; }
-    $('pdfv').classList.add('hidden'); $('pdfvBody').innerHTML = ''; hideProgress();
+    PV.file = null; $('pdfv').classList.add('hidden'); $('pdfvBody').innerHTML = ''; hideProgress();
     document.body.style.overflow = prevOverflow;
     if (!fromPopstate && history.state && history.state.pdfv) history.back();
 }
