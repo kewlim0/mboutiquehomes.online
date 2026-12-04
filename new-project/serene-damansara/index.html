@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Serene Bungalow & Semi-D · Brand-New Homes in Petaling Jaya</title>
+<meta name="description" content="Brand-new gated & guarded Semi-D and Bungalow homes in PJ, 5 minutes to Subang Airport. Only 139 units. Showroom unit now open for viewing.">
+<meta property="og:title" content="Serene Bungalow & Semi-D · Petaling Jaya">
+<meta property="og:description" content="Only 139 units. Semi-D from RM4 million, Bungalow from RM8 million. Book a private viewing.">
+<meta property="og:image" content="img/showroom.jpg">
+<meta name="theme-color" content="#0f2a22">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0f2a22; --green2:#17382d; --ivory:#f7f2e8; --paper:#fffdf8; --gold:#c4a15a; --gold2:#e3c987;
+  --ink:#1b2420; --mute:#5d6a63; --line:#e6dfcf; --wa:#25d366;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif; --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{background:#091a15}
+body{font-family:var(--sans);color:var(--ink);background:radial-gradient(1200px 700px at 50% -10%,#1d4a3a 0%,#091a15 60%) fixed;line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+.phone{--w:430px;position:relative;width:min(var(--w),100%);margin-inline:auto;background:var(--paper);overflow:hidden;min-height:100svh;padding-bottom:78px;isolation:isolate}
+@media(min-width:480px){.phone{box-shadow:0 0 0 1px #ffffff14,0 40px 120px #000a}}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:100%;padding-inline:22px;margin-inline:auto}
+h1,h2,h3,.fact b,.price b,.time b,.sticky b,.logo{font-variant-numeric:lining-nums}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;letter-spacing:-.01em}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 28px;border-radius:99px;font-weight:600;font-size:15.5px;
+  transition:transform .2s,box-shadow .2s,background .2s;-webkit-tap-highlight-color:transparent;cursor:pointer;border:0;font-family:inherit}
+.btn:active{transform:scale(.97)}
+.btn.wa{background:var(--wa);color:#05361a;box-shadow:0 10px 28px #25d36640}
+.btn.wa:hover{box-shadow:0 14px 34px #25d36660;transform:translateY(-2px)}
+.btn.ghost{background:#ffffff1c;color:#fff;border:1px solid #ffffff55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn svg{width:20px;height:20px;flex:none}
+
+/* top bar */
+.top{position:fixed;top:0;left:50%;width:min(430px,100%);transform:translateX(-50%);z-index:50;transition:background .3s,box-shadow .3s}
+.top.solid{background:#0f2a22ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 #ffffff14}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--serif);font-size:26px;font-weight:700;color:#fff;letter-spacing:.02em}
+.logo b{color:var(--gold2);font-weight:700}
+.top .btn{height:42px;padding:0 18px;font-size:14px}
+
+/* hero */
+.hero{position:relative;min-height:min(100svh,880px);display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--green)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.04);animation:zoom 14s ease-out forwards}
+@keyframes zoom{to{transform:scale(1)}}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0f2a2299 0%,#0f2a2200 28%,#0f2a2288 62%,#0f2a22f2 100%)}
+.hero .wrap{position:relative;z-index:2;padding:120px 22px 48px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff40;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;margin-bottom:20px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 0 #e3c98799;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 9px #e3c98700}100%{box-shadow:0 0 0 0 #e3c98700}}
+.hero h1{font-size:min(11.5vw,50px);max-width:11em}
+.hero h1 em{font-style:italic;color:var(--gold2);font-weight:500}
+.hero p.lead{margin-top:18px;max-width:34em;font-size:min(4.2vw,18px);color:#ffffffd9}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+
+/* facts */
+.facts{background:var(--green);color:#fff}
+.facts .wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:#ffffff1a}
+.fact{background:var(--green);padding:26px 18px;text-align:center}
+.fact b{display:block;font-family:var(--serif);font-size:min(6.6vw,28px);white-space:nowrap;color:var(--gold2);font-weight:600;line-height:1}
+.fact span{display:block;margin-top:8px;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#ffffffb0}
+.fact:last-child{grid-column:1/-1}
+
+
+section{padding:68px 0}
+.head{max-width:640px;margin-bottom:38px}
+.head h2{font-size:min(9.6vw,40px);margin-top:10px}
+.head p{margin-top:14px;color:var(--mute);font-size:17px}
+
+/* homes */
+.homes{background:var(--ivory)}
+.cards{display:grid;gap:22px}
+
+.card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px #0f2a2214;border:1px solid var(--line);display:flex;flex-direction:column}
+.card .ph{aspect-ratio:4/3;overflow:hidden}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.card:hover .ph img{transform:scale(1.05)}
+.card .bd{padding:26px 24px 28px;display:flex;flex-direction:column;gap:14px;flex:1}
+.card h3{font-size:36px}
+.price{display:flex;align-items:baseline;gap:8px;color:var(--green)}
+.price small{font-size:13px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.price b{font-family:var(--serif);font-size:34px;font-weight:700}
+.card ul{list-style:none;display:grid;gap:9px;color:var(--mute);font-size:15px}
+.card li{display:flex;gap:10px}
+.card li:before{content:"";flex:none;width:7px;height:7px;margin-top:9px;border-radius:50%;background:var(--gold)}
+.card .btn{margin-top:auto;height:50px;background:var(--green);color:#fff}
+.card .btn:hover{background:var(--green2)}
+
+/* lifestyle */
+.life .grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+.life figure{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;background:var(--green)}
+.life figure:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.life img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.life figure:hover img{transform:scale(1.05)}
+.life figcaption{position:absolute;inset:auto 0 0 0;padding:44px 16px 16px;background:linear-gradient(0deg,#0f2a22cc,#0f2a2200);color:#fff;font-family:var(--serif);font-size:22px;font-weight:600}
+
+
+/* video */
+.tour{background:var(--green);color:#fff}
+.tour .wrap{display:grid;gap:34px;align-items:center}
+
+.tour .head p{color:#ffffffb8}
+.tour video{width:100%;border-radius:26px;background:#000;box-shadow:0 30px 70px #0008;aspect-ratio:3/4;object-fit:cover}
+.vwrap{position:relative;max-width:340px;margin-inline:auto;width:100%}
+.vplay{position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;background:#fffffff0;display:grid;place-items:center;cursor:pointer;border:0;transition:transform .2s,opacity .3s}
+.vplay:active{transform:scale(.94)}
+.vplay svg{width:30px;height:30px;margin-left:4px}
+.vwrap.playing .vplay{opacity:0;pointer-events:none}
+
+/* location */
+.loc .wrap{display:grid;gap:34px;align-items:center}
+
+.loc img{border-radius:var(--r);aspect-ratio:4/3;object-fit:cover;width:100%;box-shadow:0 18px 50px #0f2a2220}
+.times{display:grid;gap:12px;margin-top:22px}
+.time{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.time b{font-family:var(--serif);font-size:32px;color:var(--green);min-width:62px;line-height:1}
+.time b small{font-size:15px;color:var(--mute);font-family:var(--sans);font-weight:500}
+.time span{color:var(--mute)}
+
+/* why */
+.why{background:var(--ivory)}
+.pts{display:grid;gap:16px}
+
+.pt{padding:26px 24px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+.pt i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--green);color:var(--gold2);margin-bottom:16px}
+.pt i svg{width:23px;height:23px}
+.pt h3{font-size:26px;margin-bottom:6px}
+.pt p{color:var(--mute);font-size:15px}
+
+/* book */
+.book{background:var(--green);color:#fff;position:relative;overflow:hidden}
+.book:before{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(#c4a15a33,#c4a15a00 70%)}
+.book .wrap{position:relative;display:grid;gap:36px}
+
+.book .head p{color:#ffffffb8}
+.steps{list-style:none;display:grid;gap:14px;margin-top:24px;counter-reset:s}
+.steps li{display:flex;gap:14px;align-items:flex-start;color:#ffffffd0}
+.steps li:before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:14px}
+form{background:#fff;color:var(--ink);padding:26px 22px;border-radius:24px;box-shadow:0 30px 70px #0006;display:grid;gap:14px}
+form h3{font-size:30px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+input,select{height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 4px #c4a15a26}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{margin:0}
+.seg span{display:grid;place-items:center;height:50px;border-radius:14px;border:1.5px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;transition:all .2s;text-align:center;line-height:1.2}
+.seg input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+form .btn{width:100%;margin-top:4px}
+form small{display:block;text-align:center;color:var(--mute);font-size:12.5px}
+
+/* faq */
+.faq .wrap{max-width:780px}
+details{border-bottom:1px solid var(--line);padding:20px 0}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;font-family:var(--serif);font-size:24px;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";font-family:var(--sans);font-weight:400;color:var(--gold);font-size:28px;line-height:1;transition:transform .25s}
+details[open] summary:after{transform:rotate(45deg)}
+details p{margin-top:12px;color:var(--mute)}
+
+footer{background:#0a1e18;color:#ffffff99;padding:44px 0 30px;font-size:13px}
+footer .logo{display:block;margin-bottom:12px}
+footer p{max-width:760px;margin-top:10px}
+
+/* sticky CTA */
+.sticky{position:fixed;bottom:0;left:50%;width:min(430px,100%);z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffffff2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line),0 -10px 30px #0001;display:flex;gap:10px;align-items:center;transform:translate(-50%,110%);transition:transform .4s}
+.sticky.show{transform:translate(-50%,0)}
+.sticky div{flex:1;line-height:1.25}
+.sticky b{font-family:var(--serif);font-size:20px;color:var(--green);display:block}
+.sticky span{font-size:12.5px;color:var(--mute)}
+.sticky .btn{height:48px;padding:0 20px;font-size:14.5px}
+
+
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero>img{animation:none;transform:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="phone" id="app">
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#">Serene<b>.</b></a>
+    <a class="btn wa" href="#book" data-wa>
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.6L1 23l5.5-1.4A11.8 11.8 0 0 0 12 23c6.5 0 11.8-5.300 11.800-11.800 0-3.100-1.200-6.100-3.300-8.200zM12 21a9.700 9.700 0 0 1-5-1.400l-.4-.2-3.300.9.9-3.200-.2-.4A9.700 9.700 0 1 1 12 21zm5.300-7.300c-.3-.1-1.700-.8-2-.9s-.5-.1-.7.100-.8.900-.9 1.100-.3.200-.6 0a8 8 0 0 1-4-3.500c-.3-.5.300-.5.800-1.600.1-.2 0-.4 0-.5l-.9-2.200c-.2-.6-.5-.5-.7-.5h-.6a1.200 1.200 0 0 0-.9.400 3.700 3.700 0 0 0-1.100 2.700 6.400 6.400 0 0 0 1.300 3.400 14.700 14.700 0 0 0 5.600 4.900c2.100.9 2.900 1 4 .8a3.300 3.300 0 0 0 2.200-1.500 2.700 2.700 0 0 0 .2-1.500c-.1-.1-.3-.2-.6-.3z"/></svg>
+      WhatsApp
+    </a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" style="padding:0">
+  <img src="img/showroom.jpg" alt="Serene Bungalow at dusk" fetchpriority="high">
+  <div class="wrap">
+    <div class="badge"><i></i> Showroom unit now open for viewing</div>
+    <h1>Brand-new <em>Semi-D & Bungalow</em> living in PJ</h1>
+    <p class="lead">Gated &amp; guarded resort-style homes, just 5 minutes from Subang Airport. Only 139 units in the entire development.</p>
+    <div class="cta">
+      <a class="btn wa" href="#book" data-wa>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.6L1 23l5.5-1.4A11.8 11.8 0 0 0 12 23c6.5 0 11.8-5.300 11.800-11.800 0-3.100-1.200-6.100-3.300-8.200zM12 21a9.700 9.700 0 0 1-5-1.400l-.4-.2-3.300.9.9-3.200-.2-.4A9.700 9.700 0 1 1 12 21z"/></svg>
+        Book a private viewing
+      </a>
+      <a class="btn ghost" href="#homes">See the homes</a>
+    </div>
+  </div>
+</section>
+
+<!-- FACTS -->
+<div class="facts">
+  <div class="wrap">
+    <div class="fact rv"><b>139</b><span>Exclusive units</span></div>
+    <div class="fact rv"><b>RM4M</b><span>Semi-D from</span></div>
+    <div class="fact rv"><b>RM8M</b><span>Bungalow from</span></div>
+    <div class="fact rv"><b>4,000–13,000</b><span>Sq ft</span></div>
+    <div class="fact rv"><b>5+1 / 6+1</b><span>Bedrooms</span></div>
+  </div>
+</div>
+
+<!-- HOMES -->
+<section class="homes" id="homes">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="eyebrow">Two ways to live</div>
+      <h2>Spacious homes, designed for generations</h2>
+      <p>Generous layouts that suit multi-generational families, with space for everyone and room to grow.</p>
+    </div>
+    <div class="cards">
+      <article class="card rv">
+        <div class="ph"><img src="img/semid.jpg" alt="Semi-D home exterior" loading="lazy"></div>
+        <div class="bd">
+          <h3>Semi-D</h3>
+          <div class="price"><small>From</small><b>RM4 million</b></div>
+          <ul>
+            <li>Brand-new homes in a gated &amp; guarded community</li>
+            <li>Spacious layouts for family living</li>
+            <li>Private swimming pool</li>
+          </ul>
+          <a class="btn" href="#book" data-pick="Semi-D">Enquire about Semi-D</a>
+        </div>
+      </article>
+      <article class="card rv">
+        <div class="ph"><img src="img/villa.jpg" alt="Bungalow with timber and glass facade" loading="lazy"></div>
+        <div class="bd">
+          <h3>Bungalow</h3>
+          <div class="price"><small>From</small><b>RM8 million</b></div>
+          <ul>
+            <li>Up to 13,000 sq ft, 6+1 bedrooms</li>
+            <li>Ideal for multi-generational families</li>
+            <li>Private swimming pool</li>
+          </ul>
+          <a class="btn" href="#book" data-pick="Bungalow">Enquire about Bungalow</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- LIFESTYLE -->
+<section class="life">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="eyebrow">Resort living</div>
+      <h2>European-style living, every day</h2>
+    </div>
+    <div class="grid">
+      <figure class="rv"><img src="img/pool.jpg" alt="Swimming pool" loading="lazy"><figcaption>Private swimming pool</figcaption></figure>
+      <figure class="rv"><img src="img/bedroom.jpg" alt="Master bedroom" loading="lazy"><figcaption>Master suite</figcaption></figure>
+      <figure class="rv"><img src="img/garden.jpg" alt="Family in landscaped park" loading="lazy"><figcaption>Landscaped parks</figcaption></figure>
+      <figure class="rv"><img src="img/gate.jpg" alt="Guarded entrance" loading="lazy"><figcaption>Gated &amp; guarded</figcaption></figure>
+      <figure class="rv"><img src="img/community.jpg" alt="Tree-lined community" loading="lazy"><figcaption>Quiet, green streets</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="tour" id="tour">
+  <div class="wrap">
+    <div class="head rv" style="margin:0">
+      <div class="eyebrow">Take a look inside</div>
+      <h2>Watch the tour</h2>
+      <p>A quick walk through the development, the homes and the neighbourhood. Prefer to see it in person? Book your private show-unit tour.</p>
+      <a class="btn wa" style="margin-top:24px" href="#book" data-wa>Book a viewing</a>
+    </div>
+    <div class="vwrap rv" id="vwrap">
+      <video id="vid" playsinline preload="none" poster="img/showroom.jpg" controls controlslist="nodownload"><source src="media/tour.mp4" type="video/mp4"></video>
+      <button class="vplay" id="vplay" aria-label="Play video"><svg viewBox="0 0 24 24" fill="#0f2a22"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section class="loc">
+  <div class="wrap">
+    <div class="rv">
+      <div class="head" style="margin-bottom:0">
+        <div class="eyebrow">Prime location in PJ</div>
+        <h2>Everything within easy reach</h2>
+        <p>A prime Petaling Jaya address with quick access to the airport and Klang Valley's key neighbourhoods.</p>
+      </div>
+      <div class="times">
+        <div class="time"><b>5<small> min</small></b><span>Subang Airport</span></div>
+        <div class="time"><b>15<small> min</small></b><span>Subang, Kota Damansara &amp; Mont Kiara</span></div>
+      </div>
+    </div>
+    <img class="rv" src="img/aerial.jpg" alt="Aerial view of the location" loading="lazy">
+  </div>
+</section>
+
+<!-- WHY -->
+<section class="why">
+  <div class="wrap">
+    <div class="head rv"><div class="eyebrow">Why Serene</div><h2>Peace of mind, built in</h2></div>
+    <div class="pts">
+      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><h3>Gated &amp; guarded</h3><p>24-hour security community, so your family can relax.</p></div>
+      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></i><h3>Brand new</h3><p>Newly built Semi-D and Bungalow homes, ready to be seen at our show unit.</p></div>
+      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></i><h3>Only 139 units</h3><p>A limited, low-density development with a strong sense of exclusivity.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK -->
+<section class="book" id="book">
+  <div class="wrap">
+    <div class="rv">
+      <div class="head" style="margin-bottom:0">
+        <div class="eyebrow">Show unit open</div>
+        <h2>Book your private viewing</h2>
+        <p>See the real show unit, the space and the finishes in person, with a personal guided tour.</p>
+      </div>
+      <ol class="steps">
+        <li>Tell us your name and preferred home type</li>
+        <li>We open WhatsApp with your details filled in</li>
+        <li>We confirm your viewing slot with you</li>
+      </ol>
+    </div>
+    <form id="form" class="rv" autocomplete="on">
+      <h3>Reserve a viewing slot</h3>
+      <label>Your name<input name="name" required placeholder="Full name" autocomplete="name"></label>
+      <label>I'm interested in
+        <div class="seg">
+          <label><input type="radio" name="type" value="Semi-D"><span>Semi-D</span></label>
+          <label><input type="radio" name="type" value="Bungalow"><span>Bungalow</span></label>
+          <label><input type="radio" name="type" value="Not sure yet" checked><span>Not sure yet</span></label>
+        </div>
+      </label>
+      <label>Preferred day
+        <select name="day">
+          <option>This weekend</option>
+          <option>Weekdays</option>
+          <option>Anytime, please advise</option>
+        </select>
+      </label>
+      <button class="btn wa" type="submit">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.6L1 23l5.5-1.4A11.8 11.8 0 0 0 12 23c6.5 0 11.8-5.300 11.800-11.800 0-3.100-1.200-6.100-3.300-8.200zM12 21a9.700 9.700 0 0 1-5-1.400l-.4-.2-3.300.9.9-3.200-.2-.4A9.700 9.700 0 1 1 12 21z"/></svg>
+        Continue on WhatsApp
+      </button>
+      <small>No obligation. We'll reply on WhatsApp.</small>
+    </form>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="wrap">
+    <div class="head rv"><div class="eyebrow">Good to know</div><h2>Questions, answered</h2></div>
+    <details class="rv"><summary>Where is it located?</summary><p>In Petaling Jaya, about 5 minutes from Subang Airport and 15 minutes from Subang, Kota Damansara and Mont Kiara.</p></details>
+    <details class="rv"><summary>What are the prices?</summary><p>Semi-D homes start from RM4 million and Bungalows from RM8 million. Message us for the latest availability and unit details.</p></details>
+    <details class="rv"><summary>How big are the homes?</summary><p>Unit sizes range from 4,000 to 13,000 sq ft, with 5+1 and 6+1 bedroom layouts.</p></details>
+    <details class="rv"><summary>Can I visit the show unit?</summary><p>Yes. The show unit is open for viewing. Tap "Book a viewing" and we'll arrange a personal guided tour.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span class="logo">Serene<b style="color:var(--gold2)">.</b></span>
+    <p>Images are artist's impressions and are for illustration only. Actual units, finishes, layouts and specifications may differ and are subject to change without notice. Prices and availability are subject to confirmation.</p>
+    <p>© <span id="yr"></span> Serene Bungalow &amp; Semi-D, Petaling Jaya.</p>
+  </div>
+</footer>
+
+<div class="sticky" id="sticky">
+  <div><b>Semi-D from RM4M</b><span>Show unit open · Only 139 units</span></div>
+  <a class="btn wa" href="#book" data-wa>Book viewing</a>
+</div>
+
+</div>
+<script>
+const WA='60178502887';
+const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
+document.querySelector('#top .btn').href=waLink('Hi, I saw your ad and would like to know more about the Serene homes.');
+document.getElementById('yr').textContent=new Date().getFullYear();
+
+// scrolling header + sticky CTA
+const bar=document.getElementById('top'),st=document.getElementById('sticky');
+const onScroll=()=>{const y=scrollY;bar.classList.toggle('solid',y>40);st.classList.toggle('show',y>innerHeight*.7)};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// reveal on scroll
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// choose home type from cards
+document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{
+  const r=document.querySelector(`input[name=type][value="${a.dataset.pick}"]`);if(r)r.checked=true}));
+
+// form -> WhatsApp
+document.getElementById('form').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const msg=`Hi, I'd like to book a viewing at the Serene show unit.\nName: ${f.get('name')}\nInterested in: ${f.get('type')}\nPreferred day: ${f.get('day')}`;
+  location.href=waLink(msg);
+});
+
+// video
+const v=document.getElementById('vid'),vw=document.getElementById('vwrap');
+document.getElementById('vplay').addEventListener('click',()=>{vw.classList.add('playing');v.play()});
+v.addEventListener('pause',()=>{if(!v.ended&&v.currentTime>0)return});
+</script>
+</body>
+</html>
