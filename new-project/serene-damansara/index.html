@@ -121,7 +121,14 @@ section{padding:68px 0}
 /* location */
 .loc .wrap{display:grid;gap:34px;align-items:center}
 
-.loc img{border-radius:var(--r);aspect-ratio:4/3;object-fit:cover;width:100%;box-shadow:0 18px 50px #0f2a2220}
+.scene{position:relative;aspect-ratio:6/5;border-radius:var(--r);overflow:hidden;background:var(--green);box-shadow:0 18px 50px #0f2a2230;isolation:isolate}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.6s ease}
+.scene img.on{opacity:1;transform:scale(1)}
+.scene:after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(0deg,#0a1e1888,#0a1e1800);z-index:1;pointer-events:none}
+.stabs{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;gap:3px;padding:4px;border-radius:99px;background:#0a1e188c;border:1px solid #ffffff2e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.stabs button{all:unset;cursor:pointer;padding:8px 15px;border-radius:99px;font:600 13px/1 var(--sans);color:#ffffffcc;transition:background .3s,color .3s;-webkit-tap-highlight-color:transparent}
+.stabs button.on{background:var(--gold2);color:#17382d}
+.stabs button:active{transform:scale(.95)}
 .times{display:grid;gap:12px;margin-top:22px}
 .time{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
 .time b{font-family:var(--serif);font-size:32px;color:var(--green);min-width:62px;line-height:1}
@@ -185,7 +192,7 @@ footer p{max-width:760px;margin-top:10px}
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
 .rv.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero>img{animation:none;transform:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.scene img{transition:none;transform:none}.rv{opacity:1;transform:none;transition:none}.hero>img{animation:none;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -315,7 +322,16 @@ footer p{max-width:760px;margin-top:10px}
         <div class="time"><b>15<small> min</small></b><span>Subang, Kota Damansara &amp; Mont Kiara</span></div>
       </div>
     </div>
-    <img class="rv" src="img/aerial.jpg" alt="Aerial view of the location" loading="lazy">
+    <div class="scene rv" id="scene">
+      <img class="on" data-s="day" src="img/loc-day.jpg" alt="Aerial view of the location in the daytime" loading="lazy">
+      <img data-s="dusk" src="img/loc-dusk.jpg" alt="Aerial view of the location at dusk" loading="lazy">
+      <img data-s="night" src="img/loc-night.jpg" alt="Aerial view of the location at night" loading="lazy">
+      <div class="stabs" role="tablist" aria-label="Time of day">
+        <button type="button" class="on" role="tab" aria-selected="true" data-s="day">Day</button>
+        <button type="button" role="tab" aria-selected="false" data-s="dusk">Dusk</button>
+        <button type="button" role="tab" aria-selected="false" data-s="night">Night</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -422,6 +438,14 @@ document.getElementById('form').addEventListener('submit',e=>{
   const msg=`Hi, I'd like to book a viewing at the Serene show unit.\nName: ${f.get('name')}\nInterested in: ${f.get('type')}\nPreferred day: ${f.get('day')}`;
   location.href=waLink(msg);
 });
+
+
+// aerial view: Day / Dusk / Night with fade
+document.querySelectorAll('.stabs button').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.s,sc=document.getElementById('scene');
+  sc.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i.dataset.s===k));
+  sc.querySelectorAll('.stabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+}));
 
 // video
 const v=document.getElementById('vid'),vw=document.getElementById('vwrap');
