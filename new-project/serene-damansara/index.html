@@ -34,8 +34,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;letter-spacin
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:54px;padding:0 28px;border-radius:99px;font-weight:600;font-size:15.5px;
   transition:transform .2s,box-shadow .2s,background .2s;-webkit-tap-highlight-color:transparent;cursor:pointer;border:0;font-family:inherit}
 .btn:active{transform:scale(.97)}
-.btn.wa{background:var(--wa);color:#05361a;box-shadow:0 10px 28px #25d36640}
-.btn.wa:hover{box-shadow:0 14px 34px #25d36660;transform:translateY(-2px)}
+.btn.gold{background:linear-gradient(135deg,#e9d193,#c4a15a);color:#17382d;box-shadow:0 10px 28px #c4a15a55}
+.btn.gold:hover{box-shadow:0 14px 34px #c4a15a80;transform:translateY(-2px)}
 .btn.ghost{background:#ffffff1c;color:#fff;border:1px solid #ffffff55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .btn svg{width:20px;height:20px;flex:none}
 
@@ -162,12 +162,35 @@ label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
 input,select{height:52px;border-radius:14px;border:1.5px solid var(--line);padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
 input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 4px #c4a15a26}
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg.two{grid-template-columns:1fr 1fr}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label{margin:0}
 .seg span{display:grid;place-items:center;height:50px;border-radius:14px;border:1.5px solid var(--line);font-size:14px;font-weight:600;color:var(--mute);cursor:pointer;transition:all .2s;text-align:center;line-height:1.2}
 .seg input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
 form .btn{width:100%;margin-top:4px}
 form small{display:block;text-align:center;color:var(--mute);font-size:12.5px}
+[hidden]{display:none!important}
+.fbody{display:grid;gap:14px}.fsub{margin-top:-8px;color:var(--mute);font-size:14.5px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+input[aria-invalid=true]{border-color:#c0392b;box-shadow:0 0 0 4px #c0392b1f}
+.chk{display:flex;align-items:flex-start;gap:12px;font-weight:500;font-size:13.5px;line-height:1.45;cursor:pointer}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk i{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;transition:all .2s}
+.chk i:after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0);margin-top:-2px;transition:transform .2s}
+.chk input:checked+i{background:var(--green);border-color:var(--green)}
+.chk input:checked+i:after{transform:rotate(45deg) scale(1)}
+.chk input:focus-visible+i{box-shadow:0 0 0 4px #c4a15a40}
+.chk.bad i{border-color:#c0392b;box-shadow:0 0 0 4px #c0392b1f}
+.ferr{color:#b3261e;background:#fdecea;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:500}
+form .btn:disabled{opacity:.7;pointer-events:none}
+.fdone{text-align:center;padding:18px 4px 8px;display:grid;gap:10px;justify-items:center;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.fdone p{color:var(--mute);max-width:30ch}
+.tick{width:84px;height:84px;color:var(--green);margin-bottom:6px}
+.tick svg{width:100%;height:100%}
+.tick .c{stroke:var(--gold);stroke-dasharray:145;stroke-dashoffset:145;animation:dr .8s .1s ease forwards}
+.tick .k{stroke-dasharray:50;stroke-dashoffset:50;animation:dr .5s .7s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 /* faq */
 .faq .wrap{max-width:780px}
@@ -203,10 +226,7 @@ footer p{max-width:760px;margin-top:10px}
 <header class="top" id="top">
   <div class="wrap">
     <a class="logo" href="#">Serene Damansara<b>.</b></a>
-    <a class="btn wa" href="#book" data-wa>
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.6L1 23l5.5-1.4A11.8 11.8 0 0 0 12 23c6.5 0 11.8-5.300 11.800-11.800 0-3.100-1.200-6.100-3.300-8.200zM12 21a9.700 9.700 0 0 1-5-1.400l-.4-.2-3.300.9.9-3.200-.2-.4A9.700 9.700 0 1 1 12 21zm5.300-7.300c-.3-.1-1.700-.8-2-.9s-.5-.1-.7.100-.8.900-.9 1.100-.3.200-.6 0a8 8 0 0 1-4-3.500c-.3-.5.300-.5.800-1.600.1-.2 0-.4 0-.5l-.9-2.200c-.2-.6-.5-.5-.7-.5h-.6a1.200 1.200 0 0 0-.9.400 3.700 3.700 0 0 0-1.100 2.700 6.400 6.400 0 0 0 1.300 3.400 14.700 14.700 0 0 0 5.600 4.900c2.100.9 2.900 1 4 .8a3.300 3.300 0 0 0 2.200-1.500 2.700 2.700 0 0 0 .2-1.500c-.1-.1-.3-.2-.6-.3z"/></svg>
-      WhatsApp
-    </a>
+    <a class="btn gold" href="#book">Book a viewing</a>
   </div>
 </header>
 
@@ -218,10 +238,7 @@ footer p{max-width:760px;margin-top:10px}
     <h1><span>Brand-new</span><em>Semi-D &amp; Bungalow</em><span>living in PJ</span></h1>
     <p class="lead">Gated &amp; guarded resort-style homes, just 5 minutes from Subang Airport. Only 139 units in the entire development.</p>
     <div class="cta">
-      <a class="btn wa" href="#book" data-wa>
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.6L1 23l5.5-1.4A11.8 11.8 0 0 0 12 23c6.5 0 11.8-5.300 11.800-11.800 0-3.100-1.200-6.100-3.300-8.200zM12 21a9.700 9.700 0 0 1-5-1.400l-.4-.2-3.300.9.9-3.200-.2-.4A9.700 9.700 0 1 1 12 21z"/></svg>
-        Book a private viewing
-      </a>
+      <a class="btn gold" href="#book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Book a private viewing</a>
       <a class="btn ghost" href="#homes">See the homes</a>
     </div>
   </div>
@@ -301,7 +318,7 @@ footer p{max-width:760px;margin-top:10px}
       <div class="eyebrow">Take a look inside</div>
       <h2>Watch the tour</h2>
       <p>A quick walk through the development, the homes and the neighbourhood. Prefer to see it in person? Book your private show-unit tour.</p>
-      <a class="btn wa" style="margin-top:24px" href="#book" data-wa>Book a viewing</a>
+      <a class="btn gold" style="margin-top:24px" href="#book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Book a viewing</a>
     </div>
     <div class="vwrap rv" id="vwrap">
       <video id="vid" playsinline preload="none" poster="img/showroom.jpg" controls controlslist="nodownload"><source src="media/tour.mp4" type="video/mp4"></video>
@@ -360,32 +377,33 @@ footer p{max-width:760px;margin-top:10px}
       </div>
       <ol class="steps">
         <li>Tell us your name and preferred home type</li>
-        <li>We open WhatsApp with your details filled in</li>
-        <li>We confirm your viewing slot with you</li>
+        <li>Leave your mobile number</li>
+        <li>Our team contacts you to confirm your slot</li>
       </ol>
     </div>
-    <form id="form" class="rv" autocomplete="on">
-      <h3>Reserve a viewing slot</h3>
-      <label>Your name<input name="name" required placeholder="Full name" autocomplete="name"></label>
-      <label>I'm interested in
-        <div class="seg">
-          <label><input type="radio" name="type" value="Semi-D"><span>Semi-D</span></label>
-          <label><input type="radio" name="type" value="Bungalow"><span>Bungalow</span></label>
-          <label><input type="radio" name="type" value="Not sure yet" checked><span>Not sure yet</span></label>
-        </div>
-      </label>
-      <label>Preferred day
-        <select name="day">
-          <option>This weekend</option>
-          <option>Weekdays</option>
-          <option>Anytime, please advise</option>
-        </select>
-      </label>
-      <button class="btn wa" type="submit">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 2.2 17.6L1 23l5.5-1.4A11.8 11.8 0 0 0 12 23c6.5 0 11.8-5.300 11.800-11.800 0-3.100-1.200-6.100-3.300-8.200zM12 21a9.700 9.700 0 0 1-5-1.400l-.4-.2-3.300.9.9-3.200-.2-.4A9.700 9.700 0 1 1 12 21z"/></svg>
-        Continue on WhatsApp
-      </button>
-      <small>No obligation. We'll reply on WhatsApp.</small>
+    <form id="form" class="rv" autocomplete="on" novalidate>
+      <div class="fbody">
+        <h3>Reserve a viewing slot</h3>
+        <p class="fsub">Takes 20 seconds. No obligation.</p>
+        <label>Your name<input name="name" required minlength="2" maxlength="80" placeholder="Full name" autocomplete="name"></label>
+        <label>Mobile number<input name="phone" type="tel" inputmode="tel" required placeholder="012-345 6789" autocomplete="tel"></label>
+        <label>I'm interested in
+          <div class="seg two">
+            <label><input type="radio" name="choice" value="semi-d" checked><span>Semi-D</span></label>
+            <label><input type="radio" name="choice" value="bungalow"><span>Bungalow</span></label>
+          </div>
+        </label>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="chk"><input type="checkbox" name="consent" required><i></i><span>I agree to be contacted about this development by phone or message.</span></label>
+        <p class="ferr" id="ferr" role="alert" hidden></p>
+        <button class="btn gold" type="submit"><span>Request my viewing</span></button>
+        <small>Your details are kept private and only used to arrange your viewing.</small>
+      </div>
+      <div class="fdone" id="fdone" hidden aria-live="polite">
+        <div class="tick"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle class="c" cx="26" cy="26" r="23"/><path class="k" d="M15 27l8 8 14-16"/></svg></div>
+        <h3>Thank you, <span id="fname"></span></h3>
+        <p>We've received your request. Our team will contact you shortly to confirm your private viewing slot.</p>
+      </div>
     </form>
   </div>
 </section>
@@ -395,7 +413,7 @@ footer p{max-width:760px;margin-top:10px}
   <div class="wrap">
     <div class="head rv"><div class="eyebrow">Good to know</div><h2>Questions, answered</h2></div>
     <details class="rv"><summary>Where is it located?</summary><p>In Petaling Jaya, about 5 minutes from Subang Airport and 15 minutes from Subang, Kota Damansara and Mont Kiara.</p></details>
-    <details class="rv"><summary>What are the prices?</summary><p>Semi-D homes start from RM4 million and Bungalows from RM8 million. Message us for the latest availability and unit details.</p></details>
+    <details class="rv"><summary>What are the prices?</summary><p>Semi-D homes start from RM4 million and Bungalows from RM8 million. Register your interest for the latest availability and unit details.</p></details>
     <details class="rv"><summary>How big are the homes?</summary><p>Unit sizes range from 4,000 to 13,000 sq ft, with 5+1 and 6+1 bedroom layouts.</p></details>
     <details class="rv"><summary>Can I visit the show unit?</summary><p>Yes. The show unit is open for viewing. Tap "Book a viewing" and we'll arrange a personal guided tour.</p></details>
   </div>
@@ -411,14 +429,11 @@ footer p{max-width:760px;margin-top:10px}
 
 <div class="sticky" id="sticky">
   <div><b>Semi-D from RM4M</b><span>Show unit open · Only 139 units</span></div>
-  <a class="btn wa" href="#book" data-wa>Book viewing</a>
+  <a class="btn gold" href="#book">Book viewing</a>
 </div>
 
 </div>
 <script>
-const WA='60178502887';
-const waLink=t=>`https://wa.me/${WA}?text=${encodeURIComponent(t)}`;
-document.querySelector('#top .btn').href=waLink('Hi, I saw your ad and would like to know more about the Serene homes.');
 document.getElementById('yr').textContent=new Date().getFullYear();
 
 // scrolling header + sticky CTA
@@ -432,13 +447,28 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 // choose home type from cards
 document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{
-  const r=document.querySelector(`input[name=type][value="${a.dataset.pick}"]`);if(r)r.checked=true}));
+  const r=document.querySelector(`input[name=choice][value="${a.dataset.pick.toLowerCase()}"]`);if(r)r.checked=true}));
 
-// form -> WhatsApp
-document.getElementById('form').addEventListener('submit',e=>{
-  e.preventDefault();const f=new FormData(e.target);
-  const msg=`Hi, I'd like to book a viewing at the Serene show unit.\nName: ${f.get('name')}\nInterested in: ${f.get('type')}\nPreferred day: ${f.get('day')}`;
-  location.href=waLink(msg);
+// registration form
+const form=document.getElementById('form'),ferr=document.getElementById('ferr');
+const showErr=m=>{ferr.textContent=m;ferr.hidden=false};
+form.addEventListener('submit',async e=>{
+  e.preventDefault();ferr.hidden=true;
+  const f=form.elements,name=f.name.value.trim(),phone=f.phone.value.trim();
+  [f.name,f.phone].forEach(x=>x.removeAttribute('aria-invalid'));form.querySelector('.chk').classList.remove('bad');
+  if(name.length<2){f.name.setAttribute('aria-invalid','true');f.name.focus();return showErr('Please enter your name.')}
+  const d=phone.replace(/\D/g,'').replace(/^60/,'0');
+  if(!/^01\d{8,9}$/.test(d)){f.phone.setAttribute('aria-invalid','true');f.phone.focus();return showErr('Please enter a valid Malaysian mobile number, e.g. 012-345 6789.')}
+  if(!f.consent.checked){form.querySelector('.chk').classList.add('bad');return showErr('Please tick the box so we can contact you.')}
+  const btn=form.querySelector('button[type=submit]'),lab=btn.firstElementChild;btn.disabled=true;lab.textContent='Sending…';
+  try{
+    const r=await fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      name,phone,choice:f.choice.value,consent:true,website:f.website.value,page:'serene-damansara',source:location.search.slice(1)})});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(r.status===429?'Too many tries. Please wait a few minutes and try again.':'Something went wrong. Please try again in a moment.')}
+    document.getElementById('fname').textContent=name.split(' ')[0];
+    form.querySelector('.fbody').hidden=true;document.getElementById('fdone').hidden=false;
+    form.scrollIntoView({behavior:'smooth',block:'center'});
+  }catch(err){showErr(err.message||'Please check your connection and try again.');btn.disabled=false;lab.textContent='Request my viewing'}
 });
 
 
