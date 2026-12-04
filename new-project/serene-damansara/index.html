@@ -56,7 +56,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;letter-spacin
 .badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff40;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:13px;margin-bottom:20px}
 .badge i{width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 0 0 #e3c98799;animation:pulse 2s infinite}
 @keyframes pulse{70%{box-shadow:0 0 0 9px #e3c98700}100%{box-shadow:0 0 0 0 #e3c98700}}
-.hero h1{font-size:min(11.5vw,50px);max-width:11em;text-shadow:0 2px 24px #000a,0 1px 3px #0008}
+.hero h1 span,.hero h1 em{display:block;white-space:nowrap}
+.hero h1{font-size:min(11vw,48px);max-width:none;text-shadow:0 2px 24px #000a,0 1px 3px #0008}
 .hero h1 em{font-style:italic;color:var(--gold2);font-weight:500}
 .hero p.lead{text-shadow:0 1px 14px #000b;margin-top:18px;max-width:34em;font-size:min(4.2vw,18px);color:#ffffffd9}
 .hero .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
@@ -203,7 +204,7 @@ footer p{max-width:760px;margin-top:10px}
   <img src="img/showroom.jpg" alt="Serene Bungalow at dusk" fetchpriority="high">
   <div class="wrap">
     <div class="badge"><i></i> Showroom unit now open for viewing</div>
-    <h1>Brand-new <em>Semi-D & Bungalow</em> living in PJ</h1>
+    <h1><span>Brand-new</span><em>Semi-D &amp; Bungalow</em><span>living in PJ</span></h1>
     <p class="lead">Gated &amp; guarded resort-style homes, just 5 minutes from Subang Airport. Only 139 units in the entire development.</p>
     <div class="cta">
       <a class="btn wa" href="#book" data-wa>
