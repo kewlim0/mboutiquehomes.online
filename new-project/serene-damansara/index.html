@@ -78,21 +78,23 @@ section{padding:68px 0}
 
 /* homes */
 .homes{background:var(--ivory)}
-.cards{display:grid;gap:22px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 .card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px #0f2a2214;border:1px solid var(--line);display:flex;flex-direction:column}
-.card .ph{aspect-ratio:4/3;overflow:hidden}
+.card .ph{position:relative;aspect-ratio:5/4;overflow:hidden}
+.card .ph:after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,#0f2a2299,#0f2a2200)}
+.card .tag{position:absolute;z-index:1;left:10px;top:10px;padding:5px 11px;border-radius:99px;background:#0f2a22cc;color:var(--gold2);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
 .card:hover .ph img{transform:scale(1.05)}
-.card .bd{padding:26px 24px 28px;display:flex;flex-direction:column;gap:14px;flex:1}
-.card h3{font-size:36px}
-.price{display:flex;align-items:baseline;gap:8px;color:var(--green)}
-.price small{font-size:13px;color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
-.price b{font-family:var(--serif);font-size:34px;font-weight:700}
-.card ul{list-style:none;display:grid;gap:9px;color:var(--mute);font-size:15px}
-.card li{display:flex;gap:10px}
-.card li:before{content:"";flex:none;width:7px;height:7px;margin-top:9px;border-radius:50%;background:var(--gold)}
-.card .btn{margin-top:auto;height:50px;background:var(--green);color:#fff}
+.card .bd{padding:16px 14px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:26px;line-height:1}
+.price{display:flex;flex-direction:column;gap:2px;color:var(--green);padding-bottom:10px;border-bottom:1px solid var(--line)}
+.price small{font-size:10.5px;color:var(--mute);letter-spacing:.14em;text-transform:uppercase}
+.price b{font-family:var(--serif);font-size:23px;font-weight:700;line-height:1.05;white-space:nowrap}
+.card ul{list-style:none;display:grid;gap:7px;color:var(--mute);font-size:13px;line-height:1.35}
+.card li{display:flex;gap:8px}
+.card li:before{content:"";flex:none;width:6px;height:6px;margin-top:6px;border-radius:50%;background:var(--gold)}
+.card .btn{margin-top:auto;height:42px;padding:0;font-size:14px;background:var(--green);color:#fff}
 .card .btn:hover{background:var(--green2)}
 
 /* lifestyle */
@@ -237,29 +239,29 @@ footer p{max-width:760px;margin-top:10px}
     </div>
     <div class="cards">
       <article class="card rv">
-        <div class="ph"><img src="img/semid.jpg" alt="Semi-D home exterior" loading="lazy"></div>
+        <div class="ph"><img src="img/card-semid.jpg" alt="Semi-D home exterior" loading="lazy"></div>
         <div class="bd">
           <h3>Semi-D</h3>
           <div class="price"><small>From</small><b>RM4 million</b></div>
           <ul>
-            <li>Brand-new homes in a gated &amp; guarded community</li>
-            <li>Spacious layouts for family living</li>
-            <li>Private swimming pool</li>
+            <li>Gated &amp; guarded</li>
+            <li>Spacious layouts</li>
+            <li>Private pool</li>
           </ul>
-          <a class="btn" href="#book" data-pick="Semi-D">Enquire about Semi-D</a>
+          <a class="btn" href="#book" data-pick="Semi-D">Enquire</a>
         </div>
       </article>
       <article class="card rv">
-        <div class="ph"><img src="img/villa.jpg" alt="Bungalow with timber and glass facade" loading="lazy"></div>
+        <div class="ph"><img src="img/card-bungalow.jpg" alt="Bungalow with timber and glass facade" loading="lazy"></div>
         <div class="bd">
           <h3>Bungalow</h3>
           <div class="price"><small>From</small><b>RM8 million</b></div>
           <ul>
-            <li>Up to 13,000 sq ft, 6+1 bedrooms</li>
-            <li>Ideal for multi-generational families</li>
-            <li>Private swimming pool</li>
+            <li>Up to 13,000 sq ft</li>
+            <li>6+1 bedrooms</li>
+            <li>Private pool</li>
           </ul>
-          <a class="btn" href="#book" data-pick="Bungalow">Enquire about Bungalow</a>
+          <a class="btn" href="#book" data-pick="Bungalow">Enquire</a>
         </div>
       </article>
     </div>
