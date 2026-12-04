@@ -124,8 +124,8 @@ section{padding:68px 0}
 .scene{position:relative;aspect-ratio:6/5;border-radius:var(--r);overflow:hidden;background:var(--green);box-shadow:0 18px 50px #0f2a2230;isolation:isolate}
 .scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.6s ease}
 .scene img.on{opacity:1;transform:scale(1)}
-.scene:after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(0deg,#0a1e1888,#0a1e1800);z-index:1;pointer-events:none}
-.stabs{position:absolute;z-index:2;right:12px;bottom:12px;display:flex;gap:3px;padding:4px;border-radius:99px;background:#0a1e188c;border:1px solid #ffffff2e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.scene:after{content:"";position:absolute;inset:0 0 auto 0;height:34%;background:linear-gradient(180deg,#0a1e1888,#0a1e1800);z-index:1;pointer-events:none}
+.stabs{position:absolute;z-index:2;right:12px;top:12px;display:flex;gap:3px;padding:4px;border-radius:99px;background:#0a1e188c;border:1px solid #ffffff2e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stabs button{all:unset;cursor:pointer;padding:8px 15px;border-radius:99px;font:600 13px/1 var(--sans);color:#ffffffcc;transition:background .3s,color .3s;-webkit-tap-highlight-color:transparent}
 .stabs button.on{background:var(--gold2);color:#17382d}
 .stabs button:active{transform:scale(.95)}
@@ -137,13 +137,15 @@ section{padding:68px 0}
 
 /* why */
 .why{background:var(--ivory)}
-.pts{display:grid;gap:16px}
+.pts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pts .pt:last-child{grid-column:1/-1}
 
-.pt{padding:26px 24px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
-.pt i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--green);color:var(--gold2);margin-bottom:16px}
+.pt{padding:20px 16px;border-radius:var(--r);background:#fff;border:1px solid var(--line)}
+.pt i{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--green);color:var(--gold2);margin-bottom:14px}
 .pt i svg{width:23px;height:23px}
-.pt h3{font-size:26px;margin-bottom:6px}
-.pt p{color:var(--mute);font-size:15px}
+.pt h3{font-size:23px;margin-bottom:6px}
+.pt p{color:var(--mute);font-size:14px;line-height:1.5}
+.pts .pt:last-child{padding:20px 18px}
 
 /* book */
 .book{background:var(--green);color:#fff;position:relative;overflow:hidden}
@@ -341,7 +343,7 @@ footer p{max-width:760px;margin-top:10px}
     <div class="head rv"><div class="eyebrow">Why Serene</div><h2>Peace of mind, built in</h2></div>
     <div class="pts">
       <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><h3>Gated &amp; guarded</h3><p>24-hour security community, so your family can relax.</p></div>
-      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></i><h3>Brand new</h3><p>Newly built Semi-D and Bungalow homes, ready to be seen at our show unit.</p></div>
+      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></i><h3>Brand new</h3><p>Newly built Semi-D and Bungalow homes, ready to view.</p></div>
       <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></i><h3>Only 139 units</h3><p>A limited, low-density development with a strong sense of exclusivity.</p></div>
     </div>
   </div>
