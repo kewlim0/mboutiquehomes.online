@@ -31,7 +31,7 @@
                 radial-gradient(120% 60% at 100% -10%, rgba(34, 197, 94, 0.22) 0%, transparent 55%),
                 radial-gradient(90% 55% at -10% 8%, rgba(99, 102, 241, 0.28) 0%, transparent 55%);
         }
-        .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.1rem max(2rem, env(safe-area-inset-bottom)); }
+        .wrap { width: 100%; max-width: 480px; margin: 0 auto; padding: 0 1.1rem max(2rem, env(safe-area-inset-bottom)); }
 
         /* entrance */
         @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -87,8 +87,16 @@
         .install p { flex: 1; min-width: 0; font-size: 0.74rem; font-weight: 600; line-height: 1.45; color: #cbd5e1; } .install p b { display: block; color: #fff; font-size: 0.8rem; font-weight: 800; }
         .install button { flex-shrink: 0; font-size: 0.74rem; font-weight: 800; padding: 0.55rem 0.95rem; border-radius: 0.85rem; color: #fff; background: linear-gradient(135deg, #22c55e, #15803d); box-shadow: 0 8px 18px -8px rgba(21, 128, 61, 0.9); }
         .install button:active { transform: scale(0.96); }
-        .topbtn { width: 2.4rem; height: 2.4rem; border-radius: 0.85rem; display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-size: 0.85rem; text-decoration: none; transition: background 0.15s; }
-        .topbtn:active { background: rgba(255, 255, 255, 0.14); }
+        /* top bar: same as the Pi Monitor one. Solid page colour at the top, so it runs straight into the phone's
+           status bar (theme-color), then fades out over the content scrolling underneath. */
+        .appbar { position: sticky; top: 0; z-index: 30; margin: 0 -1.1rem; padding: calc(12px + env(safe-area-inset-top)) 1.1rem 14px;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            background: linear-gradient(180deg, #0f172a 0%, #0f172af2 65%, #0f172a00 100%); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .appbar h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+        .pills { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .pill { display: flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid #2b3654; background: #1a2238;
+            font-size: 0.78rem; font-weight: 600; color: #aab4cf; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
+        a.pill:active { background: #263152; }
     </style>
     <!-- pre-built Tailwind styles: last, so the utilities win over the page styles and the icon font, as they did before -->
     <link rel="stylesheet" href="/tracker-ui.css?v=1">
@@ -97,16 +105,11 @@
     <main class="wrap">
 
         <!-- top bar -->
-        <header class="rise flex items-center justify-between">
-            <div class="flex items-center gap-3 min-w-0">
-                <img src="/tracker-icon/apple-touch-icon.png" alt="" class="w-11 h-11 rounded-2xl shadow-lg shadow-black/30 flex-shrink-0">
-                <div class="min-w-0">
-                    <h1 class="text-lg font-extrabold leading-tight tracking-tight">Tracker</h1>
-                    <p id="today" class="text-[11px] font-semibold text-slate-400 truncate">&nbsp;</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5">
-                <a href="/admin/dashboard" class="topbtn glass" title="Back to admin" aria-label="Back to admin"><i class="fa-solid fa-gauge-high"></i></a>
+        <header class="appbar">
+            <h1>Tracker</h1>
+            <div class="pills">
+                <span class="pill"><i class="fa-regular fa-calendar"></i><span id="today">&nbsp;</span></span>
+                <a href="/admin/dashboard" class="pill" title="Back to admin" aria-label="Back to admin"><i class="fa-solid fa-gauge-high"></i>Admin</a>
             </div>
         </header>
 
@@ -180,7 +183,7 @@
         // today, in this phone's own time zone
         function dayStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
         const now = new Date();
-        document.getElementById('today').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        document.getElementById('today').textContent = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
         // same rule as the SIM page: days left until the expiry date (negative = already past)
         const daysLeft = (expDate) => Math.ceil((dayStart(expDate) - dayStart(new Date())) / 86400000);
