@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Serene Damansara · Bungalow & Semi-D in Petaling Jaya</title>
-<meta name="description" content="Brand-new gated & guarded Semi-D and Bungalow homes in PJ, 5 minutes to Subang Airport. Only 139 units. Showroom unit now open for viewing.">
+<meta name="description" content="Brand-new gated & guarded Semi-D and Bungalow homes in PJ, 5 minutes to Subang Airport. Only 141 units on 30 acres. Showroom unit now open for viewing.">
 <meta property="og:title" content="Serene Damansara · Bungalow & Semi-D, Petaling Jaya">
-<meta property="og:description" content="Only 139 units. Semi-D from RM4 million, Bungalow from RM8 million. Book a private viewing.">
+<meta property="og:description" content="Only 141 units. Semi-D from RM4.5 million, Bungalow from RM8 million. Book a private viewing.">
 <meta property="og:image" content="img/showroom.jpg">
 <meta name="theme-color" content="#0f2a22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -209,10 +209,68 @@ footer p{max-width:760px;margin-top:10px}
 .sticky{position:fixed;bottom:0;left:50%;width:min(430px,100%);z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fffffff2;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line),0 -10px 30px #0001;display:flex;gap:10px;align-items:center;transform:translate(-50%,110%);transition:transform .4s}
 .sticky.show{transform:translate(-50%,0)}
 .sticky div{flex:1;line-height:1.25}
-.sticky b{font-family:var(--serif);font-size:20px;color:var(--green);display:block}
-.sticky span{font-size:12.5px;color:var(--mute)}
-.sticky .btn{height:48px;padding:0 20px;font-size:14.5px}
+.sticky b{font-family:var(--serif);font-size:19px;color:var(--green);display:block;white-space:nowrap}
+.sticky span{font-size:12px;color:var(--mute);white-space:nowrap}
+.sticky .btn{height:48px;padding:0 16px;font-size:14px}
 
+
+
+/* plans */
+.plans{background:var(--paper)}
+.ptabs{display:flex;gap:8px;overflow-x:auto;margin:0 -22px 22px;padding:2px 22px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptabs button{flex:none;scroll-snap-align:start;height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font:600 14px/1 var(--sans);color:var(--mute);cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.ptabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.ptabs .sep{flex:none;width:1px;background:var(--line);margin:6px 2px}
+.pshow{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 18px 50px #0f2a2214}
+.pimg{position:relative;display:block;width:100%;border:0;padding:0;background:#fff;cursor:zoom-in;aspect-ratio:1800/1230}
+.pimg img{width:100%;height:100%;object-fit:contain}
+.pimg span{position:absolute;right:10px;bottom:10px;padding:7px 13px;border-radius:99px;background:#0f2a22d9;color:#fff;font-size:12.5px;font-weight:600}
+.pinfo{padding:20px 18px 22px}
+.pinfo h3{font-size:30px}
+.pinfo .kind{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0 18px}
+.pstats div{background:#fff;padding:12px 14px}
+.pstats small{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pstats b{display:block;font-family:var(--serif);font-size:22px;color:var(--green);line-height:1.15;margin-top:3px;font-variant-numeric:lining-nums}
+.pstats .w{grid-column:1/-1}
+.pnote{font-size:12.5px;color:var(--mute);margin-top:12px}
+.lbx{position:fixed;inset:0;z-index:100;background:#0a1e18f2;display:none;flex-direction:column}
+.lbx.on{display:flex}
+.lbx header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#fff;font-size:14px}
+.lbx button{all:unset;cursor:pointer;color:#fff;font:600 15px var(--sans);padding:8px 14px;border-radius:99px;background:#ffffff22}
+.lbx .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}
+.lbx .sc img{width:230vw;max-width:none;height:auto}
+@media(min-width:480px){.lbx .sc img{width:1500px}}
+
+/* facilities */
+.fac{background:var(--ivory)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid .pt{padding:18px 15px}
+.fgrid .pt h3{font-size:21px}
+.fwide{grid-column:1/-1}
+.flist{list-style:none;display:grid;gap:7px;color:var(--mute);font-size:14px;line-height:1.4;margin-top:8px}
+.flist li{display:flex;gap:8px}.flist li:before{content:"";flex:none;width:6px;height:6px;margin-top:7px;border-radius:50%;background:var(--gold)}
+
+/* distances */
+.dist{display:grid;gap:12px;margin-top:22px}
+.dist .box{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:#fff}
+.dist h3{font-size:22px;margin-bottom:8px}
+.dist ul{list-style:none;display:grid;gap:6px;font-size:14.5px;color:var(--mute)}
+.dist li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.dist li:last-child{border:0;padding:0}.dist li b{color:var(--green);white-space:nowrap}
+.site{margin-top:22px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff}
+.site button{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in;position:relative}
+.site img{width:100%;height:auto}
+.site figcaption{padding:12px 16px;font-size:13px;color:var(--mute)}
+
+/* whatsapp */
+.btn.wa{background:var(--wa);color:#063b1b;box-shadow:0 10px 28px #25d36640}
+.wa-or{display:grid;gap:10px;margin-top:6px;text-align:center}
+.wa-or span{font-size:13px;color:#ffffff99}
+.legal{margin-top:16px;padding-top:16px;border-top:1px solid #ffffff1c;font-size:12px;line-height:1.55;color:#ffffff80}
+.legal b{color:#ffffffb0;font-weight:600}
+.sticky .btn.wa{width:48px;padding:0;flex:none}
 
 /* reveal */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
@@ -236,7 +294,7 @@ footer p{max-width:760px;margin-top:10px}
   <div class="wrap">
     <div class="badge"><i></i> Showroom unit now open for viewing</div>
     <h1><span>Brand-new</span><em>Semi-D &amp; Bungalow</em><span>living in PJ</span></h1>
-    <p class="lead">Gated &amp; guarded resort-style homes, just 5 minutes from Subang Airport. Only 139 units in the entire development.</p>
+    <p class="lead">Gated &amp; guarded resort-style homes, just 5 minutes from Subang Airport. Only 141 units on a 30-acre gated &amp; guarded development.</p>
     <div class="cta">
       <a class="btn gold" href="#book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Book a private viewing</a>
       <a class="btn ghost" href="#homes">See the homes</a>
@@ -247,11 +305,11 @@ footer p{max-width:760px;margin-top:10px}
 <!-- FACTS -->
 <div class="facts">
   <div class="wrap">
-    <div class="fact rv"><b>139</b><span>Exclusive units</span></div>
-    <div class="fact rv"><b>RM4M</b><span>Semi-D from</span></div>
+    <div class="fact rv"><b>141</b><span>Exclusive units</span></div>
+    <div class="fact rv"><b>RM4.5M</b><span>Semi-D from</span></div>
     <div class="fact rv"><b>RM8M</b><span>Bungalow from</span></div>
-    <div class="fact rv"><b>4,000–13,000</b><span>Sq ft</span></div>
-    <div class="fact rv"><b>5+1 / 6+1</b><span>Bedrooms</span></div>
+    <div class="fact rv"><b>4,798–8,667</b><span>Built-up sq ft</span></div>
+    <div class="fact rv"><b>4+1 to 6+1</b><span>Bedrooms</span></div>
   </div>
 </div>
 
@@ -268,13 +326,13 @@ footer p{max-width:760px;margin-top:10px}
         <div class="ph"><img src="img/card-semid.jpg" alt="Semi-D home exterior" loading="lazy"></div>
         <div class="bd">
           <h3>Semi-D</h3>
-          <div class="price"><small>From</small><b>RM4 million</b></div>
+          <div class="price"><small>From</small><b>RM4.5 million</b></div>
           <ul>
-            <li>Gated &amp; guarded</li>
-            <li>Spacious layouts</li>
-            <li>Private pool</li>
+            <li>4,798–5,199 sq ft</li>
+            <li>4+1 to 5+1 bedrooms</li>
+            <li>Private pool (selected units)</li>
           </ul>
-          <a class="btn" href="#book" data-pick="Semi-D">Enquire</a>
+          <a class="btn" href="#plans" data-type="c">See floor plans</a>
         </div>
       </article>
       <article class="card rv">
@@ -283,13 +341,54 @@ footer p{max-width:760px;margin-top:10px}
           <h3>Bungalow</h3>
           <div class="price"><small>From</small><b>RM8 million</b></div>
           <ul>
-            <li>Up to 13,000 sq ft</li>
+            <li>8,142–8,667 sq ft</li>
             <li>6+1 bedrooms</li>
-            <li>Private pool</li>
+            <li>Private pool &amp; courtyard</li>
           </ul>
-          <a class="btn" href="#book" data-pick="Bungalow">Enquire</a>
+          <a class="btn" href="#plans" data-type="a">See floor plans</a>
         </div>
       </article>
+    </div>
+  </div>
+</section>
+
+
+<!-- PLANS -->
+<section class="plans" id="plans">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="eyebrow">Floor plans</div>
+      <h2>Find the layout that fits your family</h2>
+      <p>Three Bungalow types and five Semi-D types. Tap a plan to open it full-screen and swipe to explore.</p>
+    </div>
+    <div class="ptabs rv" id="ptabs" role="tablist" aria-label="Home types"></div>
+    <div class="pshow rv" id="pshow">
+      <button class="pimg" id="pimg" type="button" aria-label="Open floor plan full-screen"><img id="pimgi" alt="" width="1800" height="1230"><span>Tap to enlarge</span></button>
+      <div class="pinfo">
+        <div class="kind" id="pkind"></div><h3 id="ptitle"></h3>
+        <div class="pstats" id="pstats"></div>
+        <a class="btn gold" style="width:100%" href="#book" id="penq">Enquire about this type</a>
+        <p class="pnote">Built-up areas and land areas are approximate and taken from the developer's brochure. Plans are for illustration only.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FACILITIES -->
+<section class="fac">
+  <div class="wrap">
+    <div class="head rv">
+      <div class="eyebrow">Exclusive facilities</div>
+      <h2>A clubhouse by the water's edge</h2>
+      <p>Set within a 30-acre gated and guarded development, with landscaped gardens and flowing water throughout.</p>
+    </div>
+    <div class="fgrid">
+      <div class="pt fwide rv"><h3>The Clubhouse</h3>
+        <ul class="flist"><li>Swimming pool, wading pool and playground</li><li>Fully equipped gym on the upper floor</li><li>Outdoor pickleball court</li><li>Private lounge for reading and conversation</li><li>Function room for larger gatherings</li></ul></div>
+      <div class="pt rv"><h3>Landscaped greens</h3><p>Jogging paths beside cascading water features, a yoga deck, stream pavilion and outdoor fitness.</p></div>
+      <div class="pt rv"><h3>Everyday extras</h3><p>Arrival plaza, multipurpose court, children's playground and EV charging bays.</p></div>
+      <div class="pt fwide rv"><h3>Five-tier security</h3>
+        <ul class="flist"><li>Secure perimeter fencing and double boom gate access</li><li>Visitor management and security screening</li><li>24-hour CCTV with dedicated patrols</li><li>In-home intercom and panic button</li></ul></div>
     </div>
   </div>
 </section>
@@ -341,6 +440,16 @@ footer p{max-width:760px;margin-top:10px}
         <div class="time"><b>15<small> min</small></b><span>Subang, Kota Damansara &amp; Mont Kiara</span></div>
       </div>
     </div>
+
+    <div class="rv">
+      <div class="dist">
+        <div class="box"><h3>Highways</h3><ul><li>DASH<b>3 km</b></li><li>NKVE-DUKE<b>4 km</b></li><li>LDP-DUKE<b>7.5 km</b></li><li>Penchala Link<b>9 km</b></li></ul></div>
+        <div class="box"><h3>Schools</h3><ul><li>Sri KDU, Kota Damansara<b>3 km</b></li><li>Asia Pacific Schools<b>6 km</b></li><li>The British International School<b>13 km</b></li></ul></div>
+        <div class="box"><h3>Shopping</h3><ul><li>Citta Mall<b>5 km</b></li><li>One Utama<b>7.5 km</b></li><li>Publika<b>15 km</b></li></ul></div>
+        <div class="box"><h3>Hospitals</h3><ul><li>Thomson Hospital, Kota Damansara<b>1.5 km</b></li><li>Sunway Medical Centre, Damansara<b>3 km</b></li><li>Ara Damansara Medical Centre<b>5 km</b></li></ul></div>
+      </div>
+      <figure class="site"><button type="button" id="siteBtn" aria-label="Open site plan full-screen"><img src="img/plans/site.webp" alt="Site plan" loading="lazy" width="914" height="1386"></button><figcaption>Site plan. Tap to enlarge. Distances are approximate.</figcaption></figure>
+    </div>
     <div class="scene rv" id="scene">
       <img class="on" data-s="day" src="img/loc-day.jpg" alt="Aerial view of the location in the daytime" loading="lazy">
       <img data-s="dusk" src="img/loc-dusk.jpg" alt="Aerial view of the location at dusk" loading="lazy">
@@ -361,7 +470,7 @@ footer p{max-width:760px;margin-top:10px}
     <div class="pts">
       <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><h3>Gated &amp; guarded</h3><p>24-hour security community, so your family can relax.</p></div>
       <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg></i><h3>Brand new</h3><p>Newly built Semi-D and Bungalow homes, ready to view.</p></div>
-      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></i><h3>Only 139 units</h3><p>A limited, low-density development with a strong sense of exclusivity.</p></div>
+      <div class="pt rv"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></i><h3>Only 141 units</h3><p>27 Bungalows and 114 Semi-Ds on 30 acres, a low-density development with a strong sense of exclusivity.</p></div>
     </div>
   </div>
 </section>
@@ -405,6 +514,8 @@ footer p{max-width:760px;margin-top:10px}
         <p>We've received your request. Our team will contact you shortly to confirm your private viewing slot.</p>
       </div>
     </form>
+    <div class="wa-or rv"><span>Prefer to chat? Message us directly.</span>
+      <a class="btn wa" id="waMain" href="https://wa.me/60178502887?text=Hi%2C%20I%27m%20interested%20in%20Serene%20Damansara.%20Please%20send%20me%20the%20details." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.200 1.100-1.700 1.200-.5.1-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 .9-2.200c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.400 0 .5l-.4.600-.3.300c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.100 1 2.100 1.300 2.400 1.400.3.100.5.100.6-.1l.9-1c.2-.2.4-.2.600-.1l1.900.9c.2.1.4.200.5.300.1.100.1.700-.1 1.300z"/></svg>WhatsApp 017-850 2887</a></div>
   </div>
 </section>
 
@@ -413,8 +524,10 @@ footer p{max-width:760px;margin-top:10px}
   <div class="wrap">
     <div class="head rv"><div class="eyebrow">Good to know</div><h2>Questions, answered</h2></div>
     <details class="rv"><summary>Where is it located?</summary><p>In Petaling Jaya, about 5 minutes from Subang Airport and 15 minutes from Subang, Kota Damansara and Mont Kiara.</p></details>
-    <details class="rv"><summary>What are the prices?</summary><p>Semi-D homes start from RM4 million and Bungalows from RM8 million. Register your interest for the latest availability and unit details.</p></details>
-    <details class="rv"><summary>How big are the homes?</summary><p>Unit sizes range from 4,000 to 13,000 sq ft, with 5+1 and 6+1 bedroom layouts.</p></details>
+    <details class="rv"><summary>What are the prices?</summary><p>Semi-D homes start from RM4.5 million and Bungalows from RM8 million. Register your interest for the latest availability and unit details.</p></details>
+    <details class="rv"><summary>How big are the homes?</summary><p>Semi-Ds are 4,798 to 5,199 sq ft built-up with 4+1 to 5+1 bedrooms. Bungalows are 8,142 to 8,667 sq ft with 6+1 bedrooms.</p></details>
+    <details class="rv"><summary>Is it freehold or leasehold?</summary><p>The land is leasehold, with the lease expiring on 5 October 2125.</p></details>
+    <details class="rv"><summary>When will it be completed?</summary><p>Expected completion is January 2030, or 36 months from the date of the Sale &amp; Purchase Agreement.</p></details>
     <details class="rv"><summary>Can I visit the show unit?</summary><p>Yes. The show unit is open for viewing. Tap "Book a viewing" and we'll arrange a personal guided tour.</p></details>
   </div>
 </section>
@@ -423,16 +536,22 @@ footer p{max-width:760px;margin-top:10px}
   <div class="wrap">
     <span class="logo">Serene Damansara<b style="color:var(--gold2)">.</b></span>
     <p>Images are artist's impressions and are for illustration only. Actual units, finishes, layouts and specifications may differ and are subject to change without notice. Prices and availability are subject to confirmation.</p>
+    <div class="legal">
+      <p><b>Project:</b> Serene Kwasa Damansara &middot; <b>Developer:</b> Serene Damansara Sdn Bhd (201501034482 / 1159802-V) &middot; <b>Developer licence:</b> 31441/07-2031/0188(A), valid 22/07/2026 to 21/07/2031 &middot; <b>Advertising &amp; sales permit:</b> 31441-1/10-2029/0817(N)-(S), valid 30/10/2026 to 29/10/2029 &middot; <b>Approval authority:</b> MBPJ, BP approval no. MBPJ/120100/T/P10/1534/2026 &middot; <b>Land tenure:</b> Leasehold, expiry 5/10/2125 &middot; <b>Land encumbrance:</b> RHB Islamic Bhd &middot; <b>Expected completion:</b> January 2030 (36 months from SPA date) &middot; <b>Total units:</b> 141 (Semi-Detached &amp; Bungalow).</p>
+      <p>IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA. MAKLUMAT PEMAJUAN DAN IKLAN YANG DILULUSKAN BOLEH DISEMAK DI PORTAL TEDUH.KPKT.GOV.MY</p>
+    </div>
     <p>© <span id="yr"></span> Serene Damansara, Petaling Jaya.</p>
   </div>
 </footer>
 
 <div class="sticky" id="sticky">
-  <div><b>Semi-D from RM4M</b><span>Show unit open · Only 139 units</span></div>
+  <div><b>Semi-D from RM4.5M</b><span>Show unit open · 141 units</span></div>
+  <a class="btn wa" href="https://wa.me/60178502887?text=Hi%2C%20I%27m%20interested%20in%20Serene%20Damansara." target="_blank" rel="noopener" aria-label="WhatsApp us"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.200 1.100-1.700 1.200-.5.1-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 .9-2.200c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.400 0 .5l-.4.600-.3.300c-.1.200-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.100 1 2.100 1.300 2.400 1.400.3.100.5.100.6-.1l.9-1c.2-.2.4-.2.600-.1l1.900.9c.2.1.4.200.5.300.1.100.1.700-.1 1.300z"/></svg></a>
   <a class="btn gold" href="#book">Book viewing</a>
 </div>
 
 </div>
+<div class="lbx" id="lbx" role="dialog" aria-modal="true" aria-label="Enlarged plan"><header><span id="lbt"></span><button type="button" id="lbc">Close</button></header><div class="sc"><img id="lbi" alt=""></div></div>
 <script>
 document.getElementById('yr').textContent=new Date().getFullYear();
 
@@ -448,6 +567,47 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 // choose home type from cards
 document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>{
   const r=document.querySelector(`input[name=choice][value="${a.dataset.pick.toLowerCase()}"]`);if(r)r.checked=true}));
+
+
+// floor plans
+const PLANS=[
+ {k:'a',g:'Bungalow',n:'Type A',sf:'8,667',sm:'805',lot:"100' x 110'",rm:'6 + 1',land:'12,159 – 17,065 sq ft',u:'10'},
+ {k:'a1',g:'Bungalow',n:'Type A1',sf:'8,425',sm:'783',lot:"100' x 110'",rm:'6 + 1',land:'11,255 – 14,268 sq ft',u:'7'},
+ {k:'b',g:'Bungalow',n:'Type B',sf:'8,142',sm:'757',lot:"100' x 110'",rm:'6 + 1',land:'11,954 – 14,752 sq ft',u:'10'},
+ {k:'c',g:'Semi-D',n:'Type C',sf:'5,199',sm:'483',lot:"40' x 90'",rm:'5 + 1',land:'3,831 – 7,285 sq ft',u:'16 (14 with pool)'},
+ {k:'c1',g:'Semi-D',n:'Type C1',sf:'5,199',sm:'483',lot:"40' x 90'",rm:'5 + 1',land:'5,122 – 5,789 sq ft',u:'2 (with pool)'},
+ {k:'d',g:'Semi-D',n:'Type D',sf:'5,000',sm:'465',lot:"40' x 90'",rm:'4 + 1',land:'3,475 – 4,584 sq ft',u:'18'},
+ {k:'e',g:'Semi-D',n:'Type E',sf:'4,798',sm:'446',lot:"40' x 90'",rm:'5 + 1',land:'3,346 – 5,875 sq ft',u:'56 (6 with pool)'},
+ {k:'e1',g:'Semi-D',n:'Type E1',sf:'4,798',sm:'446',lot:"40' x 90'",rm:'5 + 1',land:'3,615 – 5,940 sq ft',u:'22 (2 with pool)'}];
+const tabs=document.getElementById('ptabs');
+PLANS.forEach((p,i)=>{
+  if(i===3){const d=document.createElement('span');d.className='sep';tabs.appendChild(d)}
+  const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.k=p.k;b.textContent=(p.g==='Bungalow'?'Bungalow ':'Semi-D ')+p.n.replace('Type ','');tabs.appendChild(b)});
+function showPlan(k,scroll){
+  const p=PLANS.find(x=>x.k===k)||PLANS[0];
+  tabs.querySelectorAll('button').forEach(b=>{const on=b.dataset.k===p.k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on&&scroll)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+  const im=document.getElementById('pimgi');im.src='img/plans/'+p.k+'.webp';im.alt=p.g+' '+p.n+' floor plan';
+  document.getElementById('pkind').textContent=p.g;document.getElementById('ptitle').textContent=p.n;
+  document.getElementById('pstats').innerHTML=
+   `<div><small>Built-up</small><b>${p.sf} sq ft</b></div><div><small>Bedrooms</small><b>${p.rm}</b></div>`+
+   `<div><small>Lot size</small><b>${p.lot}</b></div><div><small>Units</small><b>${p.u}</b></div>`+
+   `<div class="w"><small>Land area</small><b>${p.land}</b></div>`;
+  document.getElementById('penq').dataset.pick=p.g;
+  document.getElementById('lbt').textContent=p.g+' '+p.n;
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPlan(b.dataset.k,true)});
+showPlan('c');
+document.querySelectorAll('[data-type]').forEach(a=>a.addEventListener('click',()=>showPlan(a.dataset.type,false)));
+document.getElementById('penq').addEventListener('click',e=>{
+  const r=document.querySelector(`input[name=choice][value="${e.currentTarget.dataset.pick.toLowerCase()}"]`);if(r)r.checked=true});
+// full-screen viewer (plans + site plan)
+const lbx=document.getElementById('lbx'),lbi=document.getElementById('lbi');
+const openLb=(src,t)=>{lbi.src=src;document.getElementById('lbt').textContent=t;lbx.classList.add('on');document.body.style.overflow='hidden'};
+const closeLb=()=>{lbx.classList.remove('on');document.body.style.overflow=''};
+document.getElementById('pimg').addEventListener('click',()=>openLb(document.getElementById('pimgi').src,document.getElementById('lbt').textContent));
+document.getElementById('siteBtn').addEventListener('click',()=>openLb('img/plans/site.webp','Site plan'));
+document.getElementById('lbc').addEventListener('click',closeLb);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 
 // registration form
 const form=document.getElementById('form'),ferr=document.getElementById('ferr');
