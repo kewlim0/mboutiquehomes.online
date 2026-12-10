@@ -422,7 +422,7 @@ function paintSel() {
     $('selPend').textContent = `${nPend} 项 pending`;
     const extra = $('selExtra'); extra.classList.toggle('hidden', !owe);
     if (owe) extra.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>另有 Unpaid ${money(owe)} · 两项合计 <b>${money(wait + owe)}</b>`;
-    $('selCopy').dataset.v = wait.toFixed(2); $('selCopy').disabled = !wait;
+    $('selCopy').dataset.v = money(wait); $('selCopy').disabled = !wait;
     bar.classList.toggle('show', selMode && picked.size > 0);
     $('view').classList.toggle('has-selbar', selMode && picked.size > 0);
 }
@@ -505,7 +505,7 @@ function renderUnits() {
         const cls = s.unpaid.length ? 'is-red' : (s.pending.length ? 'is-amber' : '');
         const chips = [
             s.unpaid.length ? `<span class="chip red"><i class="fa-solid fa-circle-xmark"></i>${s.unpaid.length} unpaid · ${money(s.owe)}</span>` : '',
-            s.pending.length ? `<span style="display:inline-flex;align-items:center;gap:0.35rem"><span class="chip amber"><i class="fa-solid fa-clock"></i>${s.pending.length} pending${s.wait ? ' · ' + money(s.wait) : ''}</span>${s.wait ? `<button type="button" class="chip-copy" onclick="event.stopPropagation();copyPlain(this, '${s.wait.toFixed(2)}')" aria-label="复制 pending 总额" title="复制 ${s.wait.toFixed(2)}"><i class="fa-regular fa-copy"></i></button>` : ''}</span>` : '',
+            s.pending.length ? `<span style="display:inline-flex;align-items:center;gap:0.35rem"><span class="chip amber"><i class="fa-solid fa-clock"></i>${s.pending.length} pending${s.wait ? ' · ' + money(s.wait) : ''}</span>${s.wait ? `<button type="button" class="chip-copy" onclick="event.stopPropagation();copyPlain(this, '${money(s.wait)}')" aria-label="复制 pending 总额" title="复制 ${money(s.wait)}"><i class="fa-regular fa-copy"></i></button>` : ''}</span>` : '',
             !s.unpaid.length && !s.pending.length && bills.length ? '<span class="chip green"><i class="fa-solid fa-check"></i>All paid</span>' : '',
             !bills.length ? '<span class="chip gray">No bills yet</span>' : '',
         ].join('');
