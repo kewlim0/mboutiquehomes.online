@@ -194,7 +194,7 @@ section{padding:110px 0;scroll-margin-top:70px;position:relative}
 .carousel{position:relative}
 .track-x{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px;cursor:grab}
 .track-x::-webkit-scrollbar{display:none}
-.slide{flex:0 0 min(78%,640px);scroll-snap-align:start;margin:0;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:16/10;background:#e9e4da}
+.slide{flex:0 0 min(68%,320px);scroll-snap-align:start;margin:0;border-radius:22px;overflow:hidden;position:relative;aspect-ratio:3/4;background:#e9e4da}
 .slide img,.slide video{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
 .slide:hover img{transform:scale(1.05)}
 .slide figcaption{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);color:var(--teal);font-size:.8rem;font-weight:700;padding:7px 13px;border-radius:999px}
@@ -815,7 +815,7 @@ $('#siteBtn').addEventListener('click',()=>openLb('img/plans/site.webp','Site pl
 lb.addEventListener('click',closeLb);addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 
 /* carousel + video */
-const tx=$('#trackx'),stepW=()=>Math.min(tx.clientWidth*.78,640)+18;
+const tx=$('#trackx'),stepW=()=>tx.firstElementChild.offsetWidth+18;
 $('#prev').addEventListener('click',()=>tx.scrollBy({left:-stepW(),behavior:'smooth'}));
 $('#next').addEventListener('click',()=>tx.scrollBy({left:stepW(),behavior:'smooth'}));
 let down=false,sx=0,sl=0;
