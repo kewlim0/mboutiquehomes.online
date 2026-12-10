@@ -101,10 +101,10 @@ section{padding:110px 0;scroll-margin-top:70px;position:relative}
 .hero .lead{animation-delay:.3s}.hero .price-row{animation-delay:.38s}.hero .cta-row{animation-delay:.46s}.hero .trust{animation-delay:.54s}
 @keyframes up{to{opacity:1;transform:none}}
 .price-row{display:flex;flex-wrap:wrap;gap:12px;margin:6px 0 28px}
-.chip{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);padding:12px 16px;border-radius:14px;flex:0 1 200px;min-width:0}
-@media(max-width:600px){.chip{flex:1 1 0}.chip b{font-size:1.35rem}}
+.chip{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid var(--line);padding:14px 18px;border-radius:14px;flex:1 1 0;max-width:230px;min-width:0}
+@media(max-width:600px){.chip{max-width:none;padding:12px 14px}.chip b{font-size:1.6rem}}
 .chip small{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.chip b{font-family:var(--serif);font-weight:400;font-size:1.7rem;color:var(--teal);line-height:1.15}
+.chip b{font-family:var(--serif);font-weight:400;font-size:1.9rem;color:var(--teal);line-height:1.1;white-space:nowrap}
 .chip i{font-style:normal;font-size:.78rem;color:var(--muted)}
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .trust{margin-top:26px;display:flex;align-items:center;gap:12px;font-size:.86rem;color:var(--muted)}
@@ -183,8 +183,8 @@ section{padding:110px 0;scroll-margin-top:70px;position:relative}
 .rooms td:last-child{text-align:right;color:var(--teal);font-weight:700}
 .pill{display:inline-block;background:#fff;color:var(--teal);font-size:.78rem;padding:6px 12px;margin:0 6px 8px 0;border:1px solid var(--line);border-radius:999px}
 .plan-img{position:relative;background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;aspect-ratio:1800/1230;box-sizing:content-box}
-.plan-img img{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px);object-fit:contain;cursor:zoom-in;transition:opacity .35s var(--ease),transform .5s var(--ease)}
-.plan-img img.off{opacity:0;transform:scale(.96)}
+.plan-img img{position:absolute;inset:22px;width:calc(100% - 44px);height:calc(100% - 44px);object-fit:contain;cursor:zoom-in;transition:opacity .3s ease}
+.plan-img img.off{opacity:0;pointer-events:none}
 .plan-img .zoomhint{position:absolute;right:14px;top:14px;font-size:.72rem;color:var(--muted);background:var(--cream);padding:4px 10px;border-radius:999px;pointer-events:none}
 .typepanel{animation:inup .6s var(--ease)}
 @keyframes inup{from{opacity:0;transform:translateY(14px)}}
@@ -249,13 +249,12 @@ section{padding:110px 0;scroll-margin-top:70px;position:relative}
 @media(max-width:520px){.levels{grid-template-columns:1fr}}
 
 /* location */
-.aerial{border-radius:26px;overflow:hidden;margin-bottom:46px;position:relative;aspect-ratio:21/9;background:var(--teal)}
+.aerial{border-radius:26px;overflow:hidden;margin-bottom:26px;position:relative;aspect-ratio:6/5;background:var(--teal)}
 .aerial img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 1.6s ease}
 .aerial img.on{opacity:1;transform:scale(1)}
 .stabs{position:absolute;z-index:2;right:14px;top:14px;display:flex;gap:3px;padding:4px;border-radius:99px;background:#0a1e188c;border:1px solid #ffffff2e;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .stabs button{all:unset;cursor:pointer;padding:8px 15px;border-radius:99px;font:600 13px/1 var(--sans);color:#ffffffcc;transition:background .3s,color .3s}
 .stabs button.on{background:var(--mustard);color:var(--teal)}
-@media(max-width:700px){.aerial{aspect-ratio:4/3}}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
 @media(max-width:900px){.g2{grid-template-columns:1fr;gap:40px}}
 .dist{list-style:none;padding:0;margin:0}
@@ -415,8 +414,8 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
       <p class="tagline" data-zh="一个宁静的家。<span class='u'>封闭式，全天候守卫。<svg viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2 8 C 40 2, 80 12, 120 6 S 180 4, 198 7'/></svg></span>">A private sanctuary. <span class="u">Gated &amp; guarded.<svg viewBox="0 0 200 12" preserveAspectRatio="none"><path d="M2 8 C 40 2, 80 12, 120 6 S 180 4, 198 7"/></svg></span></p>
       <p class="lead" data-zh="30 英亩封闭式低密度发展，只有 <strong>141 间</strong>半独立式（Semi-D）与独立式洋房（Bungalow），靠近 Subang 机场和 DASH 大道。样板屋现已开放参观。"><strong>141 Semi-D and Bungalow</strong> homes on a 30-acre gated, low-density development, close to Subang Airport and the DASH highway. The show unit is now open for viewing.</p>
       <div class="price-row">
-        <div class="chip"><small data-zh="半独立式 Semi-D">Semi-D</small><b data-zh="RM450 万起">from RM4.5M</b><i data-zh="4,798–5,199 平方尺">4,798–5,199 sq ft</i></div>
-        <div class="chip"><small data-zh="独立式 Bungalow">Bungalow</small><b data-zh="RM800 万起">from RM8M</b><i data-zh="8,142–8,667 平方尺">8,142–8,667 sq ft</i></div>
+        <div class="chip"><small data-zh="半独立式 Semi-D · 起价">Semi-D · from</small><b data-zh="RM450 万">RM4.5M</b><i data-zh="4,798–5,199 平方尺">4,798–5,199 sq ft</i></div>
+        <div class="chip"><small data-zh="独立式 Bungalow · 起价">Bungalow · from</small><b data-zh="RM800 万">RM8M</b><i data-zh="8,142–8,667 平方尺">8,142–8,667 sq ft</i></div>
       </div>
       <div class="cta-row">
         <a class="btn wa js-wa" data-msg="Hi, I'm interested in Serene Damansara. Please send me the latest price list, available units and show unit viewing times." data-msg-zh="你好，我对 Serene Damansara 有兴趣，请发最新价格表、可选单位和样板屋参观时间给我。" href="https://wa.me/60178502887"><svg class="wa-ico"><use href="#i-wa"/></svg><span data-zh="获取今日价格及单位">Get today's price &amp; availability</span></a>
@@ -436,8 +435,8 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
 
 <div class="marquee" aria-hidden="true">
   <div class="track">
-    <div data-zh="<span>封闭式 · 守卫</span><span>只有 141 间</span><span>30 英亩</span><span>半独立式 &amp; 独立式</span><span>私人泳池</span><span>水岸会所</span><span>2030 年 1 月完工</span>"><span>Gated &amp; guarded</span><span>Only 141 homes</span><span>30 acres</span><span>Semi-D &amp; Bungalow</span><span>Private pool</span><span>Waterfront clubhouse</span><span>Completion Jan 2030</span></div>
-    <div data-zh="<span>封闭式 · 守卫</span><span>只有 141 间</span><span>30 英亩</span><span>半独立式 &amp; 独立式</span><span>私人泳池</span><span>水岸会所</span><span>2030 年 1 月完工</span>"><span>Gated &amp; guarded</span><span>Only 141 homes</span><span>30 acres</span><span>Semi-D &amp; Bungalow</span><span>Private pool</span><span>Waterfront clubhouse</span><span>Completion Jan 2030</span></div>
+    <div data-zh="<span>封闭式 · 守卫</span><span>只有 141 间</span><span>30 英亩</span><span>半独立式 &amp; 独立式</span><span>私人泳池</span><span>水岸会所</span><span>2029 年 1 月完工</span>"><span>Gated &amp; guarded</span><span>Only 141 homes</span><span>30 acres</span><span>Semi-D &amp; Bungalow</span><span>Private pool</span><span>Waterfront clubhouse</span><span>Completion Jan 2029</span></div>
+    <div data-zh="<span>封闭式 · 守卫</span><span>只有 141 间</span><span>30 英亩</span><span>半独立式 &amp; 独立式</span><span>私人泳池</span><span>水岸会所</span><span>2029 年 1 月完工</span>"><span>Gated &amp; guarded</span><span>Only 141 homes</span><span>30 acres</span><span>Semi-D &amp; Bungalow</span><span>Private pool</span><span>Waterfront clubhouse</span><span>Completion Jan 2029</span></div>
   </div>
 </div>
 
@@ -448,7 +447,7 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
     <li><b style="font-size:clamp(1.35rem,2vw,1.7rem);white-space:nowrap">4,798–8,667</b><span data-zh="建筑面积（平方尺）">Built-up sq ft</span></li>
     <li><b>4+1 – 6+1</b><span data-zh="睡房">Bedrooms</span></li>
     <li><b data-count="5">5</b><span data-zh="层安保系统">Tier security</span></li>
-    <li><b>Jan 2030</b><span data-zh="预计完工">Expected completion</span></li>
+    <li><b>Jan 2029</b><span data-zh="预计完工">Expected completion</span></li>
   </ul>
 </div>
 
@@ -494,7 +493,7 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
         </div>
       </div>
       <div class="rv">
-        <div class="plan-img"><img id="pimg" src="img/plans/c.webp" alt="Floor plan" width="1800" height="1230"><span class="zoomhint" data-zh="点击放大">Tap to enlarge</span></div>
+        <div class="plan-img" id="pstack"><span class="zoomhint" data-zh="点击放大">Tap to enlarge</span></div>
       </div>
     </div>
   </div>
@@ -584,14 +583,14 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
       <h2 data-zh="几分钟就上<em class='it'>主要大道</em>">Minutes to the <em class="it">major highways</em></h2>
       <p class="lead" data-zh="位于 Kwasa Damansara，可便捷前往 Subang、Kota Damansara、Mont Kiara 和整个巴生谷。">In Kwasa Damansara, with quick access to Subang, Kota Damansara, Mont Kiara and the wider Klang Valley.</p>
     </div>
-    <div class="aerial rv" id="aerial">
+    <div class="g2">
+      <div class="rv">
+        <div class="aerial" id="aerial">
       <img class="on" data-s="day" src="img/loc-day.jpg" alt="Aerial view in the daytime" loading="lazy">
       <img data-s="dusk" src="img/loc-dusk.jpg" alt="Aerial view at dusk" loading="lazy">
       <img data-s="night" src="img/loc-night.jpg" alt="Aerial view at night" loading="lazy">
       <div class="stabs" role="tablist" aria-label="Time of day"><button type="button" class="on" data-s="day" data-zh="白天">Day</button><button type="button" data-s="dusk" data-zh="黄昏">Dusk</button><button type="button" data-s="night" data-zh="夜晚">Night</button></div>
     </div>
-    <div class="g2">
-      <div class="rv">
         <div class="stats">
           <div><b>5<small style="font-size:1rem"> min</small></b><span data-zh="到 Subang 机场">to Subang Airport</span></div>
           <div><b>3 km</b><span data-zh="到 DASH">to DASH</span></div>
@@ -633,7 +632,7 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
       <div class="done"><b>2010</b><span data-zh="Serene Kiara 完工（Desa Sri Hartamas，半独立式）">Serene Kiara completed, Desa Sri Hartamas (Semi-D)</span></div>
       <div class="done"><b>2013</b><span data-zh="Villa Serene Kiara 完工（半独立式与独立式）">Villa Serene Kiara completed (Semi-D and Bungalow)</span></div>
       <div class="done"><b>2022</b><span data-zh="Serene Mont Kiara 完工，获奖项目">Serene Mont Kiara completed, an award-winning development</span></div>
-      <div class="now"><b data-zh="2030 年 1 月">Jan 2030</b><span data-zh="Serene Damansara 预计完工（自买卖合约起 36 个月）">Serene Damansara expected completion (36 months from the SPA date)</span></div>
+      <div class="now"><b data-zh="2029 年 1 月">Jan 2029</b><span data-zh="Serene Damansara 预计完工">Serene Damansara expected completion</span></div>
     </div>
   </div>
 </section>
@@ -648,7 +647,7 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
     </div>
     <ol class="checks">
       <li class="rv" style="--d:0"><strong data-zh="地契年限">Land tenure</strong><span data-zh="土地为租赁地契（Leasehold），期限至 2125 年 10 月 5 日。">The land is leasehold, with the lease running to 5 October 2125.</span></li>
-      <li class="rv" style="--d:1"><strong data-zh="完工时间">Completion</strong><span data-zh="预计 2030 年 1 月完工，或自买卖合约日起 36 个月。">Expected January 2030, or 36 months from the Sale &amp; Purchase Agreement date.</span></li>
+      <li class="rv" style="--d:1"><strong data-zh="完工时间">Completion</strong><span data-zh="预计 2029 年 1 月完工。">Expected completion is January 2029.</span></li>
       <li class="rv" style="--d:2"><strong data-zh="选对户型和地块">Layout and lot</strong><span data-zh="同一户型的土地面积不同（例如 Type C 为 3,831–7,285 平方尺），请问清楚你的单位位置。">Land area varies within a type (Type C ranges from 3,831 to 7,285 sq ft), so ask which lot you are being offered.</span></li>
       <li class="rv" style="--d:3"><strong data-zh="私人泳池">Private pool</strong><span data-zh="所有独立式都有泳池，半独立式只有部分单位有。">Every Bungalow has a pool; only selected Semi-Ds do.</span></li>
       <li class="rv" style="--d:4"><strong data-zh="亲自看样板屋">See the show unit</strong><span data-zh="图片为艺术构想图。预约参观，亲眼看空间和用料。">Images are artist's impressions. Book a visit to see the space and finishes in person.</span></li>
@@ -712,7 +711,7 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
     <details class="rv"><summary data-zh="房子有多大？">How big are the homes?</summary><div class="ans" data-zh="半独立式建筑面积 4,798 至 5,199 平方尺，4+1 至 5+1 间睡房；独立式 8,142 至 8,667 平方尺，6+1 间睡房。">Semi-Ds are 4,798 to 5,199 sq ft built-up with 4+1 to 5+1 bedrooms. Bungalows are 8,142 to 8,667 sq ft with 6+1 bedrooms.</div></details>
     <details class="rv"><summary data-zh="一共有多少间？">How many homes are there?</summary><div class="ans" data-zh="一共 141 间：27 间独立式和 114 间半独立式，建在 30 英亩的封闭式土地上。">141 in total: 27 Bungalows and 114 Semi-Ds on 30 acres of gated land.</div></details>
     <details class="rv"><summary data-zh="是永久地契吗？">Is it freehold or leasehold?</summary><div class="ans" data-zh="是租赁地契（Leasehold），期限至 2125 年 10 月 5 日。">The land is leasehold, with the lease expiring on 5 October 2125.</div></details>
-    <details class="rv"><summary data-zh="什么时候完工？">When will it be completed?</summary><div class="ans" data-zh="预计 2030 年 1 月完工，或自买卖合约日起 36 个月。">Expected completion is January 2030, or 36 months from the date of the Sale &amp; Purchase Agreement.</div></details>
+    <details class="rv"><summary data-zh="什么时候完工？">When will it be completed?</summary><div class="ans" data-zh="预计 2029 年 1 月完工。">Expected completion is January 2029.</div></details>
     <details class="rv"><summary data-zh="可以参观样板屋吗？">Can I visit the show unit?</summary><div class="ans" data-zh="可以。样板屋现已开放，请点击“预约参观”或直接 WhatsApp 我们，我们会安排专人带你参观。">Yes. The show unit is open. Tap "Book a viewing" or message us on WhatsApp and we'll arrange a personal guided tour.</div></details>
   </div>
 </section>
@@ -727,7 +726,7 @@ footer ul{list-style:none;padding:0;margin:0;line-height:2.1}
     </div>
     <div class="legal">
       <p data-zh="图片为艺术构想图，仅供说明。实际单位、装修、格局及规格可能不同，如有更改恕不另行通知。价格及供应以确认为准。">Images are artist's impressions and are for illustration only. Actual units, finishes, layouts and specifications may differ and are subject to change without notice. Prices and availability are subject to confirmation.</p>
-      <p><b>Project:</b> Serene Kwasa Damansara · <b>Developer:</b> Serene Damansara Sdn Bhd (201501034482 / 1159802-V) · <b>Developer licence:</b> 31441/07-2031/0188(A), valid 22/07/2026 to 21/07/2031 · <b>Advertising &amp; sales permit:</b> 31441-1/10-2029/0817(N)-(S), valid 30/10/2026 to 29/10/2029 · <b>Approval authority:</b> MBPJ, BP approval no. MBPJ/120100/T/P10/1534/2026 · <b>Land tenure:</b> Leasehold, expiry 5/10/2125 · <b>Land encumbrance:</b> RHB Islamic Bhd · <b>Expected completion:</b> January 2030 (36 months from SPA date) · <b>Total units:</b> 141 (Semi-Detached &amp; Bungalow).</p>
+      <p><b>Project:</b> Serene Kwasa Damansara · <b>Developer:</b> Serene Damansara Sdn Bhd (201501034482 / 1159802-V) · <b>Developer licence:</b> 31441/07-2031/0188(A), valid 22/07/2026 to 21/07/2031 · <b>Advertising &amp; sales permit:</b> 31441-1/10-2029/0817(N)-(S), valid 30/10/2026 to 29/10/2029 · <b>Approval authority:</b> MBPJ, BP approval no. MBPJ/120100/T/P10/1534/2026 · <b>Land tenure:</b> Leasehold, expiry 5/10/2125 · <b>Land encumbrance:</b> RHB Islamic Bhd · <b>Expected completion:</b> January 2029 · <b>Total units:</b> 141 (Semi-Detached &amp; Bungalow).</p>
       <p>IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA. MAKLUMAT PEMAJUAN DAN IKLAN YANG DILULUSKAN BOLEH DISEMAK DI PORTAL TEDUH.KPKT.GOV.MY</p>
       <p>© <span id="yr"></span> Serene Damansara, Petaling Jaya.</p>
     </div>
@@ -786,6 +785,8 @@ const T={zh:{Bungalow:'独立式 Bungalow','Semi-D':'半独立式 Semi-D',Type:'
   poolsel:'部分单位有私人泳池'},
  en:{poolsel:'Private pool on selected units',Bungalow:'Bungalow','Semi-D':'Semi-D',Type:'Type',Built:'Built-up',Lot:'Standard lot',Bed:'Bedrooms',Land:'Land area',Units:'Units',sq:'sq ft',pool:'Private pool',court:'Courtyard',ask:'Ask about'}};
 let grp='Semi-D',sel='c';
+const stack=$('#pstack');
+stack.insertAdjacentHTML('afterbegin',PLANS.map(p=>`<img class="off" data-k="${p.k}" src="img/plans/${p.k}.webp" alt="${p.g} Type ${p.n} floor plan" width="1800" height="1230" decoding="async">`).join(''));
 const tr=k=>(T[cur]||T.en)[k]||T.en[k];
 function buildPlans(keepSel){
   const list=PLANS.filter(p=>p.g===grp);if(!list.find(p=>p.k===sel))sel=list[0].k;
@@ -797,8 +798,7 @@ function buildPlans(keepSel){
   const u=cur==='zh'?p.u.replace('with pool','有泳池').replace('(','（').replace(')','）'):p.u;
   $('#prooms').innerHTML=`<tr><td>${tr('Built')}</td><td>${p.sf} ${tr('sq')} / ${p.sm} sq m</td></tr><tr><td>${tr('Lot')}</td><td>${p.lot}</td></tr><tr><td>${tr('Bed')}</td><td>${p.rm}</td></tr><tr><td>${tr('Land')}</td><td>${p.land} ${tr('sq')}</td></tr><tr><td>${tr('Units')}</td><td>${u}</td></tr>`;
   $('#ppills').innerHTML=(p.g==='Bungalow'?`<span class="pill">${tr('pool')}</span><span class="pill">${tr('court')}</span>`:`<span class="pill">${tr('poolsel')}</span>`);
-  const img=$('#pimg'),src='img/plans/'+p.k+'.webp';
-  if(!img.src.endsWith(src)){img.classList.add('off');setTimeout(()=>{img.src=src;img.alt=p.g+' Type '+p.n+' floor plan';img.classList.remove('off')},220)}
+  $$('img',stack).forEach(i=>i.classList.toggle('off',i.dataset.k!==sel));
   const m=cur==='zh'?`你好，我想了解 Serene Damansara ${p.g==='Bungalow'?'独立式':'半独立式'} ${p.n} 型。`:`Hi, I'm interested in Serene Damansara ${p.g} Type ${p.n}. Please send me the details and price.`;
   const a=$('#penq');a.dataset.msg=m;a.dataset.msgZh=m;a.href='https://wa.me/60178502887?text='+encodeURIComponent(m);
 }
@@ -810,7 +810,7 @@ buildPlans();
 const lb=$('#lb'),lbi=$('#lbi');
 const openLb=(s,a)=>{lbi.src=s;lbi.alt=a||'';lb.classList.add('on');document.body.style.overflow='hidden'};
 const closeLb=()=>{lb.classList.remove('on');document.body.style.overflow=''};
-$('#pimg').addEventListener('click',e=>openLb(e.target.src,e.target.alt));
+stack.addEventListener('click',()=>{const i=$('img:not(.off)',stack);if(i)openLb(i.src,i.alt)});
 $('#siteBtn').addEventListener('click',()=>openLb('img/plans/site.webp','Site plan'));
 lb.addEventListener('click',closeLb);addEventListener('keydown',e=>{if(e.key==='Escape')closeLb()});
 
