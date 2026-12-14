@@ -1,9 +1,8 @@
-// Daily "Tracker 每日摘要": builds a short plain-text summary from the tracker tables and (with --send) emails it through Gmail SMTP (curl).
+// Daily "Tracker 每日摘要": builds a short plain-text summary from the tracker tables and (with --send) emails it through the Resend API.
 // Names, units, dates and amounts only: no phone numbers, passports or account numbers.
-// Settings come from the env file (DB_*) plus DIGEST_SMTP_USER / DIGEST_SMTP_PASS / DIGEST_TO (kept only on the server, never in git).
+// Settings come from the env file (DB_*) plus RESEND_API_KEY / DIGEST_TO (kept only on the server, never in git).
 // Usage: node scripts/tracker-digest.js          (print only)      node scripts/tracker-digest.js --send
 require('dotenv').config(process.env.ENV_FILE ? { path: process.env.ENV_FILE } : undefined);
-const { spawnSync } = require('child_process');
 const pool = require('../server/db');
 
 const SUBJECT = 'Tracker 每日摘要';
@@ -46,15 +45,12 @@ async function build() {
 (async () => {
   const body = await build();
   if (!process.argv.includes('--send')) { console.log(body); return; }
-  const { DIGEST_SMTP_USER: user, DIGEST_SMTP_PASS: pass, DIGEST_TO: to } = process.env;
-  if (!user || !pass || !to) throw new Error('DIGEST_SMTP_USER / DIGEST_SMTP_PASS / DIGEST_TO are not set');
-  const fs = require('fs'), os = require('os'), path = require('path');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'digest-')), mailFile = path.join(dir, 'm.eml');
-  const subj = '=?UTF-8?B?' + Buffer.from(SUBJECT).toString('base64') + '?=';
-  fs.writeFileSync(mailFile, `From: ${user}\r\nTo: ${to}\r\nSubject: ${subj}\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n`
-    + Buffer.from(body).toString('base64').replace(/(.{76})/g, '$1\r\n') + '\r\n', { mode: 0o600 });
-  const r = spawnSync('curl', ['--silent', '--show-error', '--ssl-reqd', '--url', 'smtps://smtp.gmail.com:465', '--mail-from', user, '--mail-rcpt', to,
-    '--upload-file', mailFile, '--config', '-'], { input: `user = "${user}:${pass}"\n`, encoding: 'utf8' });
-  fs.rmSync(dir, { recursive: true, force: true });
-  if (r.status !== 0) { console.error('send failed:', (r.stderr || '').replace(pass, '***').trim()); process.exitCode = 1; } else console.log('sent');
+  const { RESEND_API_KEY: key, DIGEST_TO: to } = process.env;
+  if (!key || !to) throw new Error('RESEND_API_KEY / DIGEST_TO are not set');
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: 'Tracker <onboarding@resend.dev>', to: [to], subject: SUBJECT, text: body }),
+  });
+  if (!r.ok) { console.error('send failed:', r.status, (await r.text()).replace(key, '***').slice(0, 300)); process.exitCode = 1; } else console.log('sent');
 })().catch((e) => { console.error(e.message); process.exitCode = 1; }).finally(() => pool.end());
