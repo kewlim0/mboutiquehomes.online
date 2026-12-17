@@ -382,6 +382,9 @@ function ensureSims() {
       if (!cols.length) await pool.query('ALTER TABLE sims ADD COLUMN topup_date DATE NULL AFTER exp_date');
       const [wa] = await pool.query("SHOW COLUMNS FROM sims LIKE 'whatsapp'");
       if (!wa.length) await pool.query("ALTER TABLE sims ADD COLUMN whatsapp VARCHAR(10) NOT NULL DEFAULT 'inactive' AFTER topup_date");
+      // accounts (WeChat, Xiaohongshu ...) tied to the number, stored as a JSON list
+      const [ac] = await pool.query("SHOW COLUMNS FROM sims LIKE 'accounts'");
+      if (!ac.length) await pool.query('ALTER TABLE sims ADD COLUMN accounts TEXT NULL AFTER notes');
       await pool.query('UPDATE sims SET topup_date = DATE_SUB(exp_date, INTERVAL 59 DAY) WHERE topup_date IS NULL');
       // lines saved while the rule was "top-up + 60 days" move to the final rule (top-up day counts as day 1: + 59)
       await pool.query('UPDATE sims SET exp_date = DATE_ADD(topup_date, INTERVAL 59 DAY) WHERE DATEDIFF(exp_date, topup_date) = 60');
@@ -390,36 +393,44 @@ function ensureSims() {
   return simsReady;
 }
 
-const SIM_COLUMNS = "id, phone, telco, alias, DATE_FORMAT(exp_date, '%Y-%m-%d') AS expDate, DATE_FORMAT(topup_date, '%Y-%m-%d') AS topupDate, whatsapp, tag, notes";
+const SIM_COLUMNS = "id, phone, telco, alias, DATE_FORMAT(exp_date, '%Y-%m-%d') AS expDate, DATE_FORMAT(topup_date, '%Y-%m-%d') AS topupDate, whatsapp, tag, notes, accounts";
+
+function simOut(row) {
+  if (!row) return row;
+  let accounts = [];
+  try { const a = JSON.parse(row.accounts || '[]'); if (Array.isArray(a)) accounts = a; } catch (e) { /* keep empty */ }
+  return { ...row, accounts };
+}
 
 async function listSims() {
   await ensureSims();
   const [rows] = await pool.query(`SELECT ${SIM_COLUMNS} FROM sims ORDER BY exp_date ASC, id ASC`);
-  return rows;
+  return rows.map(simOut);
 }
 
 async function createSim(s) {
   await ensureSims();
   const [res] = await pool.query(
-    'INSERT INTO sims (phone, telco, alias, topup_date, exp_date, whatsapp, tag, notes) VALUES (?,?,?,?,?,?,?,?)',
-    [s.phone, s.telco, s.alias, s.topupDate, s.expDate, s.whatsapp, s.tag, s.notes]
+    'INSERT INTO sims (phone, telco, alias, topup_date, exp_date, whatsapp, tag, notes, accounts) VALUES (?,?,?,?,?,?,?,?,?)',
+    [s.phone, s.telco, s.alias, s.topupDate, s.expDate, s.whatsapp, s.tag, s.notes, JSON.stringify(s.accounts || [])]
   );
   const [[row]] = await pool.query(`SELECT ${SIM_COLUMNS} FROM sims WHERE id = ?`, [res.insertId]);
-  return row;
+  return simOut(row);
 }
 
 async function updateSim(id, s) {
   await ensureSims();
   const [res] = await pool.query(
-    'UPDATE sims SET phone=?, telco=?, alias=?, topup_date=?, exp_date=?, whatsapp=?, tag=?, notes=? WHERE id = ?',
-    [s.phone, s.telco, s.alias, s.topupDate, s.expDate, s.whatsapp, s.tag, s.notes, id]
+    // an older open page that sends no accounts list must not wipe the saved one (COALESCE keeps it)
+    'UPDATE sims SET phone=?, telco=?, alias=?, topup_date=?, exp_date=?, whatsapp=?, tag=?, notes=?, accounts=COALESCE(?, accounts) WHERE id = ?',
+    [s.phone, s.telco, s.alias, s.topupDate, s.expDate, s.whatsapp, s.tag, s.notes, s.accounts === undefined ? null : JSON.stringify(s.accounts), id]
   );
   if (!res.affectedRows) {
     const [[exists]] = await pool.query('SELECT COUNT(*) AS n FROM sims WHERE id = ?', [id]);
     if (!exists.n) return null;
   }
   const [[row]] = await pool.query(`SELECT ${SIM_COLUMNS} FROM sims WHERE id = ?`, [id]);
-  return row;
+  return simOut(row);
 }
 
 async function deleteSim(id) {

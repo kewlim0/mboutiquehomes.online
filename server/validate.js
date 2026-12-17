@@ -175,6 +175,23 @@ const SIM_TELCOS = ['Maxis', 'CelcomDigi', 'U Mobile', 'YES 5G', 'Unifi', 'Singt
 const SIM_VALID_DAYS = 59;
 const SIM_TAGS = ['Personal', 'Work', '2FA / OTP', 'Marketing', 'Backup'];
 
+const SIM_PLATFORMS = ['wechat', 'xiaohongshu', 'whatsapp', 'douyin', 'facebook', 'instagram', 'telegram', 'shopee', 'grab', 'other'];
+const SIM_ACCOUNT_STATUS = ['ok', 'limited', 'banned', 'unused'];
+
+// accounts (WeChat, Xiaohongshu ...) tied to a number: platform + account name + short note + status. No passwords.
+function simAccounts(list) {
+  if (list === undefined) return undefined;
+  if (!Array.isArray(list)) throw new HttpError(400, '账号列表无效');
+  if (list.length > 30) throw new HttpError(400, '一个号码最多绑定 30 个账号');
+  return list.map((a) => {
+    const x = a && typeof a === 'object' ? a : {};
+    if (!SIM_PLATFORMS.includes(x.platform)) throw new HttpError(400, '账号平台无效');
+    const status = x.status === undefined || x.status === '' ? 'ok' : x.status;
+    if (!SIM_ACCOUNT_STATUS.includes(status)) throw new HttpError(400, '账号状态无效');
+    return { platform: x.platform, name: str(x.name, '账号名', 120), note: str(x.note, '账号备注', 200), status };
+  });
+}
+
 function sim(body) {
   const b = body && typeof body === 'object' ? body : {};
   // The line is valid for SIM_VALID_DAYS after its last top-up; the expiry date is worked out from it.
@@ -203,6 +220,7 @@ function sim(body) {
     whatsapp,
     tag,
     notes: str(b.notes, '备注', 1000),
+    accounts: simAccounts(b.accounts),
   };
 }
 
