@@ -232,17 +232,26 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .mtitle{flex:1;font:700 17px/1.2 "Playfair Display",Georgia,"Noto Serif SC",serif}
 .mtop .chips{margin-top:8px}
 .mtop .chips button{box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.mcount{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:5;background:#171a1f;color:#fff;border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
-.pin{background:#fff;border:1.5px solid var(--gold);color:var(--gold3);font:700 12.5px "Plus Jakarta Sans",sans-serif;border-radius:99px;padding:4px 10px;box-shadow:0 3px 10px rgba(0,0,0,.2);white-space:nowrap;cursor:pointer;position:relative;transition:transform .15s}
-.pin:after{content:"";position:absolute;left:50%;bottom:-6px;width:9px;height:9px;background:#fff;border-right:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);transform:translateX(-50%) rotate(45deg)}
-.pin.sale{border-color:#23272f;color:#23272f}.pin.sale:after{border-color:#23272f}
-.pin small{font-weight:600;opacity:.7;margin-left:4px}
-.pin.on{background:linear-gradient(135deg,#c5a059,#b08b43);color:#fff;border-color:#8a6a2e;transform:scale(1.12);z-index:3}
-.pin.on:after{background:#b08b43;border-color:#8a6a2e}
-.mini .pin{font-size:11px;padding:3px 8px;pointer-events:none}
-.maplibregl-ctrl-bottom-right{bottom:70px!important}
-.clu{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#c5a059,#b08b43);color:#fff;font:700 14px/40px "Plus Jakarta Sans",sans-serif;text-align:center;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.3);cursor:pointer}
-.mini .clu{width:30px;height:30px;line-height:30px;font-size:12px;border-width:2px;pointer-events:none}
+.mpanel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:12px 12px 12px}
+.mlg{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);padding:0 6px 10px}
+.mlg b{margin-left:auto;color:var(--ink);font-size:12.5px}
+.mlg i,.ac i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.dr{background:var(--gold)}.ds{background:#23272f}.dm{background:conic-gradient(var(--gold) 0 50%,#23272f 0)}
+.acards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ac{text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:10px 11px 9px;background:#fff;transition:border-color .2s,background .2s}
+.ac.on{border-color:var(--gold);background:var(--cream)}
+.ac span{display:block;font-size:11.5px;font-weight:700;color:var(--mute);letter-spacing:.3px}
+.ac strong{display:block;font:700 25px/1.15 "Plus Jakarta Sans",sans-serif;margin:1px 0 3px}
+.ac em{display:block;font-style:normal;font-size:11.5px;color:var(--mute);line-height:1.6;white-space:nowrap}
+.ac u{display:block;height:4px;border-radius:9px;margin-top:7px;background:#23272f;overflow:hidden;text-decoration:none}
+.ac u s{display:block;height:100%;background:var(--gold)}
+.maplibregl-ctrl-bottom-right{bottom:176px!important}
+.bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:700 14px "Plus Jakarta Sans",sans-serif;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer;transition:transform .15s;position:relative}
+.bub.r{background:linear-gradient(135deg,#c5a059,#b08b43)}.bub.s{background:#23272f}
+.bub.m{background:conic-gradient(#b08b43 0 var(--rp,50%),#23272f 0)}
+.bub.on{transform:scale(1.2);box-shadow:0 0 0 4px rgba(197,160,89,.45),0 4px 14px rgba(0,0,0,.3);z-index:3}
+.bub .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font:600 11px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none}
+.mini .bub{border-width:2px;pointer-events:none}
 
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.hero{height:360px}.hero h1{font-size:40px}.hero em{font-size:25px}.mapcard{height:300px}}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
@@ -301,8 +310,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 <div class="mapview" id="mapView" aria-hidden="true">
   <div id="bigMap"></div>
   <div class="mtop"><div class="row"><button class="mback" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="mtitle">地图找房</div></div>
-    <div class="chips" id="mapChips"><button data-k="all" class="on">全部</button><button data-k="rent">出租</button><button data-k="sale">出售</button><button data-a="klcc">KLCC</button><button data-a="montkiara">Mont Kiara</button><button data-a="ampang">Ampang</button></div></div>
-  <div class="mcount" id="mapCount"></div>
+    <div class="chips" id="mapChips"><button data-k="all" class="on">全部</button><button data-k="rent">出租</button><button data-k="sale">出售</button></div></div>
+  <div class="mpanel"><div class="mlg"><span><i class="dr"></i>出租</span><span><i class="ds"></i>出售</span><span><i class="dm"></i>两者都有</span><b id="mapCount"></b></div><div class="acards" id="acards"></div></div>
 </div>
 
 <div class="veil" id="veil"></div>
@@ -398,8 +407,9 @@ async function loadPins() {
   let d = pinCache.get(key);
   if (!d) { d = await getJson('/api/explore/pins?' + key); pinCache.set(key, d); }
   if (key !== qs()) return;
-  cur = { n: d.n, groups: d.pins.map(p => ({ key: p.a + '|' + p.p, project: p.p, area: p.a, lat: p.la, lng: p.ln, lo: p.lo, n: p.n, t: p.t })) };
-  $('mapCount').textContent = `地图内共 ${cur.n.toLocaleString('en-US')} 套房源`;
+  cur = { n: d.n, areas: d.areas, groups: d.pins.map(p => ({ key: p.a + '|' + p.p, project: p.p, area: p.a, lat: p.la, lng: p.ln, lo: p.lo, n: p.n, r: p.r, s: p.s })) };
+  drawAreas();
+  $('mapCount').textContent = `共 ${cur.n.toLocaleString('en-US')} 套`;
   $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 点价格气泡看详情`;
   if (mini && mini._ready) fitMini();
   drawPins(); drawMini();
@@ -476,38 +486,47 @@ let big = null, mini = null, bigReady = false, fitPending = false;
 const bigStore = { markers: [], pins: new Map() }, miniStore = { markers: [] };
 const pinEls = bigStore.pins;
 
-function pinHtml(g) {
-  return `<div class="pin ${g.t === 's' ? 'sale' : ''}">${money(g.lo)}${g.n > 1 ? `<small>${g.n}套</small>` : ''}</div>`;
-}
+const kt = (r, s) => r && s ? 'm' : s ? 's' : 'r';
 function bounds(pts) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p.lng, p.lat])); return b; }
-/* Pins that would sit on top of each other are folded into one numbered gold circle (tap = zoom in). Redone after every zoom. */
-function draw(map, store, click, cell) {
+/* One tidy numbered circle per project; circles that would touch are merged into one bigger circle (tap = zoom in).
+   Project names appear under the circles once the map is zoomed in far enough. */
+function draw(map, store, click, R) {
   store.markers.forEach(m => m.remove()); store.markers = []; if (store.pins) store.pins.clear();
-  const cells = new Map();
-  for (const g of cur.groups) {
-    const pt = map.project([g.lng, g.lat]);
-    const k = Math.floor(pt.x / cell) + ':' + Math.floor(pt.y / cell);
-    if (!cells.has(k)) cells.set(k, []);
-    cells.get(k).push(g);
+  const pts = cur.groups.map(g => ({ g, ...map.project([g.lng, g.lat]) })).sort((a, b) => b.g.n - a.g.n);
+  const out = [];
+  for (const p of pts) {
+    const hit = out.find(o => Math.hypot(o.x - p.x, o.y - p.y) < R);
+    if (hit) hit.gs.push(p.g); else out.push({ x: p.x, y: p.y, gs: [p.g] });
   }
-  for (const gs of cells.values()) {
+  const named = map.getZoom() >= 15 && click;
+  for (const o of out) {
+    const gs = o.gs, n = gs.reduce((a, g) => a + g.n, 0), r = gs.reduce((a, g) => a + g.r, 0), sl = gs.reduce((a, g) => a + g.s, 0);
+    const size = (map === mini ? 0.78 : 1) * (gs.length === 1 ? 36 : n > 999 ? 58 : n > 99 ? 50 : 44);
     const el = document.createElement('div');   // the marker element itself must stay unstyled (the map positions it)
-    let lng, lat, anchor = 'bottom';
-    if (gs.length === 1) {
-      const g = gs[0]; el.innerHTML = pinHtml(g); const pin = el.firstChild; lng = g.lng; lat = g.lat;
-      if (click) pin.addEventListener('click', ev => { ev.stopPropagation(); click(g, pin); });
-      if (store.pins) store.pins.set(g.key, pin);
-    } else {
-      const n = gs.reduce((a, g) => a + g.n, 0);
-      lng = gs.reduce((a, g) => a + g.lng, 0) / gs.length; lat = gs.reduce((a, g) => a + g.lat, 0) / gs.length; anchor = 'center';
-      el.innerHTML = `<div class="clu">${n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : n}</div>`;
-      if (click) el.firstChild.addEventListener('click', ev => { ev.stopPropagation(); map.fitBounds(bounds(gs), { padding: 90, maxZoom: 17, duration: 600 }); });
-    }
-    store.markers.push(new maplibregl.Marker({ element: el, anchor }).setLngLat([lng, lat]).addTo(map));
+    const lab = n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : n;
+    el.innerHTML = `<div class="bub ${kt(r, sl)}" style="width:${size}px;height:${size}px;--rp:${Math.round(r / n * 100)}%">${lab}${gs.length === 1 && named ? `<span class="nm">${esc(gs[0].project)}</span>` : ''}</div>`;
+    const bub = el.firstChild;
+    let lng = gs.reduce((a, g) => a + g.lng * g.n, 0) / n, lat = gs.reduce((a, g) => a + g.lat * g.n, 0) / n;
+    if (gs.length === 1) { lng = gs[0].lng; lat = gs[0].lat; if (store.pins) store.pins.set(gs[0].key, bub); if (click) bub.addEventListener('click', ev => { ev.stopPropagation(); click(gs[0], bub); }); }
+    else if (click) bub.addEventListener('click', ev => { ev.stopPropagation(); map.fitBounds(bounds(gs), { padding: 110, maxZoom: 17, duration: 600 }); });
+    store.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
   }
 }
-function drawPins() { if (big && bigReady) draw(big, bigStore, showGroup, 64); }
-function drawMini() { if (mini && mini._ready) draw(mini, miniStore, null, 46); }
+const AREA_NAME = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
+function drawAreas() {
+  $('acards').innerHTML = Object.keys(AREA_NAME).map(k => {
+    const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }, t = a.r + a.s;
+    return `<button type="button" class="ac${state.area === k ? ' on' : ''}" data-a="${k}"><span>${AREA_NAME[k]}</span><strong>${t.toLocaleString('en-US')}</strong><div><em><i class="dr"></i>${a.r.toLocaleString('en-US')}</em><em><i class="ds"></i>${a.s.toLocaleString('en-US')}</em></div><u><s style="width:${t ? Math.round(a.r / t * 100) : 0}%"></s></u></button>`;
+  }).join('');
+}
+$('acards').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  state.area = state.area === b.dataset.a ? 'all' : b.dataset.a;
+  [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area));
+  refresh(); setTimeout(fitAll, 600);
+};
+function drawPins() { if (big && bigReady) draw(big, bigStore, showGroup, 50); }
+function drawMini() { if (mini && mini._ready) draw(mini, miniStore, null, 34); }
 function activePin(p) { pinEls.forEach(e => e.classList.remove('on')); if (p) p.classList.add('on'); }
 
 async function showGroup(g, pin) {
@@ -576,8 +595,7 @@ function syncMapChips() {
 $('mapChips').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.k) { state.kind = b.dataset.k; [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.kind)); fillPrice(); }
-  if (b.dataset.a) { state.area = state.area === b.dataset.a ? 'all' : b.dataset.a; [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area)); }
-  syncMapChips(); refresh(); setTimeout(fitAll, 600);
+    syncMapChips(); refresh(); setTimeout(fitAll, 600);
 };
 
 /* next 24 listings load by themselves when the end of the list comes into view; the button stays as a fallback */

@@ -107,17 +107,20 @@ function list(q) {
 }
 // one entry per project on the map: [project, area, lat, lng, lowest price, how many, 'r' | 's' | 'm']
 function pins(q) {
-  const data = fresh(), f = parseFilter(q), g = new Map();
+  const data = fresh(), f = parseFilter(q), g = new Map(), areas = {};
+  const noArea = { ...f, area: 'all' };
   let n = 0;
   for (const x of data.items) {
-    if (!x.exact || !matches(x, f)) continue;
+    if (!x.exact) continue;
+    if (matches(x, noArea)) { const a = areas[x.area] || (areas[x.area] = { r: 0, s: 0 }); a[x.kind === 'rent' ? 'r' : 's']++; }
+    if (!matches(x, f)) continue;
     n++;
     const k = x.area + '|' + x.project;
-    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, t: x.kind === 'rent' ? 'r' : 's' };
-    e.n++; if (x.price < e.lo) e.lo = x.price; if (e.t !== (x.kind === 'rent' ? 'r' : 's')) e.t = 'm';
+    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, r: 0, s: 0 };
+    e.n++; e[x.kind === 'rent' ? 'r' : 's']++; if (x.price < e.lo) e.lo = x.price;
     g.set(k, e);
   }
-  return { n, pins: [...g.values()] };
+  return { n, areas, pins: [...g.values()] };
 }
 function group(q) {
   const data = fresh(), f = parseFilter(q);
