@@ -2,8 +2,9 @@
 //
 // The listings come from the files the qdconnect digest keeps on the same server
 // (listing_log.jsonl and geo_cache.json). Only what a visitor may see is passed on:
-// NOT the source link, NOT the agent / agency name, NOT the photo, NOT the original listing id (a hash is used instead),
+// NOT the source link, NOT the agent / agency name, NOT the original listing id (a hash is used instead),
 // NOT the street address. Co-broke details stay in the private files.
+// The photo address is passed on (the visitor's own browser loads it); it only reaches the visitor with the listing, never in the map pins.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -50,6 +51,7 @@ function build() {
       id, kind: r.kind, area: r.area, project: proj, price,
       beds: String(r.beds || ''), baths: String(r.baths || ''), sqft: num(r.size),
       type: String(r.type || ''), furnish: String(r.furnish || ''),
+      photo: /^https:\/\/[a-z0-9.-]*pgimgs\.com\//i.test(r.photo || '') ? r.photo : '',
       lat: inBox(r.area, g) ? g.lat : null, lng: inBox(r.area, g) ? g.lng : null, exact: !!(inBox(r.area, g) && !g.approx),
       seen: r.seen_at || 0,
     });
@@ -92,7 +94,7 @@ function matches(x, f) {
   return true;
 }
 const pub = (x) => ({ id: x.id, kind: x.kind, area: x.area, project: x.project, price: x.price, beds: x.beds, baths: x.baths, sqft: x.sqft,
-  type: x.type, furnish: x.furnish, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
+  type: x.type, furnish: x.furnish, photo: x.photo, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
 const num2 = (v, d, max) => Math.max(0, Math.min(max, parseInt(v, 10) || d));
 
 function list(q) {

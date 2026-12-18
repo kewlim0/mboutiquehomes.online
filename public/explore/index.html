@@ -98,6 +98,9 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .a-klcc{background:linear-gradient(160deg,#d9cdb2,#b39a63)}
 .a-montkiara{background:linear-gradient(160deg,#e9d9b8,#c9a05c)}
 .a-ampang{background:linear-gradient(160deg,#d7d2c4,#9c8f6e)}
+.ph .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.ph .pic.ok{opacity:1}
+.ph:has(.pic.ok)>svg{opacity:0}
+.ph .tag,.ph .fav,.ph .ft{z-index:2}
 .tag{position:absolute;left:8px;top:8px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:8px;color:#fff;letter-spacing:.5px}
 .tag.rent{background:var(--gold)}.tag.sale{background:#23272f}
 .fav{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
@@ -144,13 +147,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .veil.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-width:560px;margin:0 auto;background:#fff;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);max-height:88dvh;overflow:auto;box-shadow:0 -10px 40px rgba(30,20,0,.25)}
 .sheet.on{transform:none}
-.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ddd;margin:0 auto 12px}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ddd;margin:0 auto 12px;position:relative;z-index:2}
 .sheet .x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;background:#f1f2f5;display:grid;place-items:center}
 .sheet .x svg{width:16px;height:16px;stroke:#4a505b;stroke-width:2.4;fill:none}
 .sheet h3{font:700 21px/1.25 "Playfair Display",Georgia,"Noto Serif SC",serif;padding-right:40px}
 .sheet .sp{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .sheet .sp span{font-size:12.5px;font-weight:600;border-radius:99px;padding:4px 11px;background:var(--cream2);color:var(--gold3)}
 .sheet .sp span.dk{background:#23272f;color:#fff}
+.sheet .dph{margin:0 -18px 12px;height:210px;background:linear-gradient(160deg,#e9d9b8,#c9a05c);overflow:hidden}.sheet .dph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.sheet .dph img.ok{opacity:1}
 .sheet .pr{font-size:28px;font-weight:700;color:var(--gold3);margin-top:8px}
 .sheet .pr small{font-size:14px}
 .sheet .cn{color:var(--mute);font-size:13.5px}
@@ -313,7 +317,7 @@ function fillPrice() {
 function card(x) {
   const rent = x.kind === 'rent', m2 = Math.round(x.sqft * 0.0929);
   return `<article class="card" data-id="${x.id}" tabindex="0" role="button" aria-label="${esc(x.project)}">
-<div class="ph a-${x.area}">${sky(x.area)}<span class="tag ${x.kind}">${rent ? '出租' : '出售'}</span>
+<div class="ph a-${x.area}">${sky(x.area)}${x.photo ? `<img class="pic" loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="tag ${x.kind}">${rent ? '出租' : '出售'}</span>
 <span class="fav${favs.has(x.id) ? ' on' : ''}" data-fav="${x.id}"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></span>
 <span class="ft">${esc(FUR[x.furnish] || '')}</span></div>
 <div class="body"><h3>${esc(x.project)}</h3>
@@ -385,7 +389,7 @@ function detail(id) {
   const rent = x.kind === 'rent', m2 = Math.round(x.sqft * 0.0929);
   const msg = `你好，我想了解这套房源：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' / 月' : ''}）。`;
   const psf = x.sqft ? 'RM ' + (x.price / x.sqft).toFixed(2) + ' / 平方尺' : '—';
-  openSheet(`<div class="sp"><span class="${rent ? '' : 'dk'}">${rent ? '出租' : '出售'}</span><span>${AREA[x.area]}</span>${x.furnish && FUR[x.furnish] ? `<span>${FUR[x.furnish]}</span>` : ''}</div>
+  openSheet(`${x.photo ? `<div class="dph"><img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.parentNode.remove()"></div>` : ''}<div class="sp"><span class="${rent ? '' : 'dk'}">${rent ? '出租' : '出售'}</span><span>${AREA[x.area]}</span>${x.furnish && FUR[x.furnish] ? `<span>${FUR[x.furnish]}</span>` : ''}</div>
 <h3>${esc(x.project)}</h3>
 <div class="pr">${rm(x.price)}${rent ? '<small> / 月</small>' : ''}</div><div class="cn">${cny(x.price, rent)}</div>
 <dl><div><dt>房型</dt><dd>${esc(x.beds || '—')} 房 ${x.baths ? esc(x.baths) + ' 卫' : ''}</dd></div><div><dt>面积</dt><dd>${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺（约 ' + m2 + ' ㎡）' : '—'}</dd></div>
