@@ -76,7 +76,7 @@ function parseFilter(q) {
     kind: one(q.kind, ['rent', 'sale'], 'all'),
     area: one(q.area, Object.keys(AREA), 'all'),
     price: /^[rs]?\d+-\d+$/.test(q.price || '') ? q.price : 'all',
-    beds: one(q.beds, ['1', '2', '3', '4'], 'all'),
+    beds: one(q.beds, ['0', '1', '2', '3', '4', '5'], 'all'),
     fur: one(q.fur, FURS, 'all'),
     sort: one(q.sort, ['low', 'high'], 'new'),
     q: String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40),
@@ -89,7 +89,7 @@ function parseFilter(q) {
 function matches(x, f) {
   if (f.kind !== 'all' && x.kind !== f.kind) return false;
   if (f.area !== 'all' && x.area !== f.area) return false;
-  if (f.beds !== 'all') { const n = bedsN(x.beds); if (f.beds === '4' ? n < 4 : n !== Number(f.beds)) return false; }
+  if (f.beds !== 'all') { const n = bedsN(x.beds); if (f.beds === '5' ? n < 5 : n !== Number(f.beds)) return false; }
   if (f.fur !== 'all' && x.furnish !== f.fur) return false;
   if (f.baths !== 'all') { const n = bedsN(x.baths); if (f.baths === '4' ? n < 4 : n !== Number(f.baths)) return false; }
   if (f.days !== 'all' && x.seen < Date.now() / 1000 - Number(f.days) * 86400) return false;
@@ -130,7 +130,8 @@ function pins(q) {
     if (!matches(x, f)) continue;
     n++;
     const k = x.area + '|' + x.project;
-    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, r: 0, s: 0 };
+    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, r: 0, s: 0, ph: '' };
+    if (!e.ph && x.photo) e.ph = x.photo;
     e.n++; e[x.kind === 'rent' ? 'r' : 's']++; if (x.price < e.lo) e.lo = x.price;
     g.set(k, e);
   }
