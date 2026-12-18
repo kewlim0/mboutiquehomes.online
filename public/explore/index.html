@@ -237,7 +237,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 <div class="bar"><span>共 <b id="shown">—</b> 套房源</span><span class="r"><button class="mp" id="openMap2" type="button"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>地图</button>
   <select class="sort" id="sort"><option value="new">最新上架</option><option value="low">价格从低到高</option><option value="high">价格从高到低</option></select></span></div>
 <section class="grid" id="grid"></section>
-<button class="more" id="more" type="button" hidden>显示更多</button>
+<button class="more" id="more" type="button" hidden>正在加载更多…</button>
 <p class="note">房源信息仅供参考，价格及是否可租售以顾问确认为准。<br>部分房源由合作经纪提供，可安排 co-broke。人民币金额按 1 令吉 ≈ 1.6 元估算。</p>
 </div>
 
@@ -331,7 +331,9 @@ function renderList() {
   $('grid').innerHTML = items.length ? items.map(card).join('') : '<p class="empty">没有符合条件的房源，试试放宽筛选条件。</p>';
   $('more').hidden = items.length >= total;
 }
+let paging = false;
 async function loadList(append) {
+  if (append) { if (paging) return; paging = true; } else paging = false;
   const my = ++seq;
   if (!append) { items = []; $('grid').innerHTML = Array.from({ length: 6 }, skelCard).join(''); $('more').hidden = true; }
   try {
@@ -339,7 +341,8 @@ async function loadList(append) {
     if (my !== seq) return;
     d.items.forEach(x => byId.set(x.id, x));
     items = items.concat(d.items); total = d.total; allCount = d.all; renderList();
-  } catch (e) { if (my === seq) { $('grid').innerHTML = '<p class="empty">房源暂时读不出来，请检查网络后再试。</p>'; $('more').hidden = true; } }
+  } catch (e) { if (my === seq) { if (append) toast('读取失败，请再往下滑一次'); else { $('grid').innerHTML = '<p class="empty">房源暂时读不出来，请检查网络后再试。</p>'; $('more').hidden = true; } } }
+  finally { if (my === seq) paging = false; }
 }
 const pinCache = new Map(); let cur = { n: 0, groups: [] };
 async function loadPins() {
@@ -515,6 +518,9 @@ $('mapChips').onclick = e => {
   if (b.dataset.a) { state.area = state.area === b.dataset.a ? 'all' : b.dataset.a; [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area)); }
   syncMapChips(); refresh(); setTimeout(fitAll, 600);
 };
+
+/* next 24 listings load by themselves when the end of the list comes into view; the button stays as a fallback */
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !$('more').hidden) loadList(true); }, { rootMargin: '600px 0px' }).observe($('more'));
 
 /* ===== start ===== */
 setupContact(); fillPrice();
