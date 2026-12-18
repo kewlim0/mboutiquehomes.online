@@ -14,6 +14,8 @@ const repo = require('./repo');
 const rentals = require('./rentals');
 const upcoming = require('./upcoming');
 const v = require('./validate');
+const leads = require('./leads');
+const explore = require('./explore');
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
@@ -44,6 +46,21 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 app.get('/api/content', wrap(async (req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json(await repo.getContent());
+}));
+
+// ---------- ad landing page form ----------
+const leadLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: 6, standardHeaders: true, legacyHeaders: false,
+  message: { error: '提交太多次了，请稍后再试' } });
+app.post('/api/lead', leadLimiter, wrap(async (req, res) => {
+  const origin = req.get('origin');
+  if (origin && new URL(origin).host !== req.get('host')) return res.status(403).json({ error: '来源不被允许' });
+  try {
+    const { id } = await leads.addLead(req.body, req);
+    res.json({ ok: true, id });
+  } catch (e) {
+    if (e instanceof leads.LeadError) return e.message === 'spam' ? res.json({ ok: true }) : res.status(400).json({ error: e.message });
+    throw e;
+  }
 }));
 
 // ---------- admin auth ----------
@@ -549,6 +566,8 @@ admin.get('/video-jobs/:id', (req, res) => {
   st ? res.json(st) : res.status(404).json({ error: '找不到这个视频任务（可能服务器重启过，请重新上传）' });
 });
 
+// public listing data for /CH/explore (no agent names, source links or photos, see explore.js)
+app.get('/api/explore', (req, res) => explore.send(req, res));
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: '接口不存在' }));
 
@@ -628,6 +647,9 @@ app.get(/^\/(?:(CH|EN)\/)?listing\/([A-Za-z0-9]+)\/?$/i, wrap(async (req, res) =
   }
   res.set('Cache-Control', 'no-cache').type('html').send(html);
 }));
+
+// /CH/explore: Chinese listing browser with a map
+app.get(/^\/(?:CH\/)?explore\/?$/i, wrap((req, res) => sendSitePage(res, 'explore/index.html')));
 
 // ---------- admin pages ----------
 // /admin           the login page (public). A signed-in admin is sent straight to the dashboard.
@@ -764,6 +786,7 @@ repo.ensureHeroBanners().catch((err) => console.warn('⚠ 横幅表暂时无法�
 upcoming.ensureUpcoming().catch((err) => console.warn('⚠ 业主跟进表暂时无法准备（数据库连不上？）：', err.message));
 rentals.ensureRentals().catch((err) => console.warn('⚠ 租赁账单表暂时无法准备（数据库连不上？）：', err.message));
 repo.ensureSims().catch((err) => console.warn('⚠ SIM 表暂时无法准备（数据库连不上？）：', err.message));
+leads.ensureLeads().catch((err) => console.warn('⚠ 登记表暂时无法准备（数据库连不上？）：', err.message));
 repo.ensureAdmins().catch((err) => console.warn('⚠ 管理员表暂时无法准备（数据库连不上？）：', err.message));
 
 app.listen(PORT, () => {
