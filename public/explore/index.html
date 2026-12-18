@@ -154,7 +154,6 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .sheet .sp{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
 .sheet .sp span{font-size:12.5px;font-weight:600;border-radius:99px;padding:4px 11px;background:var(--cream2);color:var(--gold3)}
 .sheet .sp span.dk{background:#23272f;color:#fff}
-.sheet .dph{margin:0 -18px 12px;height:210px;background:linear-gradient(160deg,#e9d9b8,#c9a05c);overflow:hidden}.sheet .dph img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.sheet .dph img.ok{opacity:1}
 .sheet .pr{font-size:28px;font-weight:700;color:var(--gold3);margin-top:8px}
 .sheet .pr small{font-size:14px}
 .sheet .cn{color:var(--mute);font-size:13.5px}
@@ -168,6 +167,39 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .a-wa{background:var(--wa);color:#fff}.a-wc{background:#07c160;color:#fff}.a-mp{background:var(--cream2);color:var(--gold3)}.a-mp svg{fill:none!important;stroke:currentColor;stroke-width:2}
 .toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#171a1f;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;z-index:90;opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+
+
+/* detail sheet */
+.sheet.det{padding:0;overflow:auto}
+.sheet.det .grab{position:absolute;left:50%;top:8px;transform:translateX(-50%);margin:0;background:rgba(255,255,255,.85);box-shadow:0 1px 6px rgba(0,0,0,.25);z-index:5}
+.sheet.det .x{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);z-index:5;top:16px;right:16px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.dph{position:relative;height:300px;overflow:hidden;color:rgba(255,255,255,.55)}
+.dph>svg{position:absolute;inset:0;width:100%;height:100%}
+.dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.dph img.ok{opacity:1}
+.dph .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 48%,rgba(20,14,4,.72) 100%)}
+.dtop{position:absolute;left:16px;top:20px;display:flex;gap:8px;z-index:3}
+.tag2{font-size:12px;font-weight:700;border-radius:99px;padding:5px 12px;color:#fff;background:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.tag2.sale{background:#23272f}.tag2.ar{background:rgba(255,255,255,.9);color:var(--ink)}
+.dfav{position:absolute;right:16px;top:64px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.dfav svg{width:20px;height:20px;fill:none;stroke:#4a505b;stroke-width:2}.dfav.on svg{fill:#e0555f;stroke:#e0555f}
+.dov{position:absolute;left:18px;right:18px;bottom:16px;color:#fff;z-index:3}
+.dpr{font:700 31px/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:.3px;text-shadow:0 2px 12px rgba(0,0,0,.4)}.dpr small{font-size:15px;font-weight:600}
+.dcn{font-size:14px;opacity:.92;margin-top:3px}
+.dbody{padding:18px 18px 8px}
+.dbody h3{font:700 23px/1.25 "Playfair Display",Georgia,"Noto Serif SC",serif;padding:0}
+.dloc{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13.5px;margin:8px 0 16px}.dloc svg{width:16px;height:16px;fill:var(--gold);flex:none}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.facts>div{background:var(--cream);border:1px solid var(--cream2);border-radius:16px;padding:12px 8px;text-align:center}
+.facts i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff;margin:0 auto 6px;box-shadow:0 1px 4px rgba(120,90,30,.15)}
+.facts svg{width:18px;height:18px;fill:none;stroke:var(--gold3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.facts b{display:block;font-size:15.5px;line-height:1.25}.facts span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.sheet.det .tip{margin:16px 2px 4px}
+.dbar{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(255,255,255,0),#fff 22%)}
+.dbar a,.dbar button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font-weight:700;text-decoration:none;height:52px}
+.dbar .a-wa{flex:1;background:linear-gradient(135deg,#10b981,#0ea371);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,.35);font-size:16px}
+.dbar .a-wc{background:#07c160;color:#fff;padding:0 18px}
+.dbar .a-mp{width:52px;flex:none;background:var(--cream2);color:var(--gold3)}
+.dbar svg{width:21px;height:21px;fill:currentColor}.dbar .a-mp svg{fill:none;stroke:currentColor;stroke-width:2}
 
 /* project list inside the map sheet */
 .units{display:grid;gap:8px;margin-top:12px}
@@ -375,8 +407,8 @@ let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
 
 /* ===== sheets ===== */
-function openSheet(html) {
-  const s = $('sheet'); s.innerHTML = '<div class="grab"></div><button class="x" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' + html;
+function openSheet(html, cls) {
+  const s = $('sheet'); s.className = 'sheet' + (cls ? ' ' + cls : ''); s.innerHTML = '<div class="grab"></div><button class="x" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' + html;
   $('veil').classList.add('on'); requestAnimationFrame(() => s.classList.add('on'));
   s.querySelector('.x').onclick = closeSheet; s.scrollTop = 0;
 }
@@ -388,17 +420,24 @@ function detail(id) {
   const x = byId.get(id); if (!x) return;
   const rent = x.kind === 'rent', m2 = Math.round(x.sqft * 0.0929);
   const msg = `你好，我想了解这套房源：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' / 月' : ''}）。`;
-  const psf = x.sqft ? 'RM ' + (x.price / x.sqft).toFixed(2) + ' / 平方尺' : '—';
-  openSheet(`${x.photo ? `<div class="dph"><img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.parentNode.remove()"></div>` : ''}<div class="sp"><span class="${rent ? '' : 'dk'}">${rent ? '出租' : '出售'}</span><span>${AREA[x.area]}</span>${x.furnish && FUR[x.furnish] ? `<span>${FUR[x.furnish]}</span>` : ''}</div>
-<h3>${esc(x.project)}</h3>
-<div class="pr">${rm(x.price)}${rent ? '<small> / 月</small>' : ''}</div><div class="cn">${cny(x.price, rent)}</div>
-<dl><div><dt>房型</dt><dd>${esc(x.beds || '—')} 房 ${x.baths ? esc(x.baths) + ' 卫' : ''}</dd></div><div><dt>面积</dt><dd>${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺（约 ' + m2 + ' ㎡）' : '—'}</dd></div>
-<div><dt>类型</dt><dd>${esc(TYPE[x.type] || x.type || '—')}</dd></div><div><dt>每平方尺</dt><dd>${psf}</dd></div></dl>
-<p class="tip">价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p>
-<div class="acts ${WECHAT ? 'two2' : ''}"><a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信咨询</button>` : ''}</div>
-${x.lat != null ? `<div class="acts" style="margin-top:10px"><button class="a-mp" type="button" id="seeMap">${ICON_MAP}在地图上查看</button></div>` : ''}`);
+  const psf = x.sqft ? (x.price / x.sqft).toFixed(2) : '—';
+  const fav = favs.has(x.id);
+  const photo = x.photo ? `<img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
+  openSheet(`<div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>
+<div class="dtop"><span class="tag2 ${x.kind}">${rent ? '出租' : '出售'}</span><span class="tag2 ar">${AREA[x.area]}</span></div>
+<button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button>
+<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> / 月</small>' : ''}</div><div class="dcn">${cny(x.price, rent)}</div></div></div>
+<div class="dbody"><h3>${esc(x.project)}</h3>
+<div class="dloc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}${FUR[x.furnish] ? ' · ' + FUR[x.furnish] : ''}</div>
+<div class="facts">
+<div><i><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg></i><b>${esc(x.beds || '—')} 房${x.baths ? ' ' + esc(x.baths) + ' 卫' : ''}</b><span>房型</span></div>
+<div><i><svg viewBox="0 0 24 24"><path d="M4 4h6M4 4v6M20 4h-6m6 0v6M4 20h6m-6 0v-6m16 6h-6m6 0v-6"/></svg></i><b>${x.sqft ? x.sqft.toLocaleString('en-US') : '—'}</b><span>平方尺${x.sqft ? ' · 约 ' + m2 + ' ㎡' : ''}</span></div>
+<div><i><svg viewBox="0 0 24 24"><path d="M12 3v18M16.500 7.500c0-1.700-2-3-4.500-3s-4.500 1.300-4.500 3 2 2.700 4.500 3.200 4.500 1.500 4.500 3.300-2 3-4.500 3-4.500-1.300-4.500-3"/></svg></i><b>${psf}</b><span>令吉 / 平方尺</span></div></div>
+<p class="tip">价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
+<div class="dbar"><a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信</button>` : ''}${x.lat != null ? `<button class="a-mp" type="button" id="seeMap" aria-label="在地图上查看">${ICON_MAP}</button>` : ''}</div>`, 'det');
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   const sm = $('seeMap'); if (sm) sm.onclick = () => { closeSheet(); openMap({ focus: x }); };
+  $('dFav').onclick = () => { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); $('dFav').classList.toggle('on', favs.has(x.id)); const c = document.querySelector(`[data-fav="${x.id}"]`); if (c) c.classList.toggle('on', favs.has(x.id)); };
 }
 
 /* list events */
