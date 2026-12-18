@@ -17,7 +17,7 @@ const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
 const BOX = { klcc: [3.130, 3.175, 101.685, 101.735], montkiara: [3.145, 3.195, 101.625, 101.675], ampang: [3.100, 3.200, 101.715, 101.800] };
 const inBox = (area, g) => { const b = BOX[area]; return !!(g && b && g.lat >= b[0] && g.lat <= b[1] && g.lng >= b[2] && g.lng <= b[3]); };
 
-let cache = { at: 0, body: null, json: null, gz: null };
+let cache = { at: 0, body: null };
 
 function readJsonl(file) {
   try {
@@ -59,21 +59,78 @@ function build() {
 }
 
 function fresh() {
-  if (!cache.body || Date.now() - cache.at > CACHE_MS) {
-    const body = build();
-    const json = Buffer.from(JSON.stringify(body));
-    cache = { at: Date.now(), body, json, gz: zlib.gzipSync(json, { level: 6 }) };   // thousands of listings: send it compressed
+  if (!cache.body || Date.now() - cache.at > CACHE_MS) cache = { at: Date.now(), body: build() };
+  return cache.body;
+}
+const get = () => fresh();
+
+// ---- the page asks for small pieces (a screen of listings, the map pins, one project), never the whole list ----
+const FURS = ['Fully Furnished', 'Partially Furnished', 'Unfurnished'];
+const bedsN = (b) => { const m = /\d+/.exec(b || ''); return m ? Number(m[0]) : 0; };
+function parseFilter(q) {
+  const one = (v, list, d) => (list.includes(v) ? v : d);
+  return {
+    kind: one(q.kind, ['rent', 'sale'], 'all'),
+    area: one(q.area, Object.keys(AREA), 'all'),
+    price: /^[rs]?\d+-\d+$/.test(q.price || '') ? q.price : 'all',
+    beds: one(q.beds, ['1', '2', '3', '4'], 'all'),
+    fur: one(q.fur, FURS, 'all'),
+    sort: one(q.sort, ['low', 'high'], 'new'),
+  };
+}
+function matches(x, f) {
+  if (f.kind !== 'all' && x.kind !== f.kind) return false;
+  if (f.area !== 'all' && x.area !== f.area) return false;
+  if (f.beds !== 'all') { const n = bedsN(x.beds); if (f.beds === '4' ? n < 4 : n !== Number(f.beds)) return false; }
+  if (f.fur !== 'all' && x.furnish !== f.fur) return false;
+  if (f.price !== 'all') {
+    let p = f.price;
+    if (p[0] === 'r' || p[0] === 's') { if (x.kind !== (p[0] === 'r' ? 'rent' : 'sale')) return false; p = p.slice(1); }
+    const [lo, hi] = p.split('-').map(Number);
+    if (x.price < lo || x.price >= hi) return false;
   }
-  return cache;
+  return true;
 }
-const get = () => fresh().body;
+const pub = (x) => ({ id: x.id, kind: x.kind, area: x.area, project: x.project, price: x.price, beds: x.beds, baths: x.baths, sqft: x.sqft,
+  type: x.type, furnish: x.furnish, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
+const num2 = (v, d, max) => Math.max(0, Math.min(max, parseInt(v, 10) || d));
 
-// the JSON answer, compressed when the browser accepts it
-function send(req, res) {
-  const c = fresh();
-  res.set('Cache-Control', 'public, max-age=300').set('Vary', 'Accept-Encoding').type('application/json');
-  if (/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return res.set('Content-Encoding', 'gzip').send(c.gz);
-  return res.send(c.json);
+function list(q) {
+  const data = fresh(), f = parseFilter(q);
+  const a = data.items.filter((x) => matches(x, f));
+  if (f.sort === 'low') a.sort((p, r) => p.price - r.price);
+  else if (f.sort === 'high') a.sort((p, r) => r.price - p.price);
+  const off = num2(q.offset, 0, 100000), lim = num2(q.limit, 24, 60) || 24;
+  return { all: data.count, total: a.length, items: a.slice(off, off + lim).map(pub) };
+}
+// one entry per project on the map: [project, area, lat, lng, lowest price, how many, 'r' | 's' | 'm']
+function pins(q) {
+  const data = fresh(), f = parseFilter(q), g = new Map();
+  let n = 0;
+  for (const x of data.items) {
+    if (!x.exact || !matches(x, f)) continue;
+    n++;
+    const k = x.area + '|' + x.project;
+    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, t: x.kind === 'rent' ? 'r' : 's' };
+    e.n++; if (x.price < e.lo) e.lo = x.price; if (e.t !== (x.kind === 'rent' ? 'r' : 's')) e.t = 'm';
+    g.set(k, e);
+  }
+  return { n, pins: [...g.values()] };
+}
+function group(q) {
+  const data = fresh(), f = parseFilter(q);
+  const items = data.items.filter((x) => x.area === q.area && x.project === q.project && matches(x, f)).sort((p, r) => p.price - r.price);
+  return { items: items.slice(0, 60).map(pub) };
 }
 
-module.exports = { get, build, send };
+// small JSON answer, compressed when it is big enough and the browser accepts it
+function send(req, res, body) {
+  const json = Buffer.from(JSON.stringify(body));
+  res.set('Cache-Control', 'public, max-age=120').set('Vary', 'Accept-Encoding').type('application/json');
+  if (json.length > 1500 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    return zlib.gzip(json, { level: 6 }, (err, gz) => (err ? res.send(json) : res.set('Content-Encoding', 'gzip').send(gz)));
+  }
+  return res.send(json);
+}
+
+module.exports = { get, build, list, pins, group, send };

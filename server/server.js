@@ -567,7 +567,9 @@ admin.get('/video-jobs/:id', (req, res) => {
 });
 
 // public listing data for /CH/explore (no agent names, source links or photos, see explore.js)
-app.get('/api/explore', (req, res) => explore.send(req, res));
+app.get('/api/explore/list', (req, res) => explore.send(req, res, explore.list(req.query)));
+app.get('/api/explore/pins', (req, res) => explore.send(req, res, explore.pins(req.query)));
+app.get('/api/explore/group', (req, res) => explore.send(req, res, explore.group(req.query)));
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: '接口不存在' }));
 
