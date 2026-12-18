@@ -128,6 +128,12 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 /* shimmer skeleton (same idea as the rest of the site) */
 .shim{background:linear-gradient(100deg,#f0ede4 30%,#f8f5ec 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+.ph:has(.pic:not(.ok)),.units .th:has(img:not(.ok)),.dph:has(img:not(.ok)){background:linear-gradient(100deg,#f0ede4 30%,#f8f5ec 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.ph:has(.pic:not(.ok))>svg,.dph:has(img:not(.ok))>svg{opacity:0}
+.mapview .sk{position:absolute;inset:0;z-index:2;transition:opacity .5s}.mapview .sk.out{opacity:0;pointer-events:none}
+.units .th.shim{background:linear-gradient(100deg,#f0ede4 30%,#f8f5ec 50%,#f0ede4 70%);background-size:300% 100%}
+.pill-sk{display:inline-block;height:14px;border-radius:7px;vertical-align:-2px}
+.ac.sk-ac{pointer-events:none}.ac.sk-ac i{display:block;border-radius:7px}
 .card.skel{pointer-events:none}
 .card.skel .ph{background:none}
 .card.skel i{display:block;border-radius:8px;margin:8px 0}
@@ -280,7 +286,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 </button>
 
 <section class="sec" id="list">
-  <div class="sech"><div><h2>精选房源</h2><p>按区域、租售浏览，价格同时显示人民币</p></div><span class="cnt" id="total">— 套</span></div>
+  <div class="sech"><div><h2>精选房源</h2><p>按区域、租售浏览，价格同时显示人民币</p></div><span class="cnt" id="total"><i class="shim pill-sk" style="width:54px"></i></span></div>
   <div class="seg" id="kindSeg"><button data-v="all" class="on">全部</button><button data-v="sale">出售</button><button data-v="rent">出租</button></div>
   <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 城中城</button><button data-v="montkiara">Mont Kiara 满家乐</button><button data-v="ampang">Ampang 安邦</button></div>
   <div class="filters">
@@ -289,7 +295,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
     <label class="sel"><small>家具</small><select id="fFur"><option value="all">不限</option><option value="Fully Furnished">全家具</option><option value="Partially Furnished">部分家具</option><option value="Unfurnished">无家具</option></select></label>
   </div>
 </section>
-<div class="bar"><span>共 <b id="shown">—</b> 套房源</span><span class="r"><button class="mp" id="openMap2" type="button"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>地图</button>
+<div class="bar"><span>共 <b id="shown"><i class="shim pill-sk" style="width:36px"></i></b> 套房源</span><span class="r"><button class="mp" id="openMap2" type="button"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>地图</button>
   <select class="sort" id="sort"><option value="new">最新上架</option><option value="low">价格从低到高</option><option value="high">价格从高到低</option></select></span></div>
 <section class="grid" id="grid"></section>
 <button class="more" id="more" type="button" hidden>正在加载更多…</button>
@@ -306,10 +312,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 
 <!-- full-screen map -->
 <div class="mapview" id="mapView" aria-hidden="true">
-  <div id="bigMap"></div>
+  <div id="bigMap"></div><div class="sk shim" id="bigSk"></div>
   <div class="mtop"><div class="row"><button class="mback" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="mtitle">地图找房</div></div>
     <div class="chips" id="mapChips"><button data-k="all" class="on">全部</button><button data-k="rent">出租</button><button data-k="sale">出售</button></div></div>
-  <div class="mpanel"><div class="mlg"><span>点金色圆点看该楼盘房源，点区域卡片快速跳转</span><b id="mapCount"></b></div><div class="acards" id="acards"></div></div>
+  <div class="mpanel"><div class="mlg"><span>点金色圆点看该楼盘房源，点区域卡片快速跳转</span><b id="mapCount"><i class="shim pill-sk" style="width:64px"></i></b></div><div class="acards" id="acards"><button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button><button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button><button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button></div></div>
 </div>
 
 <div class="veil" id="veil"></div>
@@ -498,6 +504,11 @@ function themed(base) {
   for (const i of ['highway_motorway_casing', 'highway_motorway_bridge_casing', 'tunnel_motorway_casing']) paint(i, 'line-color', c.motoCasing);
   paint('tunnel_motorway_inner', 'line-color', c.motoCasing); paint('highway_motorway_subtle', 'line-color', c.motoCasing);
   for (const i of ['railway', 'railway_transit', 'railway_service']) paint(i, 'line-color', c.rail);
+  /* thinner main roads: scale the width numbers of the interpolate expression (zoom must stay the top-level input) */
+  const thin = (id, k) => { const l = by(id), w = l && l.paint && l.paint['line-width']; if (Array.isArray(w) && w[0] === 'interpolate') l.paint['line-width'] = w.map((v, i) => i >= 4 && i % 2 === 0 ? +(v * k).toFixed(2) : v); };
+  for (const i of ['highway_motorway_inner', 'highway_motorway_bridge_inner', 'highway_motorway_subtle']) thin(i, .42);
+  for (const i of ['highway_motorway_casing', 'highway_motorway_bridge_casing', 'tunnel_motorway_casing', 'tunnel_motorway_inner']) thin(i, .5);
+  thin('highway_major_inner', .6); thin('highway_major_casing', .6); thin('highway_minor', .75);
   for (const l of st.layers) {
     if (l.type !== 'symbol' || l.id.includes('shield')) continue;
     const water = l.id.startsWith('water'), place = l.id.startsWith('label_');
@@ -549,13 +560,13 @@ $('acards').onclick = e => {
   [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area));
   refresh(); setTimeout(fitAll, 600);
 };
-function drawPins() { if (big && big !== 1 && bigReady) draw(big, bigStore, showGroup, 50); }
+function drawPins() { if (big && big !== 1 && bigReady) { draw(big, bigStore, showGroup, 50); if (cur.groups.length) { const k = $('bigSk'); if (k) { k.classList.add('out'); setTimeout(() => k.remove(), 600); } } } }
 function drawMini() { if (mini && mini !== 1 && mini._ready) draw(mini, miniStore, null, 34); }
 function activePin(p) { pinEls.forEach(e => e.classList.remove('on')); if (p) p.classList.add('on'); }
 
 async function showGroup(g, pin) {
   activePin(pin);
-  openSheet(`<div class="sp"><span>${AREA[g.area]}</span></div><h3>${esc(g.project)}</h3><div class="units"><i class="shim" style="height:52px;border-radius:14px"></i><i class="shim" style="height:52px;border-radius:14px"></i></div>`);
+  openSheet(`<div class="gh"><div class="sp"><span>${AREA[g.area]}</span></div><h3>${esc(g.project)}</h3><p class="gs"><i class="shim pill-sk" style="width:120px"></i></p></div><div class="units"><button type="button" style="pointer-events:none"><div class="th shim"></div><div class="ri"><i class="shim" style="display:block;height:18px;width:70%;border-radius:7px"></i><i class="shim" style="display:block;height:13px;width:85%;border-radius:7px;margin-top:9px"></i><i class="shim" style="display:block;height:11px;width:55%;border-radius:7px;margin-top:8px"></i></div></button><button type="button" style="pointer-events:none"><div class="th shim"></div><div class="ri"><i class="shim" style="display:block;height:18px;width:70%;border-radius:7px"></i><i class="shim" style="display:block;height:13px;width:85%;border-radius:7px;margin-top:9px"></i><i class="shim" style="display:block;height:11px;width:55%;border-radius:7px;margin-top:8px"></i></div></button><button type="button" style="pointer-events:none"><div class="th shim"></div><div class="ri"><i class="shim" style="display:block;height:18px;width:70%;border-radius:7px"></i><i class="shim" style="display:block;height:13px;width:85%;border-radius:7px;margin-top:9px"></i><i class="shim" style="display:block;height:11px;width:55%;border-radius:7px;margin-top:8px"></i></div></button><button type="button" style="pointer-events:none"><div class="th shim"></div><div class="ri"><i class="shim" style="display:block;height:18px;width:70%;border-radius:7px"></i><i class="shim" style="display:block;height:13px;width:85%;border-radius:7px;margin-top:9px"></i><i class="shim" style="display:block;height:11px;width:55%;border-radius:7px;margin-top:8px"></i></div></button></div>`, 'grp');
   try {
     const d = await getJson('/api/explore/group?' + new URLSearchParams({ area: g.area, project: g.project }) + '&' + qs());
     d.items.forEach(x => byId.set(x.id, x));
