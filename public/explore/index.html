@@ -345,12 +345,12 @@ const skelCard = () => `<article class="card skel"><div class="ph shim"></div><d
 
 function render() {
   const list = filtered();
-  $('total').textContent = ALL.length + ' 套';
-  $('shown').textContent = list.length;
+  $('total').textContent = ALL.length.toLocaleString('en-US') + ' 套';
+  $('shown').textContent = list.length.toLocaleString('en-US');
   const slice = list.slice(0, state.shown);
   $('grid').innerHTML = slice.length ? slice.map(card).join('') : '<p class="empty">没有符合条件的房源，试试放宽筛选条件。</p>';
   $('more').hidden = list.length <= state.shown;
-  $('mapCount').textContent = `地图内共 ${list.filter(x => x.lat != null && x.exact).length} 套房源`;
+  $('mapCount').textContent = `地图内共 ${list.filter(x => x.lat != null && x.exact).length.toLocaleString('en-US')} 套房源`;
   drawPins(); drawMini();
 }
 
@@ -452,7 +452,7 @@ function draw(map, store, list, click, cell) {
     } else {
       const n = gs.reduce((a, g) => a + g.items.length, 0);
       lng = gs.reduce((a, g) => a + g.lng, 0) / gs.length; lat = gs.reduce((a, g) => a + g.lat, 0) / gs.length; anchor = 'center';
-      el.innerHTML = `<div class="clu">${n}</div>`;
+      el.innerHTML = `<div class="clu">${n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : n}</div>`;
       if (click) el.firstChild.addEventListener('click', ev => { ev.stopPropagation(); map.fitBounds(bounds(gs), { padding: 90, maxZoom: 17, duration: 600 }); });
     }
     store.markers.push(new maplibregl.Marker({ element: el, anchor }).setLngLat([lng, lat]).addTo(map));
@@ -474,7 +474,7 @@ function bounds(pts) { const b = new maplibregl.LngLatBounds(); pts.forEach(p =>
 function drawMini() {
   if (!mini || !mini._ready) return;
   draw(mini, miniStore, filtered(), null, 46);
-  $('mapSub').textContent = `${filtered().filter(x => x.exact).length} 套房源 · 点价格气泡看详情`;
+  $('mapSub').textContent = `${filtered().filter(x => x.exact).length.toLocaleString('en-US')} 套房源 · 点价格气泡看详情`;
 }
 function fitMini() {
   const gs = groups(filtered()); if (!gs.length) return;
