@@ -232,21 +232,21 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .mtitle{flex:1;font:700 17px/1.2 "Playfair Display",Georgia,"Noto Serif SC",serif}
 .mtop .chips{margin-top:8px}
 .mtop .chips button{box-shadow:0 1px 6px rgba(0,0,0,.08)}
-.mpanel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.22);padding:12px 12px 12px}
+.mpanel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 10px 34px rgba(60,45,10,.25);padding:12px}
 .mlg{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);padding:0 6px 10px}
 .mlg b{margin-left:auto;color:var(--ink);font-size:12.5px}
 .mlg i,.ac i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .dr{background:var(--gold)}.ds{background:#23272f}.dm{background:conic-gradient(var(--gold) 0 50%,#23272f 0)}
 .acards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ac{text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:10px 11px 9px;background:#fff;transition:border-color .2s,background .2s}
-.ac.on{border-color:var(--gold);background:var(--cream)}
+.ac{text-align:left;border:1.5px solid transparent;border-radius:18px;padding:11px 12px 10px;background:linear-gradient(180deg,#fbf8f0,#f4eedf);transition:border-color .2s,background .2s}
+.ac.on{border-color:var(--gold);background:linear-gradient(180deg,#fff6df,#f6e6bd);box-shadow:0 4px 14px rgba(176,139,67,.3)}
 .ac span{display:block;font-size:11.5px;font-weight:700;color:var(--mute);letter-spacing:.3px}
 .ac strong{display:block;font:700 25px/1.15 "Plus Jakarta Sans",sans-serif;margin:1px 0 3px}
 .ac em{display:block;font-style:normal;font-size:11.5px;color:var(--mute);line-height:1.6;white-space:nowrap}
 .ac u{display:block;height:4px;border-radius:9px;margin-top:7px;background:#23272f;overflow:hidden;text-decoration:none}
 .ac u s{display:block;height:100%;background:var(--gold)}
 .maplibregl-ctrl-bottom-right{bottom:176px!important}
-.bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:700 14px "Plus Jakarta Sans",sans-serif;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer;transition:transform .15s;position:relative}
+.bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 16px rgba(40,30,10,.32),inset 0 -3px 6px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative}
 .bub.r{background:linear-gradient(135deg,#c5a059,#b08b43)}.bub.s{background:#23272f}
 .bub.m{background:conic-gradient(#b08b43 0 var(--rp,50%),#23272f 0)}
 .bub.on{transform:scale(1.2);box-shadow:0 0 0 4px rgba(197,160,89,.45),0 4px 14px rgba(0,0,0,.3);z-index:3}
@@ -411,7 +411,7 @@ async function loadPins() {
   drawAreas();
   $('mapCount').textContent = `共 ${cur.n.toLocaleString('en-US')} 套`;
   $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 点价格气泡看详情`;
-  if (mini && mini._ready) fitMini();
+  if (mini && mini !== 1 && mini._ready) fitMini();
   drawPins(); drawMini();
   if (fitPending && bigReady) { fitPending = false; fitAll(); }
 }
@@ -481,7 +481,33 @@ $('fFur').onchange = e => { state.fur = e.target.value; reset(); };
 $('sort').onchange = e => { state.sort = e.target.value; reset(); };
 
 /* ===== maps ===== */
-const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+/* same base map as the Maps page (OpenFreeMap positron), recoloured: soft warm ground, fresh green parks and woods, light-blue water */
+const PAL = { background: '#f6f4ee', residential: '#f1eee6', park: '#bfe3b0', wood: '#add89c', water: '#b9dcf2', building: '#ebe6da', buildingLine: '#e0dacb',
+  minor: '#ffffff', path: '#e8e2d4', majorInner: '#ffffff', majorCasing: '#ddd5c2', motoInner: '#fbe7a8', motoCasing: '#e3c46a', rail: '#d9d3c4',
+  text: '#5d6670', halo: '#ffffff', waterText: '#3f7fb3', placeText: '#2c3640' };
+function themed(base) {
+  const c = PAL, st = JSON.parse(JSON.stringify(base)), by = id => st.layers.find(l => l.id === id);
+  const paint = (id, k, v) => { const l = by(id); if (l) { l.paint = l.paint || {}; l.paint[k] = v; } };
+  paint('background', 'background-color', c.background); paint('landuse_residential', 'fill-color', c.residential);
+  paint('park', 'fill-color', c.park); paint('park', 'fill-opacity', 1); paint('landcover_wood', 'fill-color', c.wood); paint('landcover_wood', 'fill-opacity', .9);
+  paint('landcover_grass', 'fill-color', c.park);
+  paint('water', 'fill-color', c.water); paint('waterway', 'line-color', c.water);
+  paint('building', 'fill-color', c.building); paint('building', 'fill-outline-color', c.buildingLine);
+  paint('highway_minor', 'line-color', c.minor); paint('highway_minor', 'line-opacity', 1); paint('highway_path', 'line-color', c.path);
+  paint('highway_major_casing', 'line-color', c.majorCasing); paint('highway_major_inner', 'line-color', c.majorInner); paint('highway_major_subtle', 'line-color', c.majorCasing);
+  for (const i of ['highway_motorway_inner', 'highway_motorway_bridge_inner']) paint(i, 'line-color', c.motoInner);
+  for (const i of ['highway_motorway_casing', 'highway_motorway_bridge_casing', 'tunnel_motorway_casing']) paint(i, 'line-color', c.motoCasing);
+  paint('tunnel_motorway_inner', 'line-color', c.motoCasing); paint('highway_motorway_subtle', 'line-color', c.motoCasing);
+  for (const i of ['railway', 'railway_transit', 'railway_service']) paint(i, 'line-color', c.rail);
+  for (const l of st.layers) {
+    if (l.type !== 'symbol' || l.id.includes('shield')) continue;
+    const water = l.id.startsWith('water'), place = l.id.startsWith('label_');
+    paint(l.id, 'text-color', water ? c.waterText : place ? c.placeText : c.text); paint(l.id, 'text-halo-color', c.halo); paint(l.id, 'text-halo-width', 1.4);
+  }
+  return st;
+}
+const styleP = fetch(STYLE_URL).then(r => r.json()).then(themed).catch(() => STYLE_URL);
 let big = null, mini = null, bigReady = false, fitPending = false;
 const bigStore = { markers: [], pins: new Map() }, miniStore = { markers: [] };
 const pinEls = bigStore.pins;
@@ -525,8 +551,8 @@ $('acards').onclick = e => {
   [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area));
   refresh(); setTimeout(fitAll, 600);
 };
-function drawPins() { if (big && bigReady) draw(big, bigStore, showGroup, 50); }
-function drawMini() { if (mini && mini._ready) draw(mini, miniStore, null, 34); }
+function drawPins() { if (big && big !== 1 && bigReady) draw(big, bigStore, showGroup, 50); }
+function drawMini() { if (mini && mini !== 1 && mini._ready) draw(mini, miniStore, null, 34); }
 function activePin(p) { pinEls.forEach(e => e.classList.remove('on')); if (p) p.classList.add('on'); }
 
 async function showGroup(g, pin) {
@@ -553,14 +579,16 @@ function fitMini() {
   if (!cur.groups.length) return;
   mini.fitBounds(bounds(cur.groups), { padding: { top: 30, bottom: 70, left: 24, right: 24 }, maxZoom: 13, duration: 0 });
 }
-function initMini() {
+async function initMini() {
   if (mini || !window.maplibregl) return;
+  mini = 1; const STYLE = await styleP;
   mini = new maplibregl.Map({ container: 'miniMap', style: STYLE, center: [101.69, 3.162], zoom: 11.2, interactive: false, attributionControl: false });
   mini.on('load', () => { mini._ready = true; $('miniSk') && $('miniSk').remove(); fitMini(); drawMini(); });
   mini.on('zoomend', drawMini);
 }
-function initBig(cb) {
-  if (big) return cb && cb();
+async function initBig(cb) {
+  if (big) return big === 1 ? setTimeout(() => initBig(cb), 200) : cb && cb();
+  big = 1; const STYLE = await styleP;
   big = new maplibregl.Map({ container: 'bigMap', style: STYLE, center: [101.69, 3.162], zoom: 11.6, attributionControl: { compact: true } });
   big.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   big.on('load', () => { bigReady = true; drawPins(); if (cur.groups.length) fitAll(); else fitPending = true; cb && cb(); });
@@ -568,8 +596,8 @@ function initBig(cb) {
   big.on('click', () => { if ($('sheet').classList.contains('on')) closeSheet(); });
 }
 function fitAll() {
-  if (!big || !cur.groups.length) return;
-  big.fitBounds(bounds(cur.groups), { padding: { top: 130, bottom: 90, left: 40, right: 40 }, maxZoom: 14.5, duration: 700 });
+  if (!big || big === 1 || !cur.groups.length) return;
+  big.fitBounds(bounds(cur.groups), { padding: { top: 130, bottom: 250, left: 40, right: 40 }, maxZoom: 14.5, duration: 700 });
 }
 function openMap(opt = {}) {
   $('mapView').classList.add('on'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
@@ -578,7 +606,7 @@ function openMap(opt = {}) {
     if (opt.focus) { big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); setTimeout(() => { const el = pinEls.get(opt.focus.area + '|' + opt.focus.project); if (el) activePin(el); }, 1000); }
     else fitAll();
   });
-  setTimeout(() => big && big.resize(), 450);
+  setTimeout(() => big && big !== 1 && big.resize(), 450);
 }
 function closeMap(fromPop) {
   if (!$('mapView').classList.contains('on')) return;
