@@ -231,13 +231,38 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .mapview{position:fixed;inset:0;z-index:50;background:#eef0ec;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);visibility:hidden}
 .mapview.on{transform:none;visibility:visible}
 #bigMap{position:absolute;inset:0}
-.mtop{position:absolute;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 22px;background:linear-gradient(#fff 62%,rgba(255,255,255,0))}
-.mtop .row{display:flex;align-items:center;gap:10px}
+
+.mtop{position:absolute;top:0;left:0;right:0;z-index:6}
 .mback{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18);display:grid;place-items:center;flex:none}
 .mback svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.2}
-.mtitle{flex:1;font:700 17px/1.2 "Playfair Display",Georgia,"Noto Serif SC",serif}
-.mtop .chips{margin-top:8px}
-.mtop .chips button{box-shadow:0 1px 6px rgba(0,0,0,.08)}
+/* map search + filter bar */
+.mtop{padding:calc(10px + env(safe-area-inset-top,0px)) 12px 0;background:none;pointer-events:none}
+.mbar{pointer-events:auto;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 8px 28px rgba(60,45,10,.22);padding:8px}
+.mbar .row{display:flex;align-items:center;gap:8px}
+.mback{box-shadow:none;background:#f5f1e6}
+.msearch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#f5f1e6;border-radius:99px;padding:0 12px;height:42px}
+.msearch svg{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;flex:none}
+.msearch input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:15px;outline:0;color:var(--ink);-webkit-appearance:none}
+.msearch input::placeholder{color:#9a968a}
+.msearch button{font-size:22px;line-height:1;color:var(--mute);padding:0 2px}
+.mflt{position:relative;width:42px;height:42px;border-radius:50%;background:#f5f1e6;display:grid;place-items:center;flex:none;transition:background .2s}
+.mflt svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.mflt.on{background:linear-gradient(135deg,#d2ae68,#b08b43)}.mflt.on svg{stroke:#fff}
+.mflt i{position:absolute;right:5px;top:5px;width:11px;height:11px;border-radius:50%;background:#e0555f;border:2px solid #fff}
+.mfp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+.mfp.on{grid-template-rows:1fr}
+.mfi{overflow:hidden;min-height:0}
+.mfp.on .mfi{max-height:min(58vh,470px);overflow:auto;padding:6px 0 4px}
+.fl{font-size:12px;font-weight:700;color:var(--mute);margin:8px 4px 2px;letter-spacing:.3px}
+.mfi .chips{padding:3px 0 4px}.mfi .chips button{padding:7px 14px;font-size:13.5px;background:#f5f1e6;border-color:transparent}
+.mfi .chips button.on{background:linear-gradient(135deg,#d2ae68,#b08b43);color:#fff}
+.prow{display:flex;align-items:center;gap:8px;padding:3px 0 4px}
+.prow input{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:0 12px;font:inherit;font-size:15px;outline:0}
+.prow input:focus,.msearch:focus-within{box-shadow:0 0 0 2px rgba(197,160,89,.5)}
+.prow button{height:40px;padding:0 14px;border-radius:12px;background:#171a1f;color:#fff;font-size:13.5px;font-weight:600}
+.ftip{font-size:11.5px;color:var(--mute);margin:4px 4px 6px}
+.mapview .sk.soft{background:linear-gradient(100deg,rgba(240,237,228,.55) 30%,rgba(250,247,238,.75) 50%,rgba(240,237,228,.55) 70%);background-size:300% 100%;animation:shim 2.2s linear infinite;pointer-events:none;z-index:2}
+.mnone{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;background:#fff;border-radius:18px;padding:14px 20px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.2);text-align:center}
 .mpanel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;background:rgba(255,255,255,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 10px 34px rgba(60,45,10,.25);padding:12px}
 .mlg{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);padding:0 6px 10px}
 .mlg b{margin-left:auto;color:var(--ink);font-size:12.5px}
@@ -313,8 +338,20 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 <!-- full-screen map -->
 <div class="mapview" id="mapView" aria-hidden="true">
   <div id="bigMap"></div><div class="sk shim" id="bigSk"></div>
-  <div class="mtop"><div class="row"><button class="mback" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div class="mtitle">地图找房</div></div>
-    <div class="chips" id="mapChips"><button data-k="all" class="on">全部</button><button data-k="rent">出租</button><button data-k="sale">出售</button></div></div>
+  <div class="mtop"><div class="mbar" id="mBar">
+    <div class="row"><button class="mback" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <label class="msearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg><input id="mQ" type="search" placeholder="搜索楼盘或区域" autocomplete="off" enterkeyhint="search"><button id="mQx" type="button" aria-label="清除" hidden>×</button></label>
+      <button class="mflt" id="mFlt" type="button" aria-label="筛选"><svg viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2.200"/><circle cx="8" cy="17" r="2.200"/></svg><i id="mDot" hidden></i></button></div>
+    <div class="mfp" id="mFp"><div class="mfi">
+      <div class="fl">类型</div><div class="chips" data-f="kind"><button data-v="all">全部</button><button data-v="rent">出租</button><button data-v="sale">出售</button></div>
+      <div class="fl">上架时间</div><div class="chips" data-f="days"><button data-v="all">不限</button><button data-v="1">今天</button><button data-v="3">3 天</button><button data-v="7">7 天</button><button data-v="30">30 天</button><button data-v="60">60 天</button></div>
+      <div class="fl">区域</div><div class="chips" data-f="area"><button data-v="all">全部区域</button><button data-v="klcc">KLCC</button><button data-v="montkiara">Mont Kiara</button><button data-v="ampang">Ampang</button></div>
+      <div class="fl">房间数</div><div class="chips" data-f="beds"><button data-v="all">不限</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4+</button></div>
+      <div class="fl">卫生间</div><div class="chips" data-f="baths"><button data-v="all">不限</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4+</button></div>
+      <div class="fl">家具</div><div class="chips" data-f="fur"><button data-v="all">不限</button><button data-v="Fully Furnished">全家具</button><button data-v="Partially Furnished">部分家具</button><button data-v="Unfurnished">无家具</button></div>
+      <div class="fl">价格 RM</div><div class="prow"><input id="mMin" inputmode="numeric" placeholder="最低"><span>–</span><input id="mMax" inputmode="numeric" placeholder="最高"><button id="mReset" type="button">重置</button></div>
+      <p class="ftip">出租按每月，出售按总价。3+1 房算 3 房。</p>
+    </div></div></div></div>
   <div class="mpanel"><div class="mlg"><span>点金色圆点看该楼盘房源，点区域卡片快速跳转</span><b id="mapCount"><i class="shim pill-sk" style="width:64px"></i></b></div><div class="acards" id="acards"><button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button><button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button><button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button></div></div>
 </div>
 
@@ -347,10 +384,10 @@ function sky(area) {
 }
 
 /* ===== data: the server filters, sorts and pages; the phone only ever receives a screen of listings or the map pins ===== */
-const state = { kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', sort: 'new' };
+const state = { kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', sort: 'new', q: '', baths: 'all', days: 'all', pmin: '', pmax: '' };
 const favs = new Set(JSON.parse(localStorage.getItem('exploreFavs') || '[]'));
 const byId = new Map();                      // every listing the page has received, for the detail sheet
-const qs = () => new URLSearchParams(Object.fromEntries(Object.entries(state).filter(([, v]) => v !== 'all' && !(v === 'new')))).toString();
+const qs = () => new URLSearchParams(Object.fromEntries(Object.entries(state).filter(([, v]) => v !== 'all' && v !== 'new' && v !== ''))).toString();
 const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
 
 const money = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 2 : 0).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n % 1e3 ? 1 : 0).replace(/\.0$/, '') + 'K' : String(n);
@@ -406,17 +443,27 @@ async function loadList(append) {
   finally { if (my === seq) paging = false; }
 }
 const pinCache = new Map(); let cur = { n: 0, groups: [] };
+const acSk = '<button type="button" class="ac sk-ac"><i class="shim" style="height:12px;width:55%"></i><i class="shim" style="height:26px;width:75%;margin:8px 0"></i><i class="shim" style="height:11px;width:60%;margin-bottom:6px"></i><i class="shim" style="height:11px;width:50%"></i></button>'.repeat(3);
+let pseq = 0;
 async function loadPins() {
-  const key = qs();
+  const key = qs(), my = ++pseq;
   let d = pinCache.get(key);
-  if (!d) { d = await getJson('/api/explore/pins?' + key); pinCache.set(key, d); }
-  if (key !== qs()) return;
+  if (!d) {
+    // skeleton while the new pins load: soft shimmer over the map, shimmering area cards and counter
+    $('acards').innerHTML = acSk; $('mapCount').innerHTML = '<i class="shim pill-sk" style="width:64px"></i>';
+    if (!$('bigSk')) { const k = document.createElement('div'); k.id = 'bigSk'; k.className = 'sk soft'; $('bigMap').after(k); }
+    d = await getJson('/api/explore/pins?' + key); pinCache.set(key, d);
+  }
+  if (my !== pseq) return;
   cur = { n: d.n, areas: d.areas, groups: d.pins.map(p => ({ key: p.a + '|' + p.p, project: p.p, area: p.a, lat: p.la, lng: p.ln, lo: p.lo, n: p.n, r: p.r, s: p.s })) };
   drawAreas();
   $('mapCount').textContent = `共 ${cur.n.toLocaleString('en-US')} 套`;
-  $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 点价格气泡看详情`;
+  $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 点金色圆点看详情`;
   if (mini && mini !== 1 && mini._ready) fitMini();
   drawPins(); drawMini();
+  const k = $('bigSk'); if (k && (!big || big === 1 || bigReady)) { k.classList.add('out'); setTimeout(() => k.remove(), 600); }
+  const none = $('mNone'); if (none) none.remove();
+  if (!cur.groups.length) { const n = document.createElement('div'); n.id = 'mNone'; n.className = 'mnone'; n.textContent = '没有符合条件的房源，试试放宽筛选'; $('mapView').appendChild(n); }
   if (fitPending && bigReady) { fitPending = false; fitAll(); }
 }
 function refresh() { loadList(false); loadPins().catch(() => {}); }
@@ -479,7 +526,7 @@ $('more').onclick = () => loadList(true);
 function reset() { refresh(); }
 $('kindSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.kind = b.dataset.v; [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x === b)); fillPrice(); syncMapChips(); reset(); };
 $('areaChips').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.area = b.dataset.v; [...$('areaChips').children].forEach(x => x.classList.toggle('on', x === b)); syncMapChips(); reset(); };
-$('fPrice').onchange = e => { state.price = e.target.value; reset(); };
+$('fPrice').onchange = e => { state.price = e.target.value; state.pmin = state.pmax = ''; syncMapChips(); reset(); };
 $('fBeds').onchange = e => { state.beds = e.target.value; reset(); };
 $('fFur').onchange = e => { state.fur = e.target.value; reset(); };
 $('sort').onchange = e => { state.sort = e.target.value; reset(); };
@@ -625,21 +672,41 @@ function closeMap(fromPop) {
 addEventListener('popstate', () => closeMap(true));
 $('openMap').onclick = () => openMap(); $('openMap2').onclick = () => openMap(); $('mapCard').onclick = () => openMap(); $('mapBack').onclick = () => closeMap();
 
-/* the chips on the map change the same filters as the list */
+/* the search box and filter panel on the map change the same filters as the list */
+const FKEYS = ['kind', 'days', 'area', 'beds', 'baths', 'fur'];
 function syncMapChips() {
-  [...$('mapChips').children].forEach(b => { if (b.dataset.k) b.classList.toggle('on', b.dataset.k === state.kind); if (b.dataset.a) b.classList.toggle('on', b.dataset.a === state.area); });
+  document.querySelectorAll('#mFp .chips').forEach(c => [...c.children].forEach(b => b.classList.toggle('on', b.dataset.v === state[c.dataset.f])));
+  if (document.activeElement !== $('mMin')) $('mMin').value = state.pmin; if (document.activeElement !== $('mMax')) $('mMax').value = state.pmax;
+  if (document.activeElement !== $('mQ')) $('mQ').value = state.q; $('mQx').hidden = !state.q;
+  const act = FKEYS.some(k => state[k] !== 'all') || state.pmin || state.pmax || state.price !== 'all';
+  $('mDot').hidden = !act;
+  // keep the list filters on the home page in step
+  [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.kind));
+  [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area));
+  $('fBeds').value = state.beds; $('fFur').value = state.fur; fillPrice();
 }
-$('mapChips').onclick = e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.k) { state.kind = b.dataset.k; [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.kind)); fillPrice(); }
-    syncMapChips(); refresh(); setTimeout(fitAll, 600);
+let mt = 0;
+const mapRefresh = (fit = true) => { syncMapChips(); clearTimeout(mt); mt = setTimeout(() => { refresh(); if (fit) setTimeout(fitAll, 700); }, 250); };
+$('mFlt').onclick = () => { const on = !$('mFp').classList.contains('on'); $('mFp').classList.toggle('on', on); $('mFlt').classList.toggle('on', on); };
+$('mFp').onclick = e => {
+  const b = e.target.closest('.chips button'); if (!b) return;
+  const k = b.parentNode.dataset.f; state[k] = k === 'area' && state.area === b.dataset.v ? 'all' : b.dataset.v;
+  if (k === 'kind') state.price = 'all';
+  mapRefresh();
 };
+$('mQ').oninput = e => { state.q = e.target.value.trim(); $('mQx').hidden = !state.q; mapRefresh(); };
+$('mQx').onclick = () => { state.q = ''; $('mQ').value = ''; $('mQ').focus(); mapRefresh(); };
+$('mQ').onkeydown = e => { if (e.key === 'Enter') { e.target.blur(); $('mFp').classList.remove('on'); $('mFlt').classList.remove('on'); } };
+const digits = v => v.replace(/\D/g, '').slice(0, 9);
+$('mMin').oninput = e => { e.target.value = state.pmin = digits(e.target.value); state.price = 'all'; mapRefresh(false); };
+$('mMax').oninput = e => { e.target.value = state.pmax = digits(e.target.value); state.price = 'all'; mapRefresh(false); };
+$('mReset').onclick = () => { Object.assign(state, { kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', baths: 'all', days: 'all', pmin: '', pmax: '', q: '' }); mapRefresh(); };
 
 /* next 24 listings load by themselves when the end of the list comes into view; the button stays as a fallback */
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0].isIntersecting && !$('more').hidden) loadList(true); }, { rootMargin: '600px 0px' }).observe($('more'));
 
 /* ===== start ===== */
-setupContact(); fillPrice();
+setupContact(); fillPrice(); syncMapChips();
 loadList(false);
 loadPins().catch(() => { $('miniSk') && $('miniSk').remove(); });
 if (window.maplibregl) { initMini(); } else { addEventListener('load', initMini); }

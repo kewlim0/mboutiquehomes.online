@@ -18,6 +18,7 @@ const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
 const BOX = { klcc: [3.130, 3.175, 101.685, 101.735], montkiara: [3.145, 3.195, 101.625, 101.675], ampang: [3.100, 3.200, 101.715, 101.800] };
 const inBox = (area, g) => { const b = BOX[area]; return !!(g && b && g.lat >= b[0] && g.lat <= b[1] && g.lng >= b[2] && g.lng <= b[3]); };
 
+const AREA_ZH = { klcc: '城中城', montkiara: '满家乐', ampang: '安邦' };
 let cache = { at: 0, body: null };
 
 function readJsonl(file) {
@@ -78,6 +79,11 @@ function parseFilter(q) {
     beds: one(q.beds, ['1', '2', '3', '4'], 'all'),
     fur: one(q.fur, FURS, 'all'),
     sort: one(q.sort, ['low', 'high'], 'new'),
+    q: String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40),
+    baths: one(q.baths, ['1', '2', '3', '4'], 'all'),
+    days: one(q.days, ['1', '3', '7', '30', '60'], 'all'),
+    pmin: Math.max(0, parseInt(q.pmin, 10) || 0),
+    pmax: Math.max(0, parseInt(q.pmax, 10) || 0),
   };
 }
 function matches(x, f) {
@@ -85,6 +91,14 @@ function matches(x, f) {
   if (f.area !== 'all' && x.area !== f.area) return false;
   if (f.beds !== 'all') { const n = bedsN(x.beds); if (f.beds === '4' ? n < 4 : n !== Number(f.beds)) return false; }
   if (f.fur !== 'all' && x.furnish !== f.fur) return false;
+  if (f.baths !== 'all') { const n = bedsN(x.baths); if (f.baths === '4' ? n < 4 : n !== Number(f.baths)) return false; }
+  if (f.days !== 'all' && x.seen < Date.now() / 1000 - Number(f.days) * 86400) return false;
+  if (f.pmin && x.price < f.pmin) return false;
+  if (f.pmax && x.price > f.pmax) return false;
+  if (f.q) {
+    const hay = (x.project + ' ' + AREA[x.area] + ' ' + (AREA_ZH[x.area] || '')).toLowerCase();
+    if (!f.q.split(' ').every((w) => hay.includes(w))) return false;
+  }
   if (f.price !== 'all') {
     let p = f.price;
     if (p[0] === 'r' || p[0] === 's') { if (x.kind !== (p[0] === 'r' ? 'rent' : 'sale')) return false; p = p.slice(1); }
