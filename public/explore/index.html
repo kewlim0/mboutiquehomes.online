@@ -202,12 +202,24 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .dbar svg{width:21px;height:21px;fill:currentColor}.dbar .a-mp svg{fill:none;stroke:currentColor;stroke-width:2}
 
 /* project list inside the map sheet */
-.units{display:grid;gap:8px;margin-top:12px}
-.units button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
-.units b{color:var(--gold3);font-size:15px}
-.units span{font-size:12.5px;color:var(--mute)}
-.units em{font-style:normal;font-size:11px;font-weight:700;color:#fff;border-radius:7px;padding:1px 7px;margin-right:6px}
+.sheet.grp{padding:0;overflow:auto}
+.sheet.grp .grab{margin-bottom:0}
+.gh{padding:6px 18px 12px;position:sticky;top:0;background:#fff;z-index:3;border-bottom:1px solid var(--line)}
+.gs{font-size:13.5px;color:var(--mute);margin-top:4px}.gs b{color:var(--ink);font-size:15px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 0;vertical-align:1px}.dot.r{background:var(--gold)}.dot.s{background:#23272f}
+.units{display:grid;gap:0;margin:0}
+.units button{display:flex;align-items:center;gap:13px;text-align:left;border-bottom:1px solid var(--line);padding:13px 18px;background:#fff;width:100%}
+.units button:active{background:var(--cream)}
+.units .th{position:relative;flex:none;width:92px;height:78px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#e9d9b8,#c9a05c)}
+.units .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.units .th img.ok{opacity:1}
+.units .ri{flex:1;min-width:0}
+.units .r1{display:flex;align-items:center;gap:8px}
+.units .r1 b{color:var(--gold3);font-size:17px;font-weight:700}.units .r1 small{font-size:12px;font-weight:600}
+.units em{font-style:normal;font-size:11px;font-weight:700;color:#fff;border-radius:7px;padding:2px 8px}
 .units em.rent{background:var(--gold)}.units em.sale{background:#23272f}
+.units .r2{font-size:13.5px;font-weight:600;margin-top:4px}
+.units .r3{font-size:12px;color:var(--mute);margin-top:3px;line-height:1.4}.units .r3 span{display:block}
+.units .chev{font-style:normal;font-size:24px;color:#c8c2b4}
 
 /* ---------- full-screen map ---------- */
 .mapview{position:fixed;inset:0;z-index:50;background:#eef0ec;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);visibility:hidden}
@@ -505,8 +517,14 @@ async function showGroup(g, pin) {
     const d = await getJson('/api/explore/group?' + new URLSearchParams({ area: g.area, project: g.project }) + '&' + qs());
     d.items.forEach(x => byId.set(x.id, x));
     if (d.items.length === 1) { detail(d.items[0].id); activePin(pin); return; }
-    openSheet(`<div class="sp"><span>${AREA[g.area]}</span><span>${g.n} 套房源</span></div><h3>${esc(g.project)}</h3>
-<div class="units">${d.items.map(x => `<button type="button" data-id="${x.id}"><span><em class="${x.kind}">${x.kind === 'rent' ? '租' : '售'}</em>${esc(x.beds)} 房 · ${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}${FUR[x.furnish] ? ' · ' + FUR[x.furnish] : ''}</span><b>${rm(x.price)}${x.kind === 'rent' ? '/月' : ''}</b></button>`).join('')}</div>`);
+    const whole = d.items.length >= g.n, rents = whole ? d.items.filter(x => x.kind === 'rent').length : 0, sales = whole ? d.items.length - rents : 0;
+    const row = x => `<button type="button" data-id="${x.id}"><div class="th a-${x.area}">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div>
+<div class="ri"><div class="r1"><em class="${x.kind}">${x.kind === 'rent' ? '租' : '售'}</em><b>${rm(x.price)}${x.kind === 'rent' ? '<small>/月</small>' : ''}</b></div>
+<div class="r2">${esc(x.beds || '—')} 房 ${x.baths ? esc(x.baths) + ' 卫' : ''}${x.sqft ? ' · ' + x.sqft.toLocaleString('en-US') + ' 平方尺' : ''}</div>
+<div class="r3">${[TYPE[x.type], FUR[x.furnish]].filter(Boolean).join(' · ') || '&nbsp;'}<span>${cny(x.price, x.kind === 'rent')}</span></div></div><i class="chev">›</i></button>`;
+    openSheet(`<div class="gh"><div class="sp"><span>${AREA[g.area]}</span></div><h3>${esc(g.project)}</h3>
+<p class="gs"><b>${g.n}</b> 套房源${rents ? ` · <i class="dot r"></i>${rents} 租` : ''}${sales ? ` · <i class="dot s"></i>${sales} 售` : ''}</p></div>
+<div class="units">${d.items.map(row).join('')}</div>${g.n > d.items.length ? `<p class="tip" style="margin:10px 18px">共 ${g.n} 套，这里先显示最便宜的 ${d.items.length} 套。</p>` : ''}`, 'grp');
     $('sheet').querySelector('.units').onclick = e => { const b = e.target.closest('button'); if (b) detail(b.dataset.id); };
     activePin(pin);
   } catch (e) { toast('读取失败，请再点一次'); closeSheet(); }
