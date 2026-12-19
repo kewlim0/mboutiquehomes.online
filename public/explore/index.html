@@ -481,7 +481,7 @@ const qs = () => new URLSearchParams(Object.fromEntries(Object.entries(state).fi
 const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
 
 const money = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 2 : 0).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n % 1e3 ? 1 : 0).replace(/\.0$/, '') + 'K' : String(n);
-const cny = (p, rent) => { const v = p * RATE; return '≈ ¥' + (v >= 1e5 ? Math.round(v / 1e4) + ' 万' : Math.round(v).toLocaleString('en-US')) + (rent ? ' / 月' : ''); };
+const cny = (p, rent) => { const v = p * RATE; return '≈ ¥' + (v >= 1e5 ? Math.round(v / 1e4) + ' 万' : Math.round(v).toLocaleString('en-US')) + (rent ? ' 月租' : ''); };
 const rm = p => 'RM ' + p.toLocaleString('en-US');
 
 function priceOptions() {
@@ -505,7 +505,7 @@ function card(x) {
 <span class="fav${favs.has(x.id) ? ' on' : ''}" data-fav="${x.id}"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></span>
 <span class="ft">${esc(FUR[x.furnish] || '')}</span></div>
 <div class="body"><h3>${esc(x.project)}</h3>
-<div class="price">${rm(x.price)}${rent ? '<small> / 月</small>' : ''}</div><div class="cny">${cny(x.price, rent)}</div>
+<div class="price">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="cny">${cny(x.price, rent)}</div>${x.posted ? `<div class="cny">${postedTxt(x.posted)}</div>` : ''}
 <div class="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT[x.area]}</div>
 <div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' ' + esc(x.baths) + ' 卫' : ''}</span></div>
 <span class="btn">查看详情 <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div></article>`;
@@ -581,14 +581,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('sheet').clas
 function detail(id) {
   const x = byId.get(id); if (!x) return;
   const rent = x.kind === 'rent', m2 = Math.round(x.sqft * 0.0929);
-  const msg = `你好，我想了解这套房源：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' / 月' : ''}）。`;
+  const msg = `你好，我想了解这套房源：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
   const psf = x.sqft ? (x.price / x.sqft).toFixed(2) : '—';
   const fav = favs.has(x.id);
   const photo = x.photo ? `<img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
   openSheet(`<div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>
 <div class="dtop"><span class="tag2 ${x.kind}">${rent ? '出租' : '出售'}</span><span class="tag2 ar">${AREA[x.area]}</span></div>
 <button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button>
-<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> / 月</small>' : ''}</div><div class="dcn">${cny(x.price, rent)}</div></div></div>
+<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">${cny(x.price, rent)}</div></div></div>
 <div class="dbody"><h3>${esc(x.project)}</h3>
 <div class="dloc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}${FUR[x.furnish] ? ' · ' + FUR[x.furnish] : ''}</div>
 <div class="facts">
@@ -820,6 +820,12 @@ $('vDock').addEventListener('click', e => { const b = e.target.closest('.vdk[dat
 let areaOpen = null, areaDetail = null, areaQ = '', areaView = localStorage.getItem('exploreAreaView') === 'list' ? 'list' : 'grid', gridScroll = 0, vseq = 0, vtimer = 0, curG = null;
 const IC_BLD = '<svg viewBox="0 0 24 24"><path d="M5 21V5.500A1.500 1.500 0 0 1 6.500 4h7A1.500 1.500 0 0 1 15 5.500V21M15 10h3.500A1.500 1.500 0 0 1 20 11.500V21M3 21h18M8.500 8h3M8.500 12h3M8.500 16h3"/></svg>';
 const nf0 = n => n.toLocaleString('en-US');
+const postedTxt = t => {
+  if (!t) return '';
+  const d = new Date(t * 1000), n = new Date(), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const k = Math.round((day(n) - day(d)) / 864e5), md = (d.getMonth() + 1) + '月' + d.getDate() + '日';
+  return '发布于 ' + md + (k <= 0 ? ' · 今天' : k === 1 ? ' · 昨天' : k < 60 ? ' · ' + k + ' 天前' : '');
+};
 const bedTxt = b => !b ? '' : (b[0] === b[1] ? (b[0] ? b[0] + ' 房' : 'Studio') : (b[0] ? b[0] : 'Studio') + '–' + b[1] + ' 房');
 const sqTxt = q => !q ? '' : (q[0] === q[1] ? nf0(q[0]) : nf0(q[0]) + '–' + nf0(q[1])) + ' sqft';
 const specTxt = g => [bedTxt(g.bd), sqTxt(g.sq)].filter(Boolean).join(' · ');
@@ -827,7 +833,7 @@ function vRow(x) {
   const bits = [x.beds ? x.beds + ' 房' : '', x.baths ? x.baths + ' 卫' : '', x.sqft ? nf0(x.sqft) + ' 平方尺' : '', TYPE[x.type], FUR[x.furnish]].filter(Boolean).map(esc).join(' · ');
   const r = x.kind === 'rent';
   return `<button class="vrow" type="button" data-id="${x.id}"><div class="vph">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div>
-<div class="vri"><div><span class="vtag ${x.kind}">${r ? '租' : '售'}</span><span class="vprice">${rm(x.price)}${r ? '<small>/月</small>' : ''}</span></div><div class="vmeta">${bits}</div><div class="vmeta">${cny(x.price, r)}</div></div><i>›</i></button>`;
+<div class="vri"><div><span class="vtag ${x.kind}">${r ? '租' : '售'}</span><span class="vprice">${rm(x.price)}${r ? '<small> 月租</small>' : ''}</span></div>${x.posted ? `<div class="vmeta">${postedTxt(x.posted)}</div>` : ''}<div class="vmeta">${bits}</div><div class="vmeta">${cny(x.price, r)}</div></div><i>›</i></button>`;
 }
 const vRowSk = () => `<div class="vrow" style="pointer-events:none"><div class="vsk" style="width:78px;height:62px;border-radius:10px"></div><div class="vri" style="display:grid;gap:8px"><div class="vsk" style="height:14px;width:62%"></div><div class="vsk" style="height:10px;width:90%"></div><div class="vsk" style="height:10px;width:45%"></div></div></div>`;
 const cardSk = () => `<div class="vgc"><div class="vcv ld"></div><div class="vbd"><div class="vsk" style="height:13px;width:80%"></div><div class="vsk" style="height:13px;width:55%;margin-top:6px"></div><div class="vsk" style="height:10px;width:40%;margin-top:10px"></div></div></div>`;
