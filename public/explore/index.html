@@ -363,7 +363,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
-@media (max-width:380px){.shell,.tabs,.sheet,.toast{zoom:.88}.hero{height:270px}}
+@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
 </style>
 </head>
 <body>
@@ -847,7 +847,7 @@ async function openCondo(g, pin) {
   $('vItems').classList.remove('fadein'); $('vItems').innerHTML = vRowSk().repeat(Math.min(3, g.n)); $('vItems').scrollTop = 0;
   vShow(fromArea);
   if (!fromArea) {   // put the circle in the middle of the part of the map that stays visible
-    const top = vTop(), bottom = innerHeight - sh.offsetHeight;
+    const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
   }
   try {
@@ -923,7 +923,8 @@ document.querySelectorAll('.vseg button').forEach(b => b.onclick = () => { areaV
   sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 4) { sh.classList.add('dragging'); sh.style.transform = `translateY(${dy}px)`; } }, { passive: true });
   sh.addEventListener('touchend', () => { if (y0 === null) return; sh.classList.remove('dragging'); sh.style.transform = ''; if (dy > 80) closeV(); y0 = null; dy = 0; });
 })();
-const vTop = () => $('vBar').offsetTop + $('vBar').offsetHeight;
+const ZF = () => matchMedia('(max-width:380px)').matches ? .88 : 1;
+const vTop = () => { const b = $('vBar'); return (b.offsetTop + b.offsetHeight) * ZF(); };
 function topPadFix() { document.documentElement.style.setProperty('--blurH', (vTop() + 50) + 'px'); }
 new ResizeObserver(topPadFix).observe($('vBar')); addEventListener('resize', topPadFix);
 
