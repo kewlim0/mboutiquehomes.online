@@ -885,6 +885,14 @@ function openArea(k) {
   }, 380);
 }
 function viewUI() { $('vGrid').classList.toggle('on', areaView === 'grid'); $('vList').classList.toggle('on', areaView === 'list'); }
+/* a photo that fails to load is retried once with the browser's normal referrer, before the placeholder is shown */
+window.addEventListener('error', e => {
+  const i = e.target;
+  if (!i || i.tagName !== 'IMG' || i.dataset.retry || !/pgimgs\.com/.test(i.src)) return;
+  e.stopPropagation(); i.dataset.retry = '1';
+  const s = i.src; i.referrerPolicy = 'strict-origin-when-cross-origin'; i.removeAttribute('src');
+  setTimeout(() => { i.src = s; }, 300);
+}, true);
 $('vItems').addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { i.classList.add('in'); i.parentNode.classList.remove('ld'); } }, true);
 $('vItems').addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { const c = i.parentNode; c.classList.remove('ld'); c.innerHTML = IC_BLD; } }, true);
 $('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back'); renderArea(true); $('vItems').scrollTop = gridScroll; activePin(null); } else closeV(); };
