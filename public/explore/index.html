@@ -263,7 +263,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vdk.skd{pointer-events:none}
 .vdk:active{transform:scale(.96);background:var(--vaccbg);border-color:var(--vacc)}
 .vdk.on{border-color:var(--vacc);background:var(--vaccbg)}
-.vdk .nm{font-size:11px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2px}
+.vdk .nm{font-size:11px;font-weight:600;color:var(--mute);line-height:1.25;letter-spacing:.2px}.vdk .nm span{white-space:nowrap}
 .vdk .n{font-size:26px;font-weight:800;line-height:1.05;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .vdk .n.pop{animation:dkpop .6s cubic-bezier(.2,1.2,.4,1)}
 .vdock.reveal .vdk{animation:dkin .8s cubic-bezier(.22,.8,.3,1) both}
@@ -392,7 +392,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 <section class="sec" id="list">
   <div class="sech"><div><h2>精选房源</h2><p>按区域、租售浏览，价格同时显示人民币</p></div><span class="cnt" id="total"><i class="shim pill-sk" style="width:54px"></i></span></div>
   <div class="seg" id="kindSeg"><button data-v="all" class="on">全部</button><button data-v="sale">出售</button><button data-v="rent">出租</button></div>
-  <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 城中城</button><button data-v="montkiara">Mont Kiara 满家乐</button><button data-v="ampang">Ampang 安邦</button></div>
+  <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 双子塔</button><button data-v="montkiara">Mont Kiara 满家乐</button><button data-v="ampang">Ampang 安邦</button></div>
   <div class="filters">
     <label class="sel"><small>价格</small><select id="fPrice"></select></label>
     <label class="sel"><small>房型</small><select id="fBeds"><option value="all">不限</option><option value="0">Studio</option><option value="1">1 房</option><option value="2">2 房</option><option value="3">3 房</option><option value="4">4 房</option><option value="5">5 房以上</option></select></label>
@@ -459,7 +459,7 @@ const PAGE = 24;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AREA = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦' };
+const AREA = { klcc: 'KLCC 双子塔', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦' };
 const AREA_SHORT = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
 const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具' };
 const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地' };
@@ -698,12 +698,13 @@ async function initMini() {
   mini.on('load', () => { mini._ready = true; $('miniSk') && $('miniSk').remove(); fitMini(); drawMini(); });
   mini.on('zoomend', drawMini);
 }
+const foldAttr = () => { const a = document.querySelector('#bigMap .maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
 async function initBig(cb) {
   if (big) return big === 1 ? setTimeout(() => initBig(cb), 200) : cb && cb();
   big = 1; const STYLE = await styleP;
   big = new maplibregl.Map({ container: 'bigMap', style: STYLE, center: [101.69, 3.162], zoom: 11.6, attributionControl: { compact: true } });
   big.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-  big.on('load', () => { bigReady = true; drawPins(); if (cur.groups.length) fitAll(); else fitPending = true; cb && cb(); });
+  big.on('load', () => { bigReady = true; foldAttr(); setTimeout(foldAttr, 600); setTimeout(foldAttr, 1800); drawPins(); if (cur.groups.length) fitAll(); else fitPending = true; cb && cb(); });
   big.on('zoomend', drawPins);
   big.on('click', () => closeV());
 }
@@ -715,6 +716,7 @@ function openMap(opt = {}) {
   $('mapView').classList.add('on'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
   history.pushState({ map: 1 }, '');
   initBig(() => {
+    foldAttr(); setTimeout(foldAttr, 600);
     if (opt.focus) { big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); setTimeout(() => { const el = pinEls.get(opt.focus.area + '|' + opt.focus.project); if (el) activePin(el); }, 1000); }
     else fitAll();
   });
@@ -729,6 +731,7 @@ addEventListener('popstate', () => closeMap(true));
 $('openMap').onclick = () => openMap(); $('openMap2').onclick = () => openMap(); $('mapCard').onclick = () => openMap(); $('mapBack').onclick = () => closeMap();
 
 /* ===== map UI: same layout as the Maps page ===== */
+const DOCKZH = { klcc: '双子塔', montkiara: '满家乐', ampang: '安邦' };
 const AREA_SHORT2 = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
 const OPTS = {
   kind: [['all', '全部'], ['rent', '出租'], ['sale', '出售']],
@@ -805,7 +808,7 @@ function renderDock() {
   const hl = lastArea || (state.area !== 'all' ? state.area : null), nf = n => n.toLocaleString('en-US');
   $('vDock').innerHTML = Object.keys(AREA_SHORT2).map(k => {
     const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }, t = a.r + a.s, rp = t ? Math.round(a.r / t * 100) : 0, prev = lastCounts[k];
-    return `<button class="vdk${hl === k ? ' on' : ''}" data-a="${k}" type="button"><div class="nm">${AREA_SHORT2[k]}</div><div class="n${!wasSkel && prev !== undefined && prev !== t ? ' pop' : ''}">${nf(t)}</div>
+    return `<button class="vdk${hl === k ? ' on' : ''}" data-a="${k}" type="button"><div class="nm"><span>${AREA_SHORT2[k]}</span> <span>${DOCKZH[k]}</span></div><div class="n${!wasSkel && prev !== undefined && prev !== t ? ' pop' : ''}">${nf(t)}</div>
 <div class="sp"><span><i class="dg"></i>租 ${nf(a.r)}</span><span><i class="dl"></i>售 ${nf(a.s)}</span></div><div class="bar2"><b style="width:${rp}%"></b></div></button>`;
   }).join('');
   $('vDock').classList.toggle('reveal', wasSkel);
