@@ -296,18 +296,60 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vsk{position:relative;overflow:hidden;background:#ece6d6;border-radius:8px}
 .vsk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:skm 1.25s ease-in-out infinite}
 @keyframes skm{to{transform:translateX(100%)}}
-/* condo list: search + sort + filters */
-.vdtools{display:none;flex:none;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+/* condo list (laid out after the design picture) */
+.vsheet.cdet,.vsheet.cdet.tall{height:88vh;max-height:88vh}
+.mapview:has(.vsheet.cdet.open) .vbar{opacity:0;pointer-events:none;transition:opacity .25s}
+.vsheet.cdet .vhead,.vsheet.cdet .vtools{display:none!important}
+.vch{display:none;flex:none;padding:6px 14px 12px;background:linear-gradient(#f7efdc,#fff)}
+.vsheet.cdet .vch{display:block}
+.vcr{display:grid;grid-template-columns:34px 1fr 34px;gap:10px;align-items:start}
+.vcsq{width:34px;height:34px;border-radius:10px;border:1px solid #e4d9bd;background:rgba(255,255,255,.7);display:grid;place-items:center;color:#7a5a1e}
+.vcsq svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vcm b{display:block;font-size:17px;line-height:1.25;font-weight:800;letter-spacing:-.1px}
+.vcl{display:flex;align-items:flex-start;gap:4px;margin-top:3px;color:#6b7078;font-size:11px;line-height:1.35;letter-spacing:-.2px}.vcl svg{flex:none;width:13px;height:13px;fill:#c5a059;margin-top:1px}
+.vcp{display:inline-block;margin-top:7px;border:1px solid #e3d5b0;background:#f8f0db;color:#7a5a1e;border-radius:8px;padding:4px 9px;font-size:11px}
+.vdtools{display:none;flex:none;padding:6px 14px 0;border-top:1px solid var(--line)}
 .vsheet.cdet .vdtools{display:block}
-.vdrow{display:flex;align-items:center;gap:8px}
-.vdtools .vsearch{height:40px}
-.vsortb{flex:none;display:flex;align-items:center;gap:5px;height:40px;padding:0 13px;border-radius:99px;background:var(--vaccbg);color:var(--gold3);font-size:13px;font-weight:700;white-space:nowrap}
-.vsortb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vdrow{display:flex;align-items:center;gap:9px;margin-top:8px}
+.vdtools .vsearch.vsq{height:36px;border-radius:12px;background:#fff;border:1px solid #e4d9bd;padding:0 8px 0 12px}
+.vdtools .vsearch.vsq:focus-within{border-color:var(--vacc)}
+.vfbtn{flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 10px;border-radius:10px;border:1px solid #d6bb82;background:#fff;color:#6b4d12;font-size:12px;font-weight:600;white-space:nowrap}
+.vfbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.vfbtn.on{background:var(--vaccbg)}
 .vdpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
 .vdtools.open .vdpanel{grid-template-rows:1fr}
 .vdpanel>div{overflow:hidden;min-height:0}
-.vdtools .vinfo{padding-bottom:4px}
-.vsheet.big{height:74vh;max-height:74vh}
+.vdtools .vfilters{padding-top:8px}
+.vseg3{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;padding:3px;border-radius:12px;background:#f5eedc;border:1px solid #efe5cb}
+.vseg3 button{position:relative;height:30px;border-radius:10px;font-size:13px;color:#4a505b;font-weight:500;transition:background .18s}
+.vseg3 button+button::before{content:"";position:absolute;left:0;top:25%;bottom:25%;width:1px;background:#dccfae}.vseg3 button.on::before,.vseg3 button.on+button::before{display:none}
+.vseg3 button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 6px rgba(80,60,10,.16)}
+.vqc{display:flex;gap:7px;overflow-x:auto;padding:10px 0 9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.vqc::-webkit-scrollbar{display:none}
+.vqc button{flex:none;border:1px solid #e1d6bb;background:#fff;color:#3d424b;border-radius:99px;padding:5px 12px;font-size:12px}
+.vqc button.on{background:#f4ead0;border-color:#c9a65f;color:#5b4310;font-weight:600}
+.vmeta2{display:flex;justify-content:space-between;align-items:center;padding:7px 0 8px;border-top:1px solid var(--line)}
+.vmeta2 b{font-size:13px;font-weight:700}
+.vmeta2 button{display:flex;align-items:center;gap:4px;color:#6b7078;font-size:12px}.vmeta2 button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vsheet.cdet .vitems{padding:4px 14px 90px;background:#fbf8f1}
+.ccard{position:relative;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:10px;background:#fff;border:1px solid #eee5d0;border-radius:16px;box-shadow:0 3px 12px rgba(80,60,10,.07)}
+.cph{position:relative;width:96px;height:100px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#ece6d6,#e0d6bd)}
+.cph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.cph img.ok{opacity:1}
+.cph:has(img:not(.ok)){background:linear-gradient(100deg,#f0ede4 30%,#faf7ee 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.crib{position:absolute;left:-30px;top:9px;width:96px;transform:rotate(-45deg);background:linear-gradient(135deg,#caa75e,#a9822f);color:#fff;font-size:10.5px;font-weight:700;text-align:center;padding:2px 0;letter-spacing:1px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.cbd{min-width:0;padding-right:2px}
+.cr1{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px}
+.cpr{font-size:14px;font-weight:800;color:#6b4a12;white-space:nowrap}.cpr small{font-size:10.5px;font-weight:700}
+.cbg{font-size:9.5px;font-weight:700;color:#8a6a2e;background:#f6ecd2;border-radius:6px;padding:2px 5px;white-space:nowrap}
+.cfav{margin-left:auto;display:flex;align-items:center;gap:2px;font-size:10.5px;color:#6b7078;white-space:nowrap}.cfav svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}.cfav.on{color:#e0555f}.cfav.on svg{fill:#e0555f;stroke:#e0555f}
+.cr2{margin-top:3px;font-size:11.5px;color:#6b7078}
+.cch{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cch span{display:inline-flex;align-items:center;gap:3px;background:#f6f3ea;border:1px solid #eee7d3;border-radius:7px;padding:3px 6px;font-size:10.5px;color:#3d424b;white-space:nowrap}
+.cch svg{width:11px;height:11px;fill:none;stroke:#8a7a55;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cr3{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;color:#6b7078}.cr3 svg{width:12px;height:12px;fill:none;stroke:#8a7a55;stroke-width:1.8;flex:none}
+.ccard>i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;color:#c2b9a2;font-size:20px}
+.cfab{display:none;position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:9;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#d2ae68,#b08b43);place-items:center;box-shadow:0 6px 18px rgba(120,90,30,.45)}
+.cfab svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vsheet.cdet .cfab{display:grid}
 .vmore{text-align:center;color:var(--mute);font-size:12.5px;padding:14px 0 6px}
 /* bottom sheet */
 .vsheet{overflow:hidden;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px var(--vsh);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);visibility:hidden;touch-action:pan-y;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
@@ -396,7 +438,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
-@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.big{height:calc(74vh/.88);max-height:calc(74vh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
+@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.cdet,.vsheet.cdet.tall{height:calc(88vh/.88);max-height:calc(88vh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
 </style>
 </head>
 <body>
@@ -472,18 +514,26 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
   </div>
   <div class="vsheet" id="vSheet"><div class="vgrab"></div>
     <div class="vhead"><button class="vx vback" id="vBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vhd"><b id="vTitle"></b><small id="vSub"></small></div><button class="vx" id="vClose" type="button" aria-label="关闭">✕</button></div>
+    <div class="vch" id="vcHead">
+      <div class="vcr"><button class="vcsq" id="vcBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="vcm"><b id="vcT"></b><div class="vcl" id="vcL"></div><div class="vcp" id="vcP"></div></div>
+        <button class="vcsq" id="vcClose" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    </div>
     <div class="vdtools" id="vdTools">
-      <div class="vdrow"><div class="vsearch" id="vdBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vdq" type="search" placeholder="搜索房数、价格、家具…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vdx" type="button" aria-label="清除">✕</button></div>
-        <button class="vsortb" id="vSort" type="button" aria-label="排序"><svg viewBox="0 0 24 24"><path d="M8 4v16m0 0-3-3m3 3 3-3M16 20V4m0 0-3 3m3-3 3 3"/></svg><span id="vSortT">最新</span></button></div>
+      <div class="vdrow"><div class="vsearch vsq" id="vdBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vdq" type="search" placeholder="搜索房数、价格、家具…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vdx" type="button" aria-label="清除">✕</button></div>
+        <button class="vfbtn" id="vFilt" type="button" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Filter 筛选</button></div>
       <div class="vdpanel"><div><div class="vfilters">
-        <div class="vrow2" id="dKind"></div><div class="vrow2" id="dBeds"></div><div class="vrow2" id="dFur"></div>
+        <div class="vrow2" id="dBeds"></div><div class="vrow2" id="dFur"></div>
         <div class="vprow" id="dProw"><span>价格 RM</span><input id="dMin" inputmode="numeric" placeholder="最低" aria-label="最低价"><span>–</span><input id="dMax" inputmode="numeric" placeholder="最高" aria-label="最高价"><button class="pclr" id="dPclr" type="button" aria-label="清除价格">✕</button></div>
-        <div class="vinfo"><b id="dSum"></b><span><u id="dReset">重置筛选</u> &nbsp;·&nbsp; <u id="dFold">收起</u></span></div>
+        <div class="vinfo"><span></span><span><u id="dReset">重置筛选</u> &nbsp;·&nbsp; <u id="dFold">收起</u></span></div>
       </div></div></div>
+      <div class="vseg3" id="vKind"></div>
+      <div class="vqc" id="vQc"></div>
+      <div class="vmeta2"><b id="dSum"></b><button type="button" id="vSort2"><span id="vSortT">按最新发布排序</span><svg viewBox="0 0 24 24"><path d="M8 4v16m0 0-3-3m3 3 3-3M16 20V4m0 0-3 3m3-3 3 3"/></svg></button></div>
     </div>
     <div class="vtools" id="vTools"><div class="vsearch" id="vaBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vaq" type="search" placeholder="在该区域搜索楼盘…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vaqx" type="button" aria-label="清除">✕</button></div>
       <div class="vseg"><button type="button" id="vGrid" data-v="grid" aria-label="卡片"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button><button type="button" id="vList" data-v="list" aria-label="列表"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
-    <div class="vitems" id="vItems"></div></div>
+    <div class="vitems" id="vItems"></div><a class="cfab" id="cFab" aria-label="电话咨询"></a></div>
   <div class="vdock" id="vDock" role="group" aria-label="各区域房源数量"></div>
 </div>
 
@@ -586,7 +636,7 @@ async function loadPins() {
     d = await getJson('/api/explore/pins?' + key); pinCache.set(key, d);
   }
   if (my !== pseq) return;
-  cur = { n: d.n, areas: d.areas, groups: d.pins.map(p => ({ key: p.a + '|' + p.p, project: p.p, area: p.a, lat: p.la, lng: p.ln, lo: p.lo, n: p.n, r: p.r, s: p.s, ph: p.ph, hi: p.hi, bd: p.bd, sq: p.sq })) };
+  cur = { n: d.n, areas: d.areas, groups: d.pins.map(p => ({ key: p.a + '|' + p.p, project: p.p, area: p.a, lat: p.la, lng: p.ln, lo: p.lo, n: p.n, r: p.r, s: p.s, ph: p.ph, ps: p.ps, hi: p.hi, bd: p.bd, sq: p.sq })) };
   renderDock();
   $('vSum').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · ${cur.groups.length} 个楼盘`;
   $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 点金色圆点看详情`;
@@ -908,18 +958,45 @@ function slideItems(dir) {
   el.animate(dir === 'r' ? [{ transform: 'translateX(100%)', opacity: .4 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateX(-32%)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,.8,.2,1)' });
 }
 let gq = { q: '', sort: 'new', kind: 'all', beds: 'all', fur: 'all', pmin: '', pmax: '' }, gseq = 0, gLoaded = 0, gTotal = 0, gBusy = false, gio = null;
-const SORTS = [['new', '最新'], ['low', '最便宜'], ['high', '最贵']];
+const SORTS = [['new', '按最新发布排序', '最新发布 ↓'], ['low', '按价格从低到高', '价格最低 ↑'], ['high', '按价格从高到低', '价格最高 ↓']];
+const CI = {
+  bed: '<svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg>',
+  area: '<svg viewBox="0 0 24 24"><path d="M4 4v16h16M4 4l16 16M4 12h8v8"/></svg>',
+  sofa: '<svg viewBox="0 0 24 24"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3Z"/></svg>',
+  bld: '<svg viewBox="0 0 24 24"><path d="M5 21V4h9v17M14 9h5v12M2 21h20M8 8h2m-2 4h2m-2 4h2"/></svg>',
+  cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4m6-4v4"/></svg>',
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg>',
+};
+function cRow(x) {
+  const r = x.kind === 'rent', fav = favs.has(x.id), m2 = Math.round(x.sqft * 0.0929);
+  const psf = x.sqft ? (x.price / x.sqft) : 0, psfT = psf ? '约 RM ' + (psf >= 100 ? Math.round(psf).toLocaleString('en-US') : psf.toFixed(2)) + '/sqft' : '';
+  const sub = [cny(x.price, r).replace(' 月租', r ? ' 月租' : ''), psfT].filter(Boolean).join(' | ');
+  const bed = x.beds ? esc(x.beds) + ' 房' + (x.baths ? ' ' + esc(x.baths) + ' 卫' : '') : '';
+  return `<div class="ccard" role="button" tabindex="0" data-id="${x.id}"><div class="cph">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="crib">${r ? '出租' : '出售'}</span></div>
+<div class="cbd"><div class="cr1"><span class="cpr">${rm(x.price)}${r ? '<small> 月租</small>' : ''}</span><span class="cbg">${r ? '出租 · For Rent' : '出售 · For Sale'}</span><button class="cfav${fav ? ' on' : ''}" type="button" data-cfav="${x.id}">${CI.heart}收藏</button></div>
+<div class="cr2">${sub}</div>
+<div class="cch">${bed ? `<span>${CI.bed}${bed}</span>` : ''}${x.sqft ? `<span>${CI.area}${nf0(x.sqft)} sqft (${m2}㎡)</span>` : ''}</div>
+<div class="cch">${FUR[x.furnish] ? `<span>${CI.sofa}${FUR[x.furnish]}</span>` : ''}${TYPE[x.type] ? `<span>${CI.bld}${TYPE[x.type]}</span>` : ''}</div>
+${x.posted ? `<div class="cr3">${CI.cal}${postedTxt(x.posted)}</div>` : ''}</div><i>›</i></div>`;
+}
 function gParams(g, off) {
   const base = Object.fromEntries(new URLSearchParams(qs()));
-  for (const k of ['kind', 'beds', 'fur', 'pmin', 'pmax']) { delete base[k]; if (gq[k] && gq[k] !== 'all') base[k] = gq[k]; }
+  for (const k of ['kind', 'beds', 'fur', 'pmin', 'pmax']) { delete base[k]; if (gq[k] && gq[k] !== 'all' && gq[k] !== '') base[k] = gq[k]; }
   if (gq.pmin || gq.pmax) delete base.price;
   return new URLSearchParams({ ...base, area: g.area, project: g.project, sort: gq.sort, kw: gq.q, offset: off, limit: 40 });
 }
+let gCounts = null;
 function gUI() {
-  for (const [k, id] of [['kind', 'dKind'], ['beds', 'dBeds'], ['fur', 'dFur']]) $(id).innerHTML = OPTS[k].map(([v, t]) => `<button class="vchip${gq[k] === v ? ' on' : ''}" data-n="${k}" data-v="${v}" type="button">${t}</button>`).join('');
+  $('dBeds').innerHTML = OPTS.beds.map(([v, t]) => `<button class="vchip${gq.beds === v ? ' on' : ''}" data-n="beds" data-v="${v}" type="button">${t}</button>`).join('');
+  $('dFur').innerHTML = OPTS.fur.map(([v, t]) => `<button class="vchip${gq.fur === v ? ' on' : ''}" data-n="fur" data-v="${v}" type="button">${t}</button>`).join('');
   $('dMin').value = gq.pmin; $('dMax').value = gq.pmax; $('dProw').classList.toggle('has', !!(gq.pmin || gq.pmax));
-  $('vSortT').textContent = SORTS.find(x => x[0] === gq.sort)[1];
+  const c = gCounts || { all: curG ? curG.n : 0, rent: curG ? curG.r : 0, sale: curG ? curG.s : 0 };
+  $('vKind').innerHTML = [['all', '全部', c.all], ['rent', '出租', c.rent], ['sale', '出售', c.sale]].map(([v, t, n]) => `<button type="button" data-kind="${v}" class="${gq.kind === v ? 'on' : ''}">${t} (${nf0(n)})</button>`).join('');
+  const so = SORTS.find(x => x[0] === gq.sort);
+  $('vQc').innerHTML = [['b-all', '不限房型', gq.beds === 'all'], ['b3', '3房+', gq.beds === '3+'], ['b4', '4房+', gq.beds === '4+'], ['fur', '带家具', gq.fur === 'any'], ['pr', 'RM 10k-20k', gq.pmin === '10000' && gq.pmax === '20000'], ['sort', so[2], gq.sort !== 'new']].map(([k, t, on]) => `<button type="button" data-q="${k}" class="${on ? 'on' : ''}">${t}</button>`).join('');
+  $('vSortT').textContent = so[1];
   $('vdBox').classList.toggle('has', !!gq.q); $('vdq').value = gq.q;
+  $('vFilt').classList.toggle('on', $('vdTools').classList.contains('open'));
 }
 async function loadCondo(g, reset) {
   const box = $('vItems'); if (!g || curG !== g) return;
@@ -929,26 +1006,31 @@ async function loadCondo(g, reset) {
   try {
     const d = await getJson('/api/explore/group?' + gParams(g, off));
     if (my !== gseq || curG !== g) return;
-    d.items.forEach(x => byId.set(x.id, x)); gTotal = d.total; gLoaded += d.items.length;
+    d.items.forEach(x => byId.set(x.id, x)); gTotal = d.total; gLoaded += d.items.length; gCounts = d.counts;
     const more = box.querySelector('#vmore'); if (more) more.remove();
-    const html = d.items.map(vRow).join('');
+    const html = d.items.map(cRow).join('');
     if (reset) { box.innerHTML = html || '<p class="vempty">没有符合条件的房源。</p>'; box.classList.add('fadein'); } else box.insertAdjacentHTML('beforeend', html);
     if (gLoaded < gTotal) { box.insertAdjacentHTML('beforeend', '<div class="vmore" id="vmore">加载更多…</div>'); if (gio) gio.disconnect(); gio = new IntersectionObserver(es => { if (es[0].isIntersecting) loadCondo(curG, false); }, { root: box, rootMargin: '200px' }); gio.observe($('vmore')); }
-    $('dSum').textContent = `共 ${nf0(gTotal)} 套符合`;
+    $('dSum').textContent = `为您找到 ${nf0(gTotal)} 套房源`; gUI();
   } catch (e) { if (my === gseq && reset) box.innerHTML = '<p class="vempty">读取失败，请再点一次。</p>'; }
   finally { if (my === gseq) gBusy = false; }
 }
 function gApply() { gUI(); loadCondo(curG, true); }
-function gOpen(o) { $('vdTools').classList.toggle('open', o); $('vSheet').classList.toggle('big', o && !$('vSheet').classList.contains('tall')); }
+function gOpen(o) { $('vdTools').classList.toggle('open', o); $('vFilt').classList.toggle('on', o); $('vFilt').setAttribute('aria-expanded', o); }
 async function openCondo(g, pin) {
   const my = ++vseq, sh = $('vSheet'), fromArea = !!areaOpen;
   clearTimeout(vtimer); curG = g; activePin(pin || (bigStore.pins && bigStore.pins.get(g.key)));
   if (!fromArea) { areaOpen = null; sh.classList.remove('tall', 'detail'); }
   sh.classList.toggle('back', fromArea); if (fromArea) { areaDetail = g.key; sh.classList.add('detail'); }
-  sh.classList.add('cdet'); gOpen(false);
+  sh.classList.add('cdet'); gOpen(false); gCounts = null;
   gq = { q: '', sort: 'new', kind: state.kind, beds: state.beds, fur: state.fur, pmin: state.pmin, pmax: state.pmax }; gUI();
   $('vTitle').textContent = g.project;
-  $('vSub').textContent = `${AREA_SHORT2[g.area]} · ${g.n} 套房源 · 租 ${g.r} · 售 ${g.s}` + (specTxt(g) ? ' · ' + specTxt(g) : '');
+  $('vcT').textContent = g.project;
+  const bd = g.bd ? (g.bd[0] === g.bd[1] ? (g.bd[0] ? g.bd[0] : 'Studio') : (g.bd[0] ? g.bd[0] : 'Studio') + '-' + g.bd[1]) + ' 房' : '', sq = g.sq ? (g.sq[0] === g.sq[1] ? nf0(g.sq[0]) : nf0(g.sq[0]) + ' - ' + nf0(g.sq[1])) + ' sqft' : '';
+  $('vcL').innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg><span>${AREA_SHORT2[g.area]} · 吉隆坡 | ${g.n} 套房源${bd ? ' · ' + bd : ''}${sq ? ' · ' + sq : ''}</span>`;
+  $('vcP').textContent = `出租 ${g.r} 套 · 出售 ${g.s} 套` + (g.ps ? ` | 均价 RM ${nf0(g.ps)}/sqft` : '');
+  $('vSub').textContent = '';
+  $('cFab').href = 'tel:+' + WA; $('cFab').innerHTML = ICON_PH;
   vShow(fromArea); if (fromArea) slideItems('r');
   if (!fromArea) {   // put the circle in the middle of the part of the map that stays visible
     const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
@@ -957,12 +1039,26 @@ async function openCondo(g, pin) {
   loadCondo(g, true);
 }
 /* condo list controls */
-$('vSort').onclick = () => { const i = SORTS.findIndex(x => x[0] === gq.sort); gq.sort = SORTS[(i + 1) % SORTS.length][0]; gApply(); };
-$('vdq').addEventListener('focus', () => gOpen(true)); $('vdq').addEventListener('click', () => gOpen(true));
+const sortNext = () => { const i = SORTS.findIndex(x => x[0] === gq.sort); gq.sort = SORTS[(i + 1) % SORTS.length][0]; gApply(); };
+$('vSort2').onclick = sortNext;
+$('vFilt').onclick = () => gOpen(!$('vdTools').classList.contains('open'));
+$('vcBack').onclick = () => $('vBack').click();
+$('vcClose').onclick = () => closeV();
+$('vKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gq.kind = b.dataset.kind; gApply(); });
+$('vQc').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.q;
+  if (k === 'b-all') gq.beds = 'all';
+  else if (k === 'b3') gq.beds = gq.beds === '3+' ? 'all' : '3+';
+  else if (k === 'b4') gq.beds = gq.beds === '4+' ? 'all' : '4+';
+  else if (k === 'fur') gq.fur = gq.fur === 'any' ? 'all' : 'any';
+  else if (k === 'pr') { const on = gq.pmin === '10000' && gq.pmax === '20000'; gq.pmin = on ? '' : '10000'; gq.pmax = on ? '' : '20000'; }
+  else if (k === 'sort') return sortNext();
+  gApply();
+});
 let gqt = 0;
 $('vdq').addEventListener('input', () => { $('vdBox').classList.toggle('has', !!$('vdq').value); clearTimeout(gqt); gqt = setTimeout(() => { gq.q = $('vdq').value.trim().slice(0, 40); gApply(); }, 350); });
 $('vdx').onclick = () => { $('vdq').value = ''; gq.q = ''; gApply(); };
-$('vdTools').addEventListener('click', e => { const b = e.target.closest('.vchip'); if (!b) return; gq[b.dataset.n] = b.dataset.v; gApply(); });
+$('vdTools').addEventListener('click', e => { const b = e.target.closest('#dBeds .vchip, #dFur .vchip'); if (!b) return; gq[b.dataset.n] = b.dataset.v; gApply(); });
 let gpt = 0;
 const gPrice = now => { clearTimeout(gpt); const go = () => { const c = v => String(v).replace(/\D/g, '').slice(0, 9); const a = c($('dMin').value), b = c($('dMax').value); if (a === gq.pmin && b === gq.pmax) return; gq.pmin = a; gq.pmax = b; gApply(); }; if (now) go(); else gpt = setTimeout(go, 600); };
 for (const id of ['dMin', 'dMax']) { $(id).addEventListener('input', () => gPrice(false)); $(id).addEventListener('change', () => gPrice(true)); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $(id).blur(); gPrice(true); } }); }
@@ -1016,6 +1112,9 @@ $('vItems').addEventListener('error', e => { const i = e.target; if (i.tagName =
 $('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); renderArea(true); $('vItems').scrollTop = gridScroll; slideItems('l'); activePin(null); } else closeV(); };
 $('vClose').onclick = closeV;
 $('vItems').addEventListener('click', e => {
+  const fv = e.target.closest('[data-cfav]');
+  if (fv) { e.stopPropagation(); const id = fv.dataset.cfav; favs.has(id) ? favs.delete(id) : favs.add(id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); fv.classList.toggle('on', favs.has(id)); return; }
+  const cc = e.target.closest('.ccard[data-id]'); if (cc) return detail(cc.dataset.id);
   const r = e.target.closest('.vrow[data-id]'); if (r) return detail(r.dataset.id);
   const c = e.target.closest('[data-k]'); if (!c) return;
   const g = cur.groups.find(x => x.key === c.dataset.k); if (!g) return;

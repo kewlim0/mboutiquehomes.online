@@ -135,27 +135,34 @@ function pins(q) {
     if (!e.ph && x.photo) e.ph = x.photo;
     e.n++; e[x.kind === 'rent' ? 'r' : 's']++; if (x.price < e.lo) e.lo = x.price;
     if (x.price > e.hi) e.hi = x.price;
+    if (x.kind === 'sale' && x.sqft > 0) { e._ps = (e._ps || 0) + x.price / x.sqft; e._pn = (e._pn || 0) + 1; }
     if (x.beds) { const b = bedsN(x.beds); e.bd = e.bd ? [Math.min(e.bd[0], b), Math.max(e.bd[1], b)] : [b, b]; }
     if (x.sqft > 0) e.sq = e.sq ? [Math.min(e.sq[0], x.sqft), Math.max(e.sq[1], x.sqft)] : [x.sqft, x.sqft];
     g.set(k, e);
   }
-  return { n, areas, pins: [...g.values()] };
+  return { n, areas, pins: [...g.values()].map((e) => { const { _ps, _pn, ...r } = e; if (_pn) r.ps = Math.round(_ps / _pn); return r; }) };
 }
 const ZH_FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具' };
 const ZH_TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地' };
 function group(q) {
-  const data = fresh(), f = parseFilter({ ...q, q: '' }), area = [].concat(q.area)[0], project = [].concat(q.project)[0];
+  const data = fresh(); q = { ...q };
+  const area = [].concat(q.area)[0], project = [].concat(q.project)[0];
+  let bmin = 0, anyFur = false;
+  const bm = /^(\d)\+$/.exec(String([].concat(q.beds || '')[0])); if (bm) { bmin = Number(bm[1]); delete q.beds; }   // "3+" = 3 bedrooms or more
+  if ([].concat(q.fur || '')[0] === 'any') { anyFur = true; delete q.fur; }                                          // furnished = full or partial
+  const f = parseFilter({ ...q, q: '' }), kind = f.kind;
   const kw = String([].concat(q.kw || '')[0]).toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40).split(' ').filter(Boolean);
-  let items = data.items.filter((x) => x.area === area && x.project === project && matches(x, f));
-  if (kw.length) {
-    items = items.filter((x) => {
+  const base = data.items.filter((x) => x.area === area && x.project === project && matches(x, { ...f, kind: 'all' })
+    && (!bmin || bedsN(x.beds) >= bmin) && (!anyFur || x.furnish === 'Fully Furnished' || x.furnish === 'Partially Furnished')
+    && (!kw.length || (() => {
       const hay = [x.beds + '房', x.beds === '0' ? 'studio' : '', x.baths + '卫', x.sqft, x.price, x.type, ZH_TYPE[x.type] || '', x.furnish, ZH_FUR[x.furnish] || '', x.kind === 'rent' ? '出租 租 月租 rent' : '出售 售 sale'].join(' ').toLowerCase();
       return kw.every((w) => hay.includes(w));
-    });
-  }
+    })()));
+  const counts = { all: base.length, rent: base.filter((x) => x.kind === 'rent').length, sale: base.filter((x) => x.kind === 'sale').length };
+  const items = (kind === 'all' ? base : base.filter((x) => x.kind === kind)).slice();
   items.sort(f.sort === 'low' ? (p, r) => p.price - r.price : f.sort === 'high' ? (p, r) => r.price - p.price : (p, r) => (r.posted || r.seen) - (p.posted || p.seen));
   const off = num2(q.offset, 0, 5000), lim = num2(q.limit, 40, 60) || 40;
-  return { total: items.length, items: items.slice(off, off + lim).map(pub) };
+  return { total: items.length, counts, items: items.slice(off, off + lim).map(pub) };
 }
 
 // small JSON answer, compressed when it is big enough and the browser accepts it
