@@ -177,36 +177,47 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 /* detail sheet */
 .sheet.det{padding:0;overflow:auto}
 .sheet.det .grab{position:absolute;left:50%;top:8px;transform:translateX(-50%);margin:0;background:rgba(255,255,255,.85);box-shadow:0 1px 6px rgba(0,0,0,.25);z-index:5}
-.sheet.det .x{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);z-index:5;top:16px;right:16px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.sheet.det .x{display:none}
+.dwrap{position:relative}
 .dph{position:relative;height:300px;overflow:hidden;color:rgba(255,255,255,.55)}
 .dph>svg{position:absolute;inset:0;width:100%;height:100%}
 .dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.dph img.ok{opacity:1}
-.dph .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 48%,rgba(20,14,4,.72) 100%)}
-.dtop{position:absolute;left:16px;top:20px;display:flex;gap:8px;z-index:3;align-items:center}
-.dback{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.dback svg{width:19px;height:19px;fill:none;stroke:#23272f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.tag2{font-size:12px;font-weight:700;border-radius:99px;padding:5px 12px;color:#fff;background:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.2)}
-.tag2.sale{background:#23272f}.tag2.ar{background:rgba(255,255,255,.9);color:var(--ink)}
-.dfav{position:absolute;right:16px;bottom:16px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.dfav svg{width:18px;height:18px;fill:none;stroke:#4a505b;stroke-width:2}.dfav.on svg{fill:#e0555f;stroke:#e0555f}
+.dph .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
+.dtop{position:absolute;left:14px;right:60px;top:18px;display:flex;gap:7px;z-index:3;align-items:center;flex-wrap:nowrap}
+.dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.dround{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;z-index:5}
+.dround svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dback{flex:none}
+.dright{position:absolute;right:14px;top:18px;display:grid;gap:8px;z-index:5}
+.tag2{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:6px 12px;white-space:nowrap}
+.tag2 svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dfav{position:absolute;right:16px;bottom:-18px;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:6;box-shadow:0 4px 14px rgba(40,30,10,.25)}
+.dfav svg{width:19px;height:19px;fill:none;stroke:#e0555f;stroke-width:2}.dfav.on svg{fill:#e0555f;stroke:#e0555f}
 .dov{position:absolute;left:18px;right:60px;bottom:16px;color:#fff;z-index:3}
 .dpr{font:700 31px/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:.3px;text-shadow:0 2px 12px rgba(0,0,0,.4)}.dpr small{font-size:15px;font-weight:600}
-.dcn{font-size:14px;opacity:.92;margin-top:3px}
-.dbody{padding:18px 18px 8px}
-.dbody h3{font:700 23px/1.25 "Playfair Display",Georgia,"Noto Serif SC",serif;padding:0}
-.dloc{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:13.5px;margin:8px 0 16px}.dloc svg{width:16px;height:16px;fill:var(--gold);flex:none}
+.dcn{font-size:13px;opacity:.95;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.dbody{padding:20px 18px 8px}
+.dbody h3{font:700 23px/1.25 "Playfair Display",Georgia,"Noto Serif SC",serif;padding:0 40px 0 0}
+.dloc{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--mute);font-size:13.5px;margin:9px 0 16px}.dloc>svg{width:16px;height:16px;fill:none;stroke:var(--gold2);stroke-width:2;flex:none;margin-right:-2px}
+.dpill{display:inline-flex;align-items:center;gap:5px;background:#f1f2f5;color:var(--ink);font-size:12.5px;font-weight:600;border-radius:9px;padding:5px 10px}
+.dpill.mp{background:var(--cream);color:var(--gold3);border:1px solid var(--cream2)}.dpill.mp svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.facts>div{background:var(--cream);border:1px solid var(--cream2);border-radius:16px;padding:12px 8px;text-align:center}
-.facts i{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff;margin:0 auto 6px;box-shadow:0 1px 4px rgba(120,90,30,.15)}
-.facts svg{width:18px;height:18px;fill:none;stroke:var(--gold3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.facts b{display:block;font-size:15.5px;line-height:1.25}.facts span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
-.sheet.det .tip{margin:16px 2px 4px}
-.dbar{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(255,255,255,0),#fff 22%)}
-.dbar a,.dbar button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font-weight:700;text-decoration:none;height:52px}
-.dbar .a-wa{flex:1;background:linear-gradient(135deg,#10b981,#0ea371);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,.35);font-size:16px}
-.dbar .a-wc{background:#07c160;color:#fff;padding:0 18px}
-.dbar .a-mp{width:52px;flex:none;background:var(--cream2);color:var(--gold3)}
-.dbar svg{width:21px;height:21px;fill:currentColor}.dbar .a-mp svg{fill:none;stroke:currentColor;stroke-width:2}
+.facts>div{background:var(--cream);border:1px solid var(--cream2);border-radius:16px;padding:12px 6px;text-align:center}
+.facts i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 6px}
+.facts svg{width:26px;height:26px;fill:none;stroke:var(--gold2);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.facts b{display:block;font-size:15px;line-height:1.25}.facts span{display:block;font-size:11.5px;color:var(--mute);margin-top:2px;line-height:1.35}
+.dnote{margin-top:16px;background:var(--cream);border:1px solid var(--cream2);border-radius:16px;padding:14px}
+.dnote .nh{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px}.dnote .nh svg{width:22px;height:22px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dnote p{font-size:12.5px;color:#8a6a2e;line-height:1.6;margin-top:6px}
+.dadv{display:flex;align-items:center;gap:12px;margin:14px 0 6px;border:1px solid var(--cream2);background:#fff;border-radius:16px;padding:12px 14px}
+.dadv i{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#c5a059,#d4af37 50%,#9b7a38);display:grid;place-items:center}.dadv i svg{width:22px;height:22px;fill:#fff}
+.dadv small{display:block;font-size:11.5px;color:var(--mute)}.dadv b{display:block;font-size:14.5px;margin-top:1px}
+.dbar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+.dbar a,.dbar button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;font-weight:700;text-decoration:none;height:50px;font-size:14.5px;white-space:nowrap}
+.dbar .a-ol{flex:none;padding:0 11px;font-size:14px;border:1.5px solid #dcdee4;background:#fff;color:var(--ink)}
+.dbar .a-wa{flex:1;background:linear-gradient(135deg,#10b981,#0ea371);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,.3);font-size:14.5px;min-width:0;padding:0 8px}
+.dbar .a-wc{background:#07c160;color:#fff;padding:0 14px}
+.dbar svg{width:19px;height:19px;fill:currentColor;flex:none}.dbar .a-ol svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 
 /* ===== map UI (laid out like the Maps page: search bar + filter rows, area dock, bottom sheet with condo cards) ===== */
@@ -467,6 +478,7 @@ const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家�
 const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地' };
 const ICON_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg>';
 const ICON_WC = '<svg viewBox="0 0 24 24"><path d="M9.500 4C5.400 4 2 6.800 2 10.300c0 2 1.100 3.700 2.800 4.900l-.7 2.200 2.600-1.300c.9.300 1.800.4 2.800.4C8.800 12 12 9 16.600 9 16 6.200 13.100 4 9.500 4ZM22 14.500c0-2.800-2.800-5-6.200-5s-6.200 2.200-6.200 5 2.800 5 6.200 5c.7 0 1.400-.1 2-.3l2.100 1.100-.6-1.800c1.700-.9 2.700-2.400 2.700-4Z"/></svg>';
+const ICON_PH = '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>';
 const ICON_MAP = '<svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>';
 
 function sky(area) {
@@ -587,20 +599,29 @@ function detail(id) {
   const psf = x.sqft ? (x.price / x.sqft).toFixed(2) : '—';
   const fav = favs.has(x.id);
   const photo = x.photo ? `<img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
-  openSheet(`<div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>
-<div class="dtop"><button class="dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 ${x.kind}">${rent ? '出租' : '出售'}</span><span class="tag2 ar">${AREA[x.area]}</span></div>
-<button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button>
-<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">${cny(x.price, rent)}</div></div></div>
+  const IC_PIN = '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Z"/><circle cx="12" cy="10" r="2.600"/></svg>';
+  const usd = x.price * 0.23, usdTxt = usd >= 1e3 ? '$' + Math.round(usd).toLocaleString('en-US') : '$' + Math.round(usd);
+  const bookMsg = `你好，我想预约看房：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
+  openSheet(`<div class="dwrap"><div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>
+<div class="dtop"><button class="dround dgl dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 dgl">${rent ? '出租 · For Rent' : '出售 · For Sale'}</span><span class="tag2 dgl">${IC_PIN}${AREA[x.area]}</span></div>
+<div class="dright"><button class="dround dgl" type="button" id="dClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="dround dgl" type="button" id="dShare" aria-label="分享"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button></div>
+<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">${cny(x.price, rent)} &nbsp;|&nbsp; ≈ ${usdTxt} USD${rent ? ' 月租' : ''}</div></div></div>
+<button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button></div>
 <div class="dbody"><h3>${esc(x.project)}</h3>
-<div class="dloc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}${FUR[x.furnish] ? ' · ' + FUR[x.furnish] : ''}</div>
+<div class="dloc">${IC_PIN}<span>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}</span>${FUR[x.furnish] ? `<span class="dpill">${FUR[x.furnish]}</span>` : ''}${x.posted ? `<span class="dpill">${postedTxt(x.posted)}</span>` : ''}${x.lat != null ? `<button class="dpill mp" type="button" id="seeMap"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>在地图查看</button>` : ''}</div>
 <div class="facts">
 <div><i><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg></i><b>${esc(x.beds || '—')} 房${x.baths ? ' ' + esc(x.baths) + ' 卫' : ''}</b><span>房型</span></div>
 <div><i><svg viewBox="0 0 24 24"><path d="M4 4h6M4 4v6M20 4h-6m6 0v6M4 20h6m-6 0v-6m16 6h-6m6 0v-6"/></svg></i><b>${x.sqft ? x.sqft.toLocaleString('en-US') : '—'}</b><span>平方尺${x.sqft ? ' · 约 ' + m2 + ' ㎡' : ''}</span></div>
-<div><i><svg viewBox="0 0 24 24"><path d="M12 3v18M16.500 7.500c0-1.700-2-3-4.500-3s-4.500 1.300-4.500 3 2 2.700 4.500 3.200 4.500 1.500 4.500 3.300-2 3-4.500 3-4.500-1.300-4.500-3"/></svg></i><b>${psf}</b><span>令吉 / 平方尺</span></div></div>
-<p class="tip">价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
-<div class="dbar"><a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信</button>` : ''}${x.lat != null ? `<button class="a-mp" type="button" id="seeMap" aria-label="在地图上查看">${ICON_MAP}</button>` : ''}</div>`, 'det');
+<div><i><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.500" cy="8.500" r="1.200"/></svg></i><b>${psf === '—' ? '—' : Number(psf).toLocaleString('en-US', { minimumFractionDigits: 2 })}</b><span>令吉 / 平方尺<br>(RM/sqft)</span></div></div>
+<div class="dnote"><div class="nh"><svg viewBox="0 0 24 24"><path d="M4 21V5l9-2v18M13 8h7v13M2 21h20M8 8h1m-1 4h1m-1 4h1m8-4h1m-1 4h1"/></svg>${esc(x.project)} · 顾问提示</div><p>价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
+<div class="dadv"><i><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3L12 3Z"/></svg></i><div><small>M Boutique Homes · 专属置业顾问</small><b>中文顾问全程协助</b></div></div></div>
+<div class="dbar"><a class="a-ol" href="tel:+${WA}">${ICON_PH}电话咨询</a><a class="a-ol" href="${waLink(bookMsg)}" target="_blank" rel="noopener">预约看房</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信</button>` : ''}<a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a></div>`, 'det');
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
-  $('dBack').onclick = closeSheet;
+  $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
+  $('dShare').onclick = async () => {
+    const url = location.origin + '/CH/explore', text = `${x.project}（${AREA_SHORT[x.area]}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
+    try { if (navigator.share) await navigator.share({ title: x.project, text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
+  };
   const sm = $('seeMap'); if (sm) sm.onclick = () => { closeSheet(); openMap({ focus: x }); };
   $('dFav').onclick = () => { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); $('dFav').classList.toggle('on', favs.has(x.id)); const c = document.querySelector(`[data-fav="${x.id}"]`); if (c) c.classList.toggle('on', favs.has(x.id)); };
 }
