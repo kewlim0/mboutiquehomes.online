@@ -321,7 +321,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vgc .vcv.ld{background:linear-gradient(100deg,#f0ede4 30%,#faf7ee 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
 .vgc .vcv svg{width:30px;height:30px;fill:none;stroke:var(--vacc);stroke-width:1.6;opacity:.55;stroke-linecap:round;stroke-linejoin:round}
 .vgc .vbd{padding:9px 11px 11px}
-.vgc .vnm{font-size:13.5px;font-weight:700;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vgc .vnm.l1{font-size:19px;line-height:1.2;display:flex;align-items:center;letter-spacing:-.2px}.vgc .vnm.l2{font-size:16px;line-height:1.2;display:flex;align-items:center}
+.vgc .vnm{font-size:13.5px;font-weight:700;line-height:1.25;min-height:34px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .vgc .vln{margin-top:5px;font-size:12px;color:var(--mute)}.vgc .vln b{color:var(--ink);font-size:13px}
 .vgc .vsp{margin-top:4px;font-size:11.5px;color:var(--ink);font-weight:600;line-height:1.35;min-height:15px}
 .vgc .vrs{display:flex;gap:9px;margin-top:5px;font-size:10.5px;color:var(--mute)}
@@ -857,7 +858,7 @@ async function openCondo(g, pin) {
 }
 function condoCard(g) {
   return `<button class="vgc" type="button" data-k="${esc(g.key)}"><div class="vcv ${g.ph ? 'ld' : ''}">${g.ph ? `<img src="${esc(g.ph)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : IC_BLD}</div>
-<div class="vbd"><div class="vnm">${esc(g.project)}</div><div class="vln"><b>${g.n}</b> 套房源</div><div class="vsp">${esc(specTxt(g))}</div><div class="vrs">${g.r ? `<span><i class="dg"></i>租 ${g.r}</span>` : ''}${g.s ? `<span><i class="dl"></i>售 ${g.s}</span>` : ''}</div></div></button>`;
+<div class="vbd"><div class="vnm ${g.project.length <= 12 ? 'l1' : g.project.length <= 20 ? 'l2' : ''}">${esc(g.project)}</div><div class="vln"><b>${g.n}</b> 套房源</div><div class="vsp">${esc(specTxt(g))}</div><div class="vrs">${g.r ? `<span><i class="dg"></i>租 ${g.r}</span>` : ''}${g.s ? `<span><i class="dl"></i>售 ${g.s}</span>` : ''}</div></div></button>`;
 }
 function condoLine(g) {
   return `<button class="vrow" type="button" data-k="${esc(g.key)}"><div class="vph">${g.ph ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(g.ph)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div><div class="vri"><div><b>${esc(g.project)}</b></div><div class="vmeta">${g.n} 套房源${g.r ? ' · 租 ' + g.r : ''}${g.s ? ' · 售 ' + g.s : ''}</div>${specTxt(g) ? `<div class="vmeta" style="color:var(--ink);font-weight:600">${esc(specTxt(g))}</div>` : ''}</div><i>›</i></button>`;
