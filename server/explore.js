@@ -141,10 +141,21 @@ function pins(q) {
   }
   return { n, areas, pins: [...g.values()] };
 }
+const ZH_FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具' };
+const ZH_TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地' };
 function group(q) {
-  const data = fresh(), f = parseFilter(q), area = [].concat(q.area)[0], project = [].concat(q.project)[0];
-  const items = data.items.filter((x) => x.area === area && x.project === project && matches(x, f)).sort((p, r) => p.price - r.price);
-  return { items: items.slice(0, 60).map(pub) };
+  const data = fresh(), f = parseFilter({ ...q, q: '' }), area = [].concat(q.area)[0], project = [].concat(q.project)[0];
+  const kw = String([].concat(q.kw || '')[0]).toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40).split(' ').filter(Boolean);
+  let items = data.items.filter((x) => x.area === area && x.project === project && matches(x, f));
+  if (kw.length) {
+    items = items.filter((x) => {
+      const hay = [x.beds + '房', x.beds === '0' ? 'studio' : '', x.baths + '卫', x.sqft, x.price, x.type, ZH_TYPE[x.type] || '', x.furnish, ZH_FUR[x.furnish] || '', x.kind === 'rent' ? '出租 租 月租 rent' : '出售 售 sale'].join(' ').toLowerCase();
+      return kw.every((w) => hay.includes(w));
+    });
+  }
+  items.sort(f.sort === 'low' ? (p, r) => p.price - r.price : f.sort === 'high' ? (p, r) => r.price - p.price : (p, r) => (r.posted || r.seen) - (p.posted || p.seen));
+  const off = num2(q.offset, 0, 5000), lim = num2(q.limit, 40, 60) || 40;
+  return { total: items.length, items: items.slice(off, off + lim).map(pub) };
 }
 
 // small JSON answer, compressed when it is big enough and the browser accepts it

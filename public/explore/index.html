@@ -296,6 +296,19 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vsk{position:relative;overflow:hidden;background:#ece6d6;border-radius:8px}
 .vsk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:skm 1.25s ease-in-out infinite}
 @keyframes skm{to{transform:translateX(100%)}}
+/* condo list: search + sort + filters */
+.vdtools{display:none;flex:none;padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+.vsheet.cdet .vdtools{display:block}
+.vdrow{display:flex;align-items:center;gap:8px}
+.vdtools .vsearch{height:40px}
+.vsortb{flex:none;display:flex;align-items:center;gap:5px;height:40px;padding:0 13px;border-radius:99px;background:var(--vaccbg);color:var(--gold3);font-size:13px;font-weight:700;white-space:nowrap}
+.vsortb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.vdpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+.vdtools.open .vdpanel{grid-template-rows:1fr}
+.vdpanel>div{overflow:hidden;min-height:0}
+.vdtools .vinfo{padding-bottom:4px}
+.vsheet.big{height:74vh;max-height:74vh}
+.vmore{text-align:center;color:var(--mute);font-size:12.5px;padding:14px 0 6px}
 /* bottom sheet */
 .vsheet{overflow:hidden;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px var(--vsh);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);visibility:hidden;touch-action:pan-y;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
 .vsheet.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.16,1,.3,1),visibility 0s}
@@ -383,7 +396,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
-@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
+@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.big{height:calc(74vh/.88);max-height:calc(74vh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
 </style>
 </head>
 <body>
@@ -459,6 +472,15 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
   </div>
   <div class="vsheet" id="vSheet"><div class="vgrab"></div>
     <div class="vhead"><button class="vx vback" id="vBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vhd"><b id="vTitle"></b><small id="vSub"></small></div><button class="vx" id="vClose" type="button" aria-label="关闭">✕</button></div>
+    <div class="vdtools" id="vdTools">
+      <div class="vdrow"><div class="vsearch" id="vdBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vdq" type="search" placeholder="搜索房数、价格、家具…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vdx" type="button" aria-label="清除">✕</button></div>
+        <button class="vsortb" id="vSort" type="button" aria-label="排序"><svg viewBox="0 0 24 24"><path d="M8 4v16m0 0-3-3m3 3 3-3M16 20V4m0 0-3 3m3-3 3 3"/></svg><span id="vSortT">最新</span></button></div>
+      <div class="vdpanel"><div><div class="vfilters">
+        <div class="vrow2" id="dKind"></div><div class="vrow2" id="dBeds"></div><div class="vrow2" id="dFur"></div>
+        <div class="vprow" id="dProw"><span>价格 RM</span><input id="dMin" inputmode="numeric" placeholder="最低" aria-label="最低价"><span>–</span><input id="dMax" inputmode="numeric" placeholder="最高" aria-label="最高价"><button class="pclr" id="dPclr" type="button" aria-label="清除价格">✕</button></div>
+        <div class="vinfo"><b id="dSum"></b><span><u id="dReset">重置筛选</u> &nbsp;·&nbsp; <u id="dFold">收起</u></span></div>
+      </div></div></div>
+    </div>
     <div class="vtools" id="vTools"><div class="vsearch" id="vaBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vaq" type="search" placeholder="在该区域搜索楼盘…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vaqx" type="button" aria-label="清除">✕</button></div>
       <div class="vseg"><button type="button" id="vGrid" data-v="grid" aria-label="卡片"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button><button type="button" id="vList" data-v="list" aria-label="列表"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
     <div class="vitems" id="vItems"></div></div>
@@ -877,7 +899,7 @@ function vShow(tall) {
 }
 function closeV() {
   clearTimeout(vtimer); ++vseq; areaOpen = null; areaDetail = null; curG = null; lastArea = state.area !== 'all' ? lastArea : null;
-  $('vSheet').classList.remove('open', 'tall', 'detail', 'back'); $('mapView').classList.remove('vopen'); activePin(null);
+  $('vSheet').classList.remove('open', 'tall', 'detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); $('mapView').classList.remove('vopen'); activePin(null);
   if (cur.areas) renderDock();
 }
 /* going one level deeper slides the list in from the right; going back brings the upper level in from the left */
@@ -885,27 +907,68 @@ function slideItems(dir) {
   const el = $('vItems'); if (!el.animate) return;
   el.animate(dir === 'r' ? [{ transform: 'translateX(100%)', opacity: .4 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateX(-32%)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,.8,.2,1)' });
 }
+let gq = { q: '', sort: 'new', kind: 'all', beds: 'all', fur: 'all', pmin: '', pmax: '' }, gseq = 0, gLoaded = 0, gTotal = 0, gBusy = false, gio = null;
+const SORTS = [['new', '最新'], ['low', '最便宜'], ['high', '最贵']];
+function gParams(g, off) {
+  const base = Object.fromEntries(new URLSearchParams(qs()));
+  for (const k of ['kind', 'beds', 'fur', 'pmin', 'pmax']) { delete base[k]; if (gq[k] && gq[k] !== 'all') base[k] = gq[k]; }
+  if (gq.pmin || gq.pmax) delete base.price;
+  return new URLSearchParams({ ...base, area: g.area, project: g.project, sort: gq.sort, kw: gq.q, offset: off, limit: 40 });
+}
+function gUI() {
+  for (const [k, id] of [['kind', 'dKind'], ['beds', 'dBeds'], ['fur', 'dFur']]) $(id).innerHTML = OPTS[k].map(([v, t]) => `<button class="vchip${gq[k] === v ? ' on' : ''}" data-n="${k}" data-v="${v}" type="button">${t}</button>`).join('');
+  $('dMin').value = gq.pmin; $('dMax').value = gq.pmax; $('dProw').classList.toggle('has', !!(gq.pmin || gq.pmax));
+  $('vSortT').textContent = SORTS.find(x => x[0] === gq.sort)[1];
+  $('vdBox').classList.toggle('has', !!gq.q); $('vdq').value = gq.q;
+}
+async function loadCondo(g, reset) {
+  const box = $('vItems'); if (!g || curG !== g) return;
+  if (reset) { ++gseq; gLoaded = 0; gTotal = 0; gBusy = false; box.classList.remove('fadein'); box.innerHTML = vRowSk().repeat(Math.min(3, g.n)); box.scrollTop = 0; }
+  if (gBusy) return; gBusy = true;
+  const my = gseq, off = gLoaded;
+  try {
+    const d = await getJson('/api/explore/group?' + gParams(g, off));
+    if (my !== gseq || curG !== g) return;
+    d.items.forEach(x => byId.set(x.id, x)); gTotal = d.total; gLoaded += d.items.length;
+    const more = box.querySelector('#vmore'); if (more) more.remove();
+    const html = d.items.map(vRow).join('');
+    if (reset) { box.innerHTML = html || '<p class="vempty">没有符合条件的房源。</p>'; box.classList.add('fadein'); } else box.insertAdjacentHTML('beforeend', html);
+    if (gLoaded < gTotal) { box.insertAdjacentHTML('beforeend', '<div class="vmore" id="vmore">加载更多…</div>'); if (gio) gio.disconnect(); gio = new IntersectionObserver(es => { if (es[0].isIntersecting) loadCondo(curG, false); }, { root: box, rootMargin: '200px' }); gio.observe($('vmore')); }
+    $('dSum').textContent = `共 ${nf0(gTotal)} 套符合`;
+  } catch (e) { if (my === gseq && reset) box.innerHTML = '<p class="vempty">读取失败，请再点一次。</p>'; }
+  finally { if (my === gseq) gBusy = false; }
+}
+function gApply() { gUI(); loadCondo(curG, true); }
+function gOpen(o) { $('vdTools').classList.toggle('open', o); $('vSheet').classList.toggle('big', o && !$('vSheet').classList.contains('tall')); }
 async function openCondo(g, pin) {
   const my = ++vseq, sh = $('vSheet'), fromArea = !!areaOpen;
   clearTimeout(vtimer); curG = g; activePin(pin || (bigStore.pins && bigStore.pins.get(g.key)));
   if (!fromArea) { areaOpen = null; sh.classList.remove('tall', 'detail'); }
   sh.classList.toggle('back', fromArea); if (fromArea) { areaDetail = g.key; sh.classList.add('detail'); }
+  sh.classList.add('cdet'); gOpen(false);
+  gq = { q: '', sort: 'new', kind: state.kind, beds: state.beds, fur: state.fur, pmin: state.pmin, pmax: state.pmax }; gUI();
   $('vTitle').textContent = g.project;
   $('vSub').textContent = `${AREA_SHORT2[g.area]} · ${g.n} 套房源 · 租 ${g.r} · 售 ${g.s}` + (specTxt(g) ? ' · ' + specTxt(g) : '');
-  $('vItems').classList.remove('fadein'); $('vItems').innerHTML = vRowSk().repeat(Math.min(3, g.n)); $('vItems').scrollTop = 0;
   vShow(fromArea); if (fromArea) slideItems('r');
   if (!fromArea) {   // put the circle in the middle of the part of the map that stays visible
     const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
   }
-  try {
-    const d = await getJson('/api/explore/group?' + new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(qs())), area: g.area, project: g.project }));
-    if (my !== vseq) return;
-    d.items.forEach(x => byId.set(x.id, x));
-    $('vItems').innerHTML = d.items.map(vRow).join('') + (g.n > d.items.length ? `<p class="vempty">共 ${g.n} 套，这里先显示最便宜的 ${d.items.length} 套。</p>` : '');
-    $('vItems').classList.add('fadein');
-  } catch (e) { if (my === vseq) $('vItems').innerHTML = '<p class="vempty">读取失败，请再点一次。</p>'; }
+  loadCondo(g, true);
 }
+/* condo list controls */
+$('vSort').onclick = () => { const i = SORTS.findIndex(x => x[0] === gq.sort); gq.sort = SORTS[(i + 1) % SORTS.length][0]; gApply(); };
+$('vdq').addEventListener('focus', () => gOpen(true)); $('vdq').addEventListener('click', () => gOpen(true));
+let gqt = 0;
+$('vdq').addEventListener('input', () => { $('vdBox').classList.toggle('has', !!$('vdq').value); clearTimeout(gqt); gqt = setTimeout(() => { gq.q = $('vdq').value.trim().slice(0, 40); gApply(); }, 350); });
+$('vdx').onclick = () => { $('vdq').value = ''; gq.q = ''; gApply(); };
+$('vdTools').addEventListener('click', e => { const b = e.target.closest('.vchip'); if (!b) return; gq[b.dataset.n] = b.dataset.v; gApply(); });
+let gpt = 0;
+const gPrice = now => { clearTimeout(gpt); const go = () => { const c = v => String(v).replace(/\D/g, '').slice(0, 9); const a = c($('dMin').value), b = c($('dMax').value); if (a === gq.pmin && b === gq.pmax) return; gq.pmin = a; gq.pmax = b; gApply(); }; if (now) go(); else gpt = setTimeout(go, 600); };
+for (const id of ['dMin', 'dMax']) { $(id).addEventListener('input', () => gPrice(false)); $(id).addEventListener('change', () => gPrice(true)); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $(id).blur(); gPrice(true); } }); }
+$('dPclr').onclick = () => { $('dMin').value = ''; $('dMax').value = ''; gPrice(true); };
+$('dReset').onclick = () => { Object.assign(gq, { kind: 'all', beds: 'all', fur: 'all', pmin: '', pmax: '' }); gApply(); };
+$('dFold').onclick = () => { $('vdq').blur(); gOpen(false); };
 function condoCard(g) {
   return `<button class="vgc" type="button" data-k="${esc(g.key)}"><div class="vcv ${g.ph ? 'ld' : ''}">${g.ph ? `<img src="${esc(g.ph)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : IC_BLD}</div>
 <div class="vbd"><div class="vnm ${g.project.length <= 12 ? 'l1' : g.project.length <= 20 ? 'l2' : ''}">${esc(g.project)}</div><div class="vln"><b>${g.n}</b> 套房源</div><div class="vsp">${esc(specTxt(g))}</div><div class="vrs">${g.r ? `<span><i class="dg"></i>租 ${g.r}</span>` : ''}${g.s ? `<span><i class="dl"></i>售 ${g.s}</span>` : ''}</div></div></button>`;
@@ -928,7 +991,7 @@ function openArea(k) {
   clearTimeout(vtimer); ++vseq; areaOpen = k; areaDetail = null; lastArea = k; areaQ = ''; $('vaq').value = ''; $('vaBox').classList.remove('has');
   activePin(null);
   document.querySelectorAll('.vdk[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === k));
-  const sh = $('vSheet'); sh.classList.remove('detail', 'back'); viewUI();
+  const sh = $('vSheet'); sh.classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); viewUI();
   const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 };
   $('vTitle').textContent = AREA[k]; $('vSub').textContent = `${nf0(a.r + a.s)} 套房源`;
   $('vItems').classList.remove('fadein'); $('vItems').innerHTML = areaSkel(); $('vItems').scrollTop = 0;
@@ -950,7 +1013,7 @@ window.addEventListener('error', e => {
 }, true);
 $('vItems').addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { i.classList.add('in'); i.parentNode.classList.remove('ld'); } }, true);
 $('vItems').addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { const c = i.parentNode; c.classList.remove('ld'); c.innerHTML = IC_BLD; } }, true);
-$('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back'); renderArea(true); $('vItems').scrollTop = gridScroll; slideItems('l'); activePin(null); } else closeV(); };
+$('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); renderArea(true); $('vItems').scrollTop = gridScroll; slideItems('l'); activePin(null); } else closeV(); };
 $('vClose').onclick = closeV;
 $('vItems').addEventListener('click', e => {
   const r = e.target.closest('.vrow[data-id]'); if (r) return detail(r.dataset.id);
