@@ -854,7 +854,7 @@ async function openCondo(g, pin) {
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
   }
   try {
-    const d = await getJson('/api/explore/group?' + new URLSearchParams({ area: g.area, project: g.project }) + '&' + qs());
+    const d = await getJson('/api/explore/group?' + new URLSearchParams({ ...Object.fromEntries(new URLSearchParams(qs())), area: g.area, project: g.project }));
     if (my !== vseq) return;
     d.items.forEach(x => byId.set(x.id, x));
     $('vItems').innerHTML = d.items.map(vRow).join('') + (g.n > d.items.length ? `<p class="vempty">共 ${g.n} 套，这里先显示最便宜的 ${d.items.length} 套。</p>` : '');

@@ -141,8 +141,8 @@ function pins(q) {
   return { n, areas, pins: [...g.values()] };
 }
 function group(q) {
-  const data = fresh(), f = parseFilter(q);
-  const items = data.items.filter((x) => x.area === q.area && x.project === q.project && matches(x, f)).sort((p, r) => p.price - r.price);
+  const data = fresh(), f = parseFilter(q), area = [].concat(q.area)[0], project = [].concat(q.project)[0];
+  const items = data.items.filter((x) => x.area === area && x.project === project && matches(x, f)).sort((p, r) => p.price - r.price);
   return { items: items.slice(0, 60).map(pub) };
 }
 
