@@ -362,6 +362,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.hero{height:360px}.hero h1{font-size:40px}.hero em{font-size:25px}.mapcard{height:300px}}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
+@media (max-width:380px){.shell,.tabs,.sheet,.toast{zoom:.88}.hero{height:270px}}
 </style>
 </head>
 <body>
