@@ -351,6 +351,35 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .cfab svg{width:23px;height:23px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vsheet.cdet .cfab{display:grid}
 .vmore{text-align:center;color:var(--mute);font-size:12.5px;padding:14px 0 6px}
+/* condo list: exact layout of the design picture */
+.vsheet.cdet,.vsheet.cdet.tall{height:100dvh;max-height:100dvh;border-radius:22px 22px 0 0}
+.vsheet.cdet .vgrab{padding-top:9px}
+.vch{padding:2px 17px 14px}
+.vcr{display:grid;grid-template-columns:28px 1fr 28px;gap:12px;align-items:center}
+.vcsq{width:28px;height:28px;border-radius:8px;background:#fff;border:1px solid #e4dcc8;color:#4a3a1a}
+.vcsq svg{width:15px;height:15px}
+.vcr b{font-size:17px;line-height:1.2;font-weight:800;letter-spacing:-.1px;min-width:0}
+.vcl{margin:8px 0 0 40px;font-size:11px;color:#555b65;gap:4px}
+.vcp{margin:9px 0 0 40px;border:1px solid #ddd4bd;background:rgba(255,255,255,.5);color:#6f5a2c;border-radius:8px;padding:5px 11px;font-size:11px}
+.vcp em{font-style:normal;color:#cbbd98;margin:0 3px}
+.vdtools{padding:12px 17px 0;border-top:1px solid #eadfc4}
+.vdrow{margin-top:0}
+.vdtools .vsearch.vsq{height:34px;border-radius:10px;background:#f8f6f1;border:1px solid #e6e0d2}
+.vfbtn{height:34px;border-radius:10px;border:1px solid #ddd6c6;background:#fff;color:#2a2d33;padding:0 11px}
+.vfbtn.on{background:#f8f6f1}
+.vseg3{margin-top:12px;background:#f3eee2;border:1px solid #ece4d0}
+.vqc button{border-color:#e6e0d2;font-size:11.5px;padding:5px 13px}
+.vqc button.on{background:#f3ecdb;border-color:#ddd0b3;color:#3d424b;font-weight:500}
+.vmeta2{margin:0 -17px;padding:12px 17px;background:#faf7f0;border-top:1px solid #eadfc4}
+.vmeta2 b{font-size:13px}.vmeta2 button{font-size:12.5px}
+.vsheet.cdet .vitems{padding:0 17px 90px;background:#faf7f0}
+.ccard{grid-template-columns:104px 1fr;padding:11px 12px 11px 11px;gap:12px}
+.cph{width:104px;height:100px}
+.crib{left:auto;right:-31px;top:10px;transform:rotate(45deg)}
+.cbg{font-size:10px;padding:3px 7px;background:#efe9da;color:#7b6a45}
+.ccard .cr1 .cbg.rent{background:#f6e7c6}
+.cch span{background:#f2f0ea;border-color:#f2f0ea;font-size:11px}
+.cfab{background:#c9a65f;box-shadow:0 6px 16px rgba(120,90,30,.35)}
 /* bottom sheet */
 .vsheet{overflow:hidden;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px var(--vsh);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);visibility:hidden;touch-action:pan-y;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
 .vsheet.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.16,1,.3,1),visibility 0s}
@@ -438,7 +467,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
-@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.cdet,.vsheet.cdet.tall{height:calc(88vh/.88);max-height:calc(88vh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
+@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.cdet,.vsheet.cdet.tall{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
 </style>
 </head>
 <body>
@@ -516,8 +545,9 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
     <div class="vhead"><button class="vx vback" id="vBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="vhd"><b id="vTitle"></b><small id="vSub"></small></div><button class="vx" id="vClose" type="button" aria-label="关闭">✕</button></div>
     <div class="vch" id="vcHead">
       <div class="vcr"><button class="vcsq" id="vcBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="vcm"><b id="vcT"></b><div class="vcl" id="vcL"></div><div class="vcp" id="vcP"></div></div>
+        <b id="vcT"></b>
         <button class="vcsq" id="vcClose" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="vcl" id="vcL"></div><div class="vcp" id="vcP"></div>
     </div>
     <div class="vdtools" id="vdTools">
       <div class="vdrow"><div class="vsearch vsq" id="vdBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vdq" type="search" placeholder="搜索房数、价格、家具…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vdx" type="button" aria-label="清除">✕</button></div>
@@ -970,10 +1000,10 @@ const CI = {
 function cRow(x) {
   const r = x.kind === 'rent', fav = favs.has(x.id), m2 = Math.round(x.sqft * 0.0929);
   const psf = x.sqft ? (x.price / x.sqft) : 0, psfT = psf ? '约 RM ' + (psf >= 100 ? Math.round(psf).toLocaleString('en-US') : psf.toFixed(2)) + '/sqft' : '';
-  const sub = [cny(x.price, r).replace(' 月租', r ? ' 月租' : ''), psfT].filter(Boolean).join(' | ');
+  const yv = x.price * RATE, cn = '≈ ¥' + (r ? (yv >= 2e4 ? (yv / 1e4).toFixed(2) + '万/月' : Math.round(yv).toLocaleString('en-US') + ' 月租') : (yv >= 1e5 ? Math.round(yv / 1e4) + '万' : Math.round(yv).toLocaleString('en-US'))), sub = [cn, psfT].filter(Boolean).join(' | ');
   const bed = x.beds ? esc(x.beds) + ' 房' + (x.baths ? ' ' + esc(x.baths) + ' 卫' : '') : '';
   return `<div class="ccard" role="button" tabindex="0" data-id="${x.id}"><div class="cph">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="crib">${r ? '出租' : '出售'}</span></div>
-<div class="cbd"><div class="cr1"><span class="cpr">${rm(x.price)}${r ? '<small> 月租</small>' : ''}</span><span class="cbg">${r ? '出租 · For Rent' : '出售 · For Sale'}</span><button class="cfav${fav ? ' on' : ''}" type="button" data-cfav="${x.id}">${CI.heart}收藏</button></div>
+<div class="cbd"><div class="cr1"><span class="cpr">${rm(x.price)}${r ? '<small> /月</small>' : ''}</span><span class="cbg${r ? ' rent' : ''}">${r ? '出租 · For Rent' : '出售 · For Sale'}</span><button class="cfav${fav ? ' on' : ''}" type="button" data-cfav="${x.id}">${CI.heart}收藏</button></div>
 <div class="cr2">${sub}</div>
 <div class="cch">${bed ? `<span>${CI.bed}${bed}</span>` : ''}${x.sqft ? `<span>${CI.area}${nf0(x.sqft)} sqft (${m2}㎡)</span>` : ''}</div>
 <div class="cch">${FUR[x.furnish] ? `<span>${CI.sofa}${FUR[x.furnish]}</span>` : ''}${TYPE[x.type] ? `<span>${CI.bld}${TYPE[x.type]}</span>` : ''}</div>
@@ -1028,7 +1058,7 @@ async function openCondo(g, pin) {
   $('vcT').textContent = g.project;
   const bd = g.bd ? (g.bd[0] === g.bd[1] ? (g.bd[0] ? g.bd[0] : 'Studio') : (g.bd[0] ? g.bd[0] : 'Studio') + '-' + g.bd[1]) + ' 房' : '', sq = g.sq ? (g.sq[0] === g.sq[1] ? nf0(g.sq[0]) : nf0(g.sq[0]) + ' - ' + nf0(g.sq[1])) + ' sqft' : '';
   $('vcL').innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg><span>${AREA_SHORT2[g.area]} · 吉隆坡 | ${g.n} 套房源${bd ? ' · ' + bd : ''}${sq ? ' · ' + sq : ''}</span>`;
-  $('vcP').textContent = `出租 ${g.r} 套 · 出售 ${g.s} 套` + (g.ps ? ` | 均价 RM ${nf0(g.ps)}/sqft` : '');
+  $('vcP').innerHTML = `出租 ${g.r} 套 · 出售 ${g.s} 套` + (g.ps ? ` <em>|</em> 均价 RM ${nf0(g.ps)}/sqft` : '');
   $('vSub').textContent = '';
   $('cFab').href = 'tel:+' + WA; $('cFab').innerHTML = ICON_PH;
   vShow(fromArea); if (fromArea) slideItems('r');
