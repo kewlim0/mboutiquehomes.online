@@ -175,20 +175,20 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 
 
 /* detail sheet */
-.sheet.det{padding:0;overflow:auto}
-.sheet.det .grab{position:relative;margin:11px auto 12px;background:#d6d7dc;box-shadow:none}
+.sheet.det{padding:0;overflow:auto;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none}
+.sheet.det .grab{display:none}
 .sheet.det .x{display:none}
 .dwrap{position:relative}
-.dph{position:relative;height:300px;overflow:hidden;color:rgba(255,255,255,.55)}
+.dph{position:relative;height:calc(310px + env(safe-area-inset-top,0px));overflow:hidden;color:rgba(255,255,255,.55)}
 .dph>svg{position:absolute;inset:0;width:100%;height:100%}
 .dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.dph img.ok{opacity:1}
 .dph .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
-.dtop{position:absolute;left:14px;right:60px;top:14px;display:flex;gap:7px;z-index:3;align-items:center;flex-wrap:nowrap}
+.dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:7px;z-index:3;align-items:center;flex-wrap:nowrap}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
 .dround svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .dback{flex:none}
-.dright{position:absolute;right:14px;top:14px;display:grid;gap:8px;z-index:5}
+.dright{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:grid;gap:8px;z-index:5}
 .tag2{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:6px 12px;white-space:nowrap}
 .tag2 svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .dfav{position:absolute;right:16px;bottom:-17px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:6;box-shadow:0 4px 14px rgba(40,30,10,.25)}
@@ -380,7 +380,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
-@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
+@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{height:270px}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
 </style>
 </head>
 <body>
