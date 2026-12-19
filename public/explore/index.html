@@ -367,8 +367,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .units .chev{font-style:normal;font-size:24px;color:#c8c2b4}
 
 /* ---------- full-screen map ---------- */
-.mapview{position:fixed;inset:0;z-index:50;background:#eef0ec;transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.8,.2,1);visibility:hidden}
-.mapview.on{transform:none;visibility:visible}
+.mapview{position:fixed;inset:0;z-index:50;background:#eef0ec;transform:translateX(100%);transition:transform .42s cubic-bezier(.22,.8,.2,1),visibility 0s linear .42s;visibility:hidden;box-shadow:-14px 0 40px rgba(30,20,0,.22)}
+.mapview.on{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.22,.8,.2,1),visibility 0s}
+/* the home page moves a little to the left while the map slides in from the right, and comes back from the left when the map slides out */
+.shell,.tabs{transition:transform .42s cubic-bezier(.22,.8,.2,1),opacity .42s}
+body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 #bigMap{position:absolute;inset:0}
 
 .bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,#d2ae68,#b08b43);border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 16px rgba(40,30,10,.32),inset 0 -3px 6px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative}
@@ -744,7 +747,7 @@ function fitAll() {
   big.fitBounds(bounds(cur.groups), { padding: { top: Math.round(vTop() + 30), bottom: 190, left: 40, right: 40 }, maxZoom: 14.5, duration: 700 });
 }
 function openMap(opt = {}) {
-  $('mapView').classList.add('on'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+  $('mapView').classList.add('on'); document.body.classList.add('mapopen'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
   history.pushState({ map: 1 }, '');
   initBig(() => {
     foldAttr(); setTimeout(foldAttr, 600);
@@ -755,7 +758,7 @@ function openMap(opt = {}) {
 }
 function closeMap(fromPop) {
   if (!$('mapView').classList.contains('on')) return;
-  closeSheet(); closeV(); $('mapView').classList.remove('on'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  closeSheet(); closeV(); $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
   if (!fromPop && history.state && history.state.map) history.back();
 }
 addEventListener('popstate', () => closeMap(true));
