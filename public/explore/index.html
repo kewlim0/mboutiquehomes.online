@@ -182,12 +182,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .dph>svg{position:absolute;inset:0;width:100%;height:100%}
 .dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.dph img.ok{opacity:1}
 .dph .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 28%,rgba(0,0,0,0) 48%,rgba(20,14,4,.72) 100%)}
-.dtop{position:absolute;left:16px;top:20px;display:flex;gap:8px;z-index:3}
+.dtop{position:absolute;left:16px;top:20px;display:flex;gap:8px;z-index:3;align-items:center}
+.dback{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.dback svg{width:19px;height:19px;fill:none;stroke:#23272f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .tag2{font-size:12px;font-weight:700;border-radius:99px;padding:5px 12px;color:#fff;background:var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .tag2.sale{background:#23272f}.tag2.ar{background:rgba(255,255,255,.9);color:var(--ink)}
-.dfav{position:absolute;right:16px;top:64px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.2)}
-.dfav svg{width:20px;height:20px;fill:none;stroke:#4a505b;stroke-width:2}.dfav.on svg{fill:#e0555f;stroke:#e0555f}
-.dov{position:absolute;left:18px;right:18px;bottom:16px;color:#fff;z-index:3}
+.dfav{position:absolute;right:16px;bottom:16px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);display:grid;place-items:center;z-index:4;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.dfav svg{width:18px;height:18px;fill:none;stroke:#4a505b;stroke-width:2}.dfav.on svg{fill:#e0555f;stroke:#e0555f}
+.dov{position:absolute;left:18px;right:60px;bottom:16px;color:#fff;z-index:3}
 .dpr{font:700 31px/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:.3px;text-shadow:0 2px 12px rgba(0,0,0,.4)}.dpr small{font-size:15px;font-weight:600}
 .dcn{font-size:14px;opacity:.92;margin-top:3px}
 .dbody{padding:18px 18px 8px}
@@ -586,7 +588,7 @@ function detail(id) {
   const fav = favs.has(x.id);
   const photo = x.photo ? `<img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
   openSheet(`<div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>
-<div class="dtop"><span class="tag2 ${x.kind}">${rent ? '出租' : '出售'}</span><span class="tag2 ar">${AREA[x.area]}</span></div>
+<div class="dtop"><button class="dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 ${x.kind}">${rent ? '出租' : '出售'}</span><span class="tag2 ar">${AREA[x.area]}</span></div>
 <button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button>
 <div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">${cny(x.price, rent)}</div></div></div>
 <div class="dbody"><h3>${esc(x.project)}</h3>
@@ -598,6 +600,7 @@ function detail(id) {
 <p class="tip">价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
 <div class="dbar"><a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信</button>` : ''}${x.lat != null ? `<button class="a-mp" type="button" id="seeMap" aria-label="在地图上查看">${ICON_MAP}</button>` : ''}</div>`, 'det');
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
+  $('dBack').onclick = closeSheet;
   const sm = $('seeMap'); if (sm) sm.onclick = () => { closeSheet(); openMap({ focus: x }); };
   $('dFav').onclick = () => { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); $('dFav').classList.toggle('on', favs.has(x.id)); const c = document.querySelector(`[data-fav="${x.id}"]`); if (c) c.classList.toggle('on', favs.has(x.id)); };
 }
