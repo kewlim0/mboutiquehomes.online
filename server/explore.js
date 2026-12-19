@@ -130,9 +130,12 @@ function pins(q) {
     if (!matches(x, f)) continue;
     n++;
     const k = x.area + '|' + x.project;
-    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, r: 0, s: 0, ph: '' };
+    const e = g.get(k) || { p: x.project, a: x.area, la: x.lat, ln: x.lng, lo: x.price, n: 0, r: 0, s: 0, ph: '', hi: x.price, bd: null, sq: null };
     if (!e.ph && x.photo) e.ph = x.photo;
     e.n++; e[x.kind === 'rent' ? 'r' : 's']++; if (x.price < e.lo) e.lo = x.price;
+    if (x.price > e.hi) e.hi = x.price;
+    if (x.beds) { const b = bedsN(x.beds); e.bd = e.bd ? [Math.min(e.bd[0], b), Math.max(e.bd[1], b)] : [b, b]; }
+    if (x.sqft > 0) e.sq = e.sq ? [Math.min(e.sq[0], x.sqft), Math.max(e.sq[1], x.sqft)] : [x.sqft, x.sqft];
     g.set(k, e);
   }
   return { n, areas, pins: [...g.values()] };
