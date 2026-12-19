@@ -297,7 +297,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vsk:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:skm 1.25s ease-in-out infinite}
 @keyframes skm{to{transform:translateX(100%)}}
 /* bottom sheet */
-.vsheet{position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px var(--vsh);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);visibility:hidden;touch-action:pan-y;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
+.vsheet{overflow:hidden;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px var(--vsh);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);visibility:hidden;touch-action:pan-y;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
 .vsheet.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.16,1,.3,1),visibility 0s}
 .vsheet.dragging{transition:none}
 .vsheet.tall{height:74vh;max-height:74vh}
@@ -880,6 +880,11 @@ function closeV() {
   $('vSheet').classList.remove('open', 'tall', 'detail', 'back'); $('mapView').classList.remove('vopen'); activePin(null);
   if (cur.areas) renderDock();
 }
+/* going one level deeper slides the list in from the right; going back brings the upper level in from the left */
+function slideItems(dir) {
+  const el = $('vItems'); if (!el.animate) return;
+  el.animate(dir === 'r' ? [{ transform: 'translateX(100%)', opacity: .4 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateX(-32%)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,.8,.2,1)' });
+}
 async function openCondo(g, pin) {
   const my = ++vseq, sh = $('vSheet'), fromArea = !!areaOpen;
   clearTimeout(vtimer); curG = g; activePin(pin || (bigStore.pins && bigStore.pins.get(g.key)));
@@ -888,7 +893,7 @@ async function openCondo(g, pin) {
   $('vTitle').textContent = g.project;
   $('vSub').textContent = `${AREA_SHORT2[g.area]} · ${g.n} 套房源 · 租 ${g.r} · 售 ${g.s}` + (specTxt(g) ? ' · ' + specTxt(g) : '');
   $('vItems').classList.remove('fadein'); $('vItems').innerHTML = vRowSk().repeat(Math.min(3, g.n)); $('vItems').scrollTop = 0;
-  vShow(fromArea);
+  vShow(fromArea); if (fromArea) slideItems('r');
   if (!fromArea) {   // put the circle in the middle of the part of the map that stays visible
     const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
@@ -945,7 +950,7 @@ window.addEventListener('error', e => {
 }, true);
 $('vItems').addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { i.classList.add('in'); i.parentNode.classList.remove('ld'); } }, true);
 $('vItems').addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { const c = i.parentNode; c.classList.remove('ld'); c.innerHTML = IC_BLD; } }, true);
-$('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back'); renderArea(true); $('vItems').scrollTop = gridScroll; activePin(null); } else closeV(); };
+$('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back'); renderArea(true); $('vItems').scrollTop = gridScroll; slideItems('l'); activePin(null); } else closeV(); };
 $('vClose').onclick = closeV;
 $('vItems').addEventListener('click', e => {
   const r = e.target.closest('.vrow[data-id]'); if (r) return detail(r.dataset.id);
