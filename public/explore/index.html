@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>吉隆坡精选房源 · 地图找房 | M Boutique Homes</title>
+<title>马来安家手记 · 地图找房</title>
 <meta name="description" content="KLCC、Mont Kiara、Ampang、Bukit Tunku、Damansara Heights 精选租售房源，可在地图上浏览，价格同时显示人民币，中文顾问全程协助。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon-32x32.png">
@@ -567,7 +567,7 @@ body.peek .ctag,body.peek .zall{display:none}
 <body>
 <div class="shell">
 <header>
-  <a class="brand" href="/CH/explore"><i><svg viewBox="0 0 24 24"><path d="M12 3 3 11h2.500v9h5v-6h3v6h5v-9H21Z"/></svg></i><span><b>吉隆坡精选房源</b><small>M BOUTIQUE HOMES</small></span></a>
+  <a class="brand" href="/CH/explore"><i><svg viewBox="0 0 24 24"><path d="M12 3 3 11h2.500v9h5v-6h3v6h5v-9H21Z"/></svg></i><span><b>马来安家手记</b></span></a>
   <div class="hr"><a class="lang" href="/CH"><b>中</b> / EN</a><a class="wa-top" id="waTop" aria-label="WhatsApp 咨询"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg></a></div>
 </header>
 
@@ -841,7 +841,7 @@ function detail(id) {
 <div><i><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.500" cy="8.500" r="1.200"/><path d="M13.800 10.200c-.6-.8-3-.9-3 .6 0 1.800 3.300.9 3.300 2.700 0 1.500-2.700 1.500-3.400.5M12.100 8.800v6.200"/></svg></i><b>${psf === '—' ? '—' : Number(psf).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' / 平方尺'}</b><span>令吉 / 平方尺<br>(RM/sqft)</span></div></div>
 <div class="dnote"><div class="nh"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4v17M12 21V10l7 3v8M8 11h1m-1 3h1m-1 3h1m7-2h1m-1 3h1"/></svg>${esc(x.project)} · 优质房源</div><p>价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
 <div class="dhl"><div class="hh">房源亮点 / Highlights</div><div class="hc">${[['sofa', FUR[x.furnish]], ['bld', TYPE[x.type]], ['bed', x.beds ? x.beds + ' 房' : ''], ['size', x.sqft ? '约 ' + m2 + ' ㎡' : ''], ['star', recent ? '新上架' : '']].filter(h => h[1]).map(h => `<span>${HI[h[0]]}${esc(h[1])}</span>`).join('')}</div></div>
-<div class="dadv"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7Z"/></svg><u></u></div><div><small>M Boutique Homes · 专属置业顾问</small><b>${esc(ADVISOR)}</b></div></div>
+<div class="dadv"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7Z"/></svg><u></u></div><div><small>马来安家手记 · 专属置业顾问</small><b>${esc(ADVISOR)}</b></div></div>
 ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP}在地图上查看这套房源的位置</button>` : ''}</div>
 <div class="dbar"><a class="a-ol" href="tel:+${WA}">${ICON_PH}电话咨询</a><a class="a-ol" href="${waLink(bookMsg)}" target="_blank" rel="noopener">预约看房</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信</button>` : ''}<a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a></div>`, 'det');
   const dp = $('dPics'); if (dp) dp.onscroll = () => { const n = Math.round(dp.scrollLeft / dp.clientWidth); [...$('dDots').children].forEach((d, i) => d.classList.toggle('on', i === n)); };
