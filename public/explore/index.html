@@ -525,6 +525,9 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 
 .bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,#d2ae68,#b08b43);border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 16px rgba(40,30,10,.32),inset 0 -3px 6px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative}
 .bub .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font:600 11px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none}
+.apill{display:flex;align-items:center;gap:5px;background:#fff;border:2px solid currentColor;border-radius:99px;padding:5px 11px 5px 8px;font:700 12.5px "Plus Jakarta Sans","Noto Sans SC",sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(30,30,20,.2);cursor:pointer}
+.apill svg{width:14px;height:14px;fill:currentColor;flex:none}
+body.peek .apill{display:none}
 .mini .bub{border-width:2px;pointer-events:none}
 
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.mapcard{height:300px}}
@@ -895,9 +898,36 @@ function draw(map, store, R) {
     store.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
   }
 }
+/* The three areas, coloured on the big map. Outlines: OpenStreetMap district borders (Ampang, Taman U-Thant, Mont Kiara, Kiaramas, KLCC),
+   widened to the streets next to them where our condos of that area stand. */
+const SHAPE = {"klcc":[[101.70979,3.17139],[101.70871,3.17104],[101.70782,3.17029],[101.70555,3.1658],[101.70241,3.16249],[101.70079,3.16124],[101.69701,3.15915],[101.69633,3.1579],[101.69635,3.15646],[101.69683,3.15546],[101.69755,3.15478],[101.70259,3.1528],[101.70709,3.14924],[101.70835,3.14903],[101.71195,3.14929],[101.71555,3.14878],[101.72058,3.14746],[101.72202,3.14798],[101.72299,3.14909],[101.7243,3.15287],[101.72424,3.15413],[101.72256,3.15675],[101.72,3.15844],[101.71956,3.15969],[101.72022,3.16083],[101.72292,3.16207],[101.72327,3.16275],[101.7232,3.16365],[101.72264,3.16473],[101.72184,3.16541],[101.71698,3.16721],[101.71177,3.1709],[101.71069,3.17134],[101.70979,3.17139]],"montkiara":[[101.65311,3.18309],[101.65185,3.18235],[101.65037,3.18],[101.64886,3.1782],[101.64555,3.17548],[101.64321,3.17422],[101.64141,3.17357],[101.63619,3.17271],[101.63515,3.17191],[101.63472,3.17083],[101.6348,3.16994],[101.63529,3.16904],[101.63853,3.16642],[101.64087,3.16377],[101.64252,3.16077],[101.64351,3.15808],[101.64429,3.15722],[101.64555,3.15685],[101.64681,3.15722],[101.65023,3.1609],[101.65239,3.16242],[101.65599,3.16404],[101.65887,3.16678],[101.66246,3.16941],[101.66642,3.1711],[101.67074,3.17191],[101.67161,3.17263],[101.67203,3.17371],[101.67196,3.17461],[101.67146,3.1755],[101.66798,3.1782],[101.66531,3.18179],[101.66444,3.18251],[101.66336,3.18275],[101.65905,3.18232],[101.65311,3.18309]],"ampang":[[101.73516,3.16563],[101.73264,3.16408],[101.72995,3.16347],[101.72652,3.16084],[101.72472,3.16069],[101.72285,3.16167],[101.7222,3.16172],[101.72002,3.16077],[101.7196,3.16023],[101.71949,3.15951],[101.71993,3.15844],[101.72076,3.15774],[101.72256,3.15684],[101.72404,3.15466],[101.7244,3.15359],[101.72418,3.15215],[101.72436,3.15184],[101.72688,3.15193],[101.72922,3.15262],[101.7312,3.1521],[101.73246,3.15095],[101.73359,3.14766],[101.73606,3.14611],[101.73786,3.14532],[101.73869,3.14442],[101.73905,3.14317],[101.73887,3.14191],[101.73829,3.14101],[101.73612,3.13885],[101.73503,3.1358],[101.73535,3.13454],[101.73642,3.13346],[101.73718,3.13203],[101.74013,3.12538],[101.74042,3.12412],[101.73995,3.12125],[101.73869,3.11873],[101.73751,3.11711],[101.73743,3.11604],[101.73813,3.11352],[101.73886,3.11244],[101.7411,3.11019],[101.74361,3.10983],[101.74559,3.11022],[101.74721,3.10994],[101.74926,3.10903],[101.75099,3.10783],[101.75243,3.1058],[101.75261,3.10472],[101.75236,3.10346],[101.75077,3.10148],[101.75191,3.09789],[101.75099,3.09304],[101.75017,3.0916],[101.74517,3.08639],[101.74466,3.0846],[101.74541,3.08287],[101.74577,3.08248],[101.74613,3.08252],[101.74865,3.08454],[101.75693,3.09189],[101.75883,3.09394],[101.76557,3.10012],[101.76869,3.10256],[101.77726,3.11003],[101.7805,3.11342],[101.78251,3.11478],[101.78336,3.11693],[101.79035,3.12807],[101.79516,3.13221],[101.80699,3.14514],[101.80774,3.14766],[101.80957,3.15179],[101.80956,3.15233],[101.80857,3.15299],[101.80767,3.15311],[101.80353,3.15199],[101.80245,3.15085],[101.80137,3.15031],[101.80029,3.15018],[101.79777,3.15067],[101.79616,3.15159],[101.78896,3.15777],[101.7877,3.15845],[101.78554,3.15717],[101.7805,3.15028],[101.77942,3.14964],[101.77798,3.14956],[101.7769,3.14997],[101.77312,3.15231],[101.7706,3.152],[101.76899,3.15251],[101.76808,3.15377],[101.7668,3.1588],[101.76287,3.15984],[101.76215,3.16037],[101.76125,3.16162],[101.75765,3.16073],[101.75567,3.16073],[101.75207,3.16156],[101.74937,3.16342],[101.74469,3.163],[101.74218,3.16418],[101.7393,3.16414],[101.73642,3.16551],[101.73516,3.16563]]};
+const TINT = { klcc: '#c1953a', montkiara: '#3b6cc2', ampang: '#39845e' };
+let pills = [];
+const shapeBounds = ks => { const b = new maplibregl.LngLatBounds(); ks.forEach(k => SHAPE[k].forEach(p => b.extend(p))); return b; };
+const areasOn = () => Object.keys(SHAPE).filter(k => state.area === 'all' || state.area === k);
+function addAreas() {
+  const top = (big.getStyle().layers.find(l => l.type === 'symbol') || {}).id, col = ['get', 'c'];   // under the place names
+  big.addSource('areas', { type: 'geojson', data: { type: 'FeatureCollection', features: Object.keys(SHAPE).map(k => ({ type: 'Feature', properties: { k, c: TINT[k] }, geometry: { type: 'Polygon', coordinates: [SHAPE[k]] } })) } });
+  big.addLayer({ id: 'area-fill', type: 'fill', source: 'areas', paint: { 'fill-color': col, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12, .3, 15, .1] } }, top);
+  big.addLayer({ id: 'area-line', type: 'line', source: 'areas', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 2.2 } }, top);
+  // the name sits above Mont Kiara and below KLCC so the two never cover each other
+  for (const k of Object.keys(SHAPE)) {
+    const b = shapeBounds([k]), c = b.getCenter(), el = document.createElement('div');
+    el.innerHTML = `<button class="apill" type="button" style="color:${TINT[k]}"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT2[k]} ${DOCKZH[k]}</button>`;
+    el.firstChild.onclick = e => { e.stopPropagation(); openArea(k); };
+    const at = k === 'montkiara' ? [b.getWest(), b.getNorth()] : k === 'klcc' ? [c.lng, b.getSouth()] : [c.lng, c.lat];
+    pills.push({ k, el, m: new maplibregl.Marker({ element: el, anchor: k === 'montkiara' ? 'bottom-left' : k === 'klcc' ? 'top' : 'center', offset: [k === 'montkiara' ? -18 : 0, k === 'montkiara' ? -5 : k === 'klcc' ? 5 : 0] }).setLngLat(at).addTo(big) });
+  }
+}
+function showAreas() {
+  if (!big.getLayer('area-fill')) return;
+  const on = areasOn(), f = ['in', ['get', 'k'], ['literal', on]];
+  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = on.includes(p.k) ? '' : 'none'; });
+}
 /* The big map has no listing circles. Only "see on map" marks a place: the condo of that listing. */
 function drawPins() {
   if (!big || big === 1 || !bigReady) return;
+  showAreas();
   if (spot) { spot.remove(); spot = null; }
   const at = peek && peek.at;
   if (at) {
@@ -927,12 +957,16 @@ async function initBig(cb) {
   big = 1; const STYLE = await styleP;
   big = new maplibregl.Map({ container: 'bigMap', style: STYLE, center: [101.69, 3.162], zoom: 11.6, attributionControl: { compact: true } });
   big.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-  big.on('load', () => { bigReady = true; foldAttr(); setTimeout(foldAttr, 600); setTimeout(foldAttr, 1800); drawPins(); if (cur.groups.length) fitAll(); else fitPending = true; cb && cb(); });
-  big.on('click', () => { if (!peek) closeV(); });
+  big.on('load', () => { bigReady = true; addAreas(); foldAttr(); setTimeout(foldAttr, 600); setTimeout(foldAttr, 1800); drawPins(); if (cur.groups.length) fitAll(); else fitPending = true; cb && cb(); });
+  big.on('click', e => {
+    if (peek) return;
+    if ($('vSheet').classList.contains('open')) return closeV();
+    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill'] })[0]; if (f) openArea(f.properties.k); else closeV();
+  });
 }
 function fitAll() {
   if (!big || big === 1 || !cur.groups.length) return;
-  big.fitBounds(bounds(cur.groups), { padding: { top: Math.round(vTop() + 30), bottom: 190, left: 40, right: 40 }, maxZoom: 14.5, duration: 700 });
+  big.fitBounds(shapeBounds(areasOn()), { padding: { top: Math.round(vTop() + 50), bottom: 190, left: 40, right: 28 }, maxZoom: 14.5, duration: 700 });
 }
 function openMap(opt = {}) {
   $('mapView').classList.add('on'); document.body.classList.add('mapopen'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
