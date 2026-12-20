@@ -524,7 +524,6 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 #bigMap{position:absolute;inset:0}
 
 .bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,#d2ae68,#b08b43);border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 16px rgba(40,30,10,.32),inset 0 -3px 6px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative}
-.bub.on{transform:scale(1.2);box-shadow:0 0 0 4px rgba(197,160,89,.45),0 4px 14px rgba(0,0,0,.3);z-index:3}
 .bub .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font:600 11px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none}
 .mini .bub{border-width:2px;pointer-events:none}
 
@@ -557,7 +556,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 
 <button class="mapcard" id="mapCard" type="button" aria-label="打开地图找房">
   <div id="miniMap" class="mini"></div><div class="sk shim" id="miniSk"></div>
-  <div class="ov"><div><b>在地图上找房</b><span id="mapSub">点价格气泡看详情</span></div><span class="go"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>打开地图</span></div>
+  <div class="ov"><div><b>在地图上找房</b><span id="mapSub">按区域浏览租售房源</span></div><span class="go"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>打开地图</span></div>
 </button>
 
 <section class="sec" id="list">
@@ -743,7 +742,7 @@ async function loadPins() {
   cur = { n: d.n, areas: d.areas, groups: d.pins.map(p => ({ key: p.a + '|' + p.p, project: p.p, area: p.a, lat: p.la, lng: p.ln, lo: p.lo, n: p.n, r: p.r, s: p.s, ph: p.ph, ps: p.ps, hi: p.hi, bd: p.bd, sq: p.sq })) };
   renderDock();
   $('vSum').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · ${cur.groups.length} 个楼盘`;
-  $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 点金色圆点看详情`;
+  $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 按区域浏览`;
   if (mini && mini !== 1 && mini._ready) fitMini();
   drawPins(); drawMini();
   const k = $('bigSk'); if (k && (!big || big === 1 || bigReady)) { k.classList.add('out'); setTimeout(() => k.remove(), 600); }
@@ -772,7 +771,7 @@ function openSheet(html, cls) {
   $('veil').classList.add('on'); requestAnimationFrame(() => s.classList.add('on'));
   s.querySelector('.x').onclick = closeSheet; s.scrollTop = 0;
 }
-function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); activePin(null); }
+function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); }
 $('veil').onclick = closeSheet;
 addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
 
@@ -817,7 +816,7 @@ ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP
     const url = location.origin + '/CH/explore', text = `${x.project}（${AREA_SHORT[x.area]}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
     try { if (navigator.share) await navigator.share({ title: x.project, text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
   };
-  const sm = $('seeMap'); if (sm) sm.onclick = () => { if (peek) return; peek = { opened: !$('mapView').classList.contains('on') }; document.body.classList.add('peek'); openMap({ focus: x }); };
+  const sm = $('seeMap'); if (sm) sm.onclick = () => { if (peek) return; peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x }); };
   $('dFav').onclick = () => { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); $('dFav').classList.toggle('on', favs.has(x.id)); const c = document.querySelector(`[data-fav="${x.id}"]`); if (c) c.classList.toggle('on', favs.has(x.id)); };
 }
 
@@ -873,38 +872,42 @@ function themed(base) {
 }
 const styleP = fetch(STYLE_URL).then(r => r.json()).then(themed).catch(() => STYLE_URL);
 let big = null, mini = null, bigReady = false, fitPending = false;
-const bigStore = { markers: [], pins: new Map() }, miniStore = { markers: [] };
-const pinEls = bigStore.pins;
+const miniStore = { markers: [] };
+let spot = null;             // the one marker on the big map
 
 const kt = (r, s) => r && s ? 'm' : s ? 's' : 'r';
 function bounds(pts) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p.lng, p.lat])); return b; }
-/* One tidy numbered circle per project; circles that would touch are merged into one bigger circle (tap = zoom in).
-   Project names appear under the circles once the map is zoomed in far enough. */
-function draw(map, store, click, R) {
-  store.markers.forEach(m => m.remove()); store.markers = []; if (store.pins) store.pins.clear();
+/* Home page preview map: one numbered circle per project; circles that would touch are merged into one bigger circle. */
+function draw(map, store, R) {
+  store.markers.forEach(m => m.remove()); store.markers = [];
   const pts = cur.groups.map(g => ({ g, ...map.project([g.lng, g.lat]) })).sort((a, b) => b.g.n - a.g.n);
   const out = [];
   for (const p of pts) {
     const hit = out.find(o => Math.hypot(o.x - p.x, o.y - p.y) < R);
     if (hit) hit.gs.push(p.g); else out.push({ x: p.x, y: p.y, gs: [p.g] });
   }
-  const named = map.getZoom() >= 15 && click;
-  for (const o of out) {
-    const gs = o.gs, n = gs.reduce((a, g) => a + g.n, 0), r = gs.reduce((a, g) => a + g.r, 0), sl = gs.reduce((a, g) => a + g.s, 0);
-    const size = (map === mini ? 0.78 : 1) * (gs.length === 1 ? 36 : n > 999 ? 58 : n > 99 ? 50 : 44);
+  for (const { gs } of out) {
+    const n = gs.reduce((a, g) => a + g.n, 0), size = 0.78 * (gs.length === 1 ? 36 : n > 999 ? 58 : n > 99 ? 50 : 44);
     const el = document.createElement('div');   // the marker element itself must stay unstyled (the map positions it)
     const lab = n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : n;
-    el.innerHTML = `<div class="bub" style="width:${size}px;height:${size}px">${lab}${gs.length === 1 && named ? `<span class="nm">${esc(gs[0].project)}</span>` : ''}</div>`;
-    const bub = el.firstChild;
-    let lng = gs.reduce((a, g) => a + g.lng * g.n, 0) / n, lat = gs.reduce((a, g) => a + g.lat * g.n, 0) / n;
-    if (gs.length === 1) { lng = gs[0].lng; lat = gs[0].lat; if (store.pins) store.pins.set(gs[0].key, bub); if (click) bub.addEventListener('click', ev => { ev.stopPropagation(); click(gs[0], bub); }); }
-    else if (click) bub.addEventListener('click', ev => { ev.stopPropagation(); map.fitBounds(bounds(gs), { padding: 110, maxZoom: 17, duration: 600 }); });
+    el.innerHTML = `<div class="bub" style="width:${size}px;height:${size}px">${lab}</div>`;
+    const lng = gs.reduce((a, g) => a + g.lng * g.n, 0) / n, lat = gs.reduce((a, g) => a + g.lat * g.n, 0) / n;
     store.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
   }
 }
-function drawPins() { if (big && big !== 1 && bigReady) { draw(big, bigStore, openCondo, 50); if (cur.groups.length) { const k = $('bigSk'); if (k) { k.classList.add('out'); setTimeout(() => k.remove(), 600); } } } }
-function drawMini() { if (mini && mini !== 1 && mini._ready) draw(mini, miniStore, null, 34); }
-function activePin(p) { pinEls.forEach(e => e.classList.remove('on')); if (p) p.classList.add('on'); }
+/* The big map has no listing circles. Only "see on map" marks a place: the condo of that listing. */
+function drawPins() {
+  if (!big || big === 1 || !bigReady) return;
+  if (spot) { spot.remove(); spot = null; }
+  const at = peek && peek.at;
+  if (at) {
+    const el = document.createElement('div');
+    el.innerHTML = `<div class="bub" style="width:24px;height:24px"><span class="nm">${esc(at.project)}</span></div>`;
+    spot = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([at.lng, at.lat]).addTo(big);
+  }
+  const k = $('bigSk'); if (k && cur.groups.length) { k.classList.add('out'); setTimeout(() => k.remove(), 600); }
+}
+function drawMini() { if (mini && mini !== 1 && mini._ready) draw(mini, miniStore, 34); }
 
 function fitMini() {
   if (!cur.groups.length) return;
@@ -925,7 +928,6 @@ async function initBig(cb) {
   big = new maplibregl.Map({ container: 'bigMap', style: STYLE, center: [101.69, 3.162], zoom: 11.6, attributionControl: { compact: true } });
   big.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
   big.on('load', () => { bigReady = true; foldAttr(); setTimeout(foldAttr, 600); setTimeout(foldAttr, 1800); drawPins(); if (cur.groups.length) fitAll(); else fitPending = true; cb && cb(); });
-  big.on('zoomend', drawPins);
   big.on('click', () => { if (!peek) closeV(); });
 }
 function fitAll() {
@@ -936,7 +938,7 @@ function openMap(opt = {}) {
   $('mapView').classList.add('on'); document.body.classList.add('mapopen'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
   initBig(() => {
     foldAttr(); setTimeout(foldAttr, 600);
-    if (opt.focus) { big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); setTimeout(() => { const el = pinEls.get(opt.focus.area + '|' + opt.focus.project); if (el) activePin(el); }, 1000); }
+    if (opt.focus) { big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); drawPins(); }
     else fitAll();
   });
   setTimeout(() => big && big !== 1 && big.resize(), 450);
@@ -948,9 +950,9 @@ function closeMap() {
 /* ===== back key: every back (phone key, swipe or the arrow on the page) goes up exactly one screen =====
    The screens on top of the home page are counted from what is open; the browser history is kept at the same depth. */
 let peek = null;            // "see on map" from a listing: the listing stays open underneath and back returns to it
-function dropPeek() { if (!peek) return; const sh = $('vSheet'); closeSheet(); if (sh.classList.contains('open')) closeV(); peek = null; document.body.classList.remove('peek'); }
+function dropPeek() { if (!peek) return; const sh = $('vSheet'); closeSheet(); if (sh.classList.contains('open')) closeV(); peek = null; drawPins(); document.body.classList.remove('peek'); }
 function endPeek() {
-  const p = peek; peek = null; document.body.classList.remove('peek');
+  const p = peek; peek = null; drawPins(); document.body.classList.remove('peek');
   if (p.opened) { $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
 }
 function depth() {
@@ -1044,7 +1046,7 @@ $('vRes').addEventListener('click', e => {
   const b = e.target.closest('.vhit[data-k]'); if (!b) return;
   const g = cur.groups.find(x => x.key === b.dataset.k); if (!g) return;
   $('vQ').blur(); $('vQ').value = ''; renderResults();
-  big.once('moveend', () => openCondo(g, bigStore.pins.get(g.key)));
+  big.once('moveend', () => openCondo(g));
   big.flyTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15.5), duration: 700 });
 });
 
@@ -1118,7 +1120,7 @@ function closeV(dy) {
     sh0.style.transition = 'none'; setTimeout(() => { sh0.style.transition = ''; }, 60);   // the real sheet is gone at once, the copy leaves
   }
   clearTimeout(vtimer); ++vseq; areaOpen = null; areaDetail = null; curG = null; lastArea = state.area !== 'all' ? lastArea : null;
-  $('vSheet').classList.remove('open', 'tall', 'detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); $('mapView').classList.remove('vopen'); activePin(null);
+  $('vSheet').classList.remove('open', 'tall', 'detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); $('mapView').classList.remove('vopen');
   if (cur.areas) renderDock();
 }
 let gq = { q: '', sort: 'new', kind: 'all', beds: 'all', fur: 'all', pmin: '', pmax: '' }, gseq = 0, gLoaded = 0, gTotal = 0, gBusy = false, gio = null;
@@ -1181,11 +1183,11 @@ async function loadCondo(g, reset) {
 }
 function gApply() { gUI(); loadCondo(curG, true); }
 function gOpen(o) { $('vdTools').classList.toggle('open', o); $('vFilt').classList.toggle('on', o); $('vFilt').setAttribute('aria-expanded', o); }
-async function openCondo(g, pin) {
+async function openCondo(g) {
   dropPeek();
   const my = ++vseq, sh = $('vSheet'), fromArea = !!areaOpen;
   if (fromArea) pageGhost(true);
-  clearTimeout(vtimer); curG = g; activePin(pin || (bigStore.pins && bigStore.pins.get(g.key)));
+  clearTimeout(vtimer); curG = g;
   if (!fromArea) { areaOpen = null; sh.classList.remove('tall', 'detail'); }
   sh.classList.toggle('back', fromArea); if (fromArea) { areaDetail = g.key; sh.classList.add('detail'); }
   sh.classList.add('cdet'); gOpen(false); gCounts = null;
@@ -1252,7 +1254,6 @@ function renderArea(anim) {
 function openArea(k) {
   dropPeek();
   clearTimeout(vtimer); ++vseq; areaOpen = k; areaDetail = null; lastArea = k; areaQ = ''; $('vaq').value = ''; $('vaBox').classList.remove('has');
-  activePin(null);
   document.querySelectorAll('.vdk[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === k));
   const sh = $('vSheet'); sh.classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); viewUI();
   const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 };
@@ -1276,7 +1277,7 @@ window.addEventListener('error', e => {
 }, true);
 $('vItems').addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { i.classList.add('in'); i.parentNode.classList.remove('ld'); } }, true);
 $('vItems').addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { const c = i.parentNode; c.classList.remove('ld'); c.innerHTML = IC_BLD; } }, true);
-$('vBack').onclick = () => { if (areaOpen && areaDetail) { pageMove(pageGhost(false), 'out'); areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); renderArea(true); $('vItems').scrollTop = gridScroll; activePin(null); } else closeV(); };
+$('vBack').onclick = () => { if (areaOpen && areaDetail) { pageMove(pageGhost(false), 'out'); areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); renderArea(true); $('vItems').scrollTop = gridScroll; } else closeV(); };
 $('vClose').onclick = () => closeV();
 $('vItems').addEventListener('click', e => {
   const fv = e.target.closest('[data-cfav]');
