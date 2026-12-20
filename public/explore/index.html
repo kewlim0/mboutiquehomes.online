@@ -80,6 +80,11 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:#f1f2f5;border-radius:14px;padding:4px;margin:16px 0 12px}
 .seg button{text-align:center;padding:9px 0;border-radius:11px;font-weight:600;color:var(--mute);font-size:14.5px;transition:background .2s,color .2s}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.seg.cat{grid-template-columns:1fr 1fr;margin:16px 0 0;background:var(--cream)}.seg.cat button.on{background:#171a1f;color:#fff}
+.vcat{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:8px;padding:3px;border-radius:99px;background:var(--vchip)}
+.vcat button{height:28px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--mute);transition:background .18s,color .18s}.vcat button.on{background:#23272f;color:#fff}
+.vbar.searching .vcat{display:none}
+body.com .nocom,body.com .card .bd{display:none!important}
 .chips{display:flex;gap:8px;overflow:auto;padding:2px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font-size:14px;transition:background .2s,color .2s}
@@ -578,12 +583,13 @@ body.peek .ctag,body.peek .zall{display:none}
 
 <section class="sec" id="list">
   <div class="sech"><div><h2>精选房源</h2><p>按区域、租售浏览，价格同时显示人民币</p></div><span class="cnt" id="total"><i class="shim pill-sk" style="width:54px"></i></span></div>
+  <div class="seg cat" data-cat><button data-v="all" class="on" type="button">住宅</button><button data-v="com" type="button">商业（办公室 · 店铺）</button></div>
   <div class="seg" id="kindSeg"><button data-v="all" class="on">全部</button><button data-v="sale">出售</button><button data-v="rent">出租</button></div>
-  <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 双子塔</button><button data-v="montkiara">Mont Kiara 满家乐</button><button data-v="ampang">Ampang 安邦</button></div>
+  <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 双子塔</button><button class="nocom" data-v="montkiara">Mont Kiara 满家乐</button><button class="nocom" data-v="ampang">Ampang 安邦</button></div>
   <div class="filters">
     <label class="sel"><small>价格</small><select id="fPrice"></select></label>
-    <label class="sel"><small>房型</small><select id="fBeds"><option value="all">不限</option><option value="0">Studio</option><option value="1">1 房</option><option value="2">2 房</option><option value="3">3 房</option><option value="4">4 房</option><option value="5">5 房以上</option></select></label>
-    <label class="sel"><small>家具</small><select id="fFur"><option value="all">不限</option><option value="Fully Furnished">全家具</option><option value="Partially Furnished">部分家具</option><option value="Unfurnished">无家具</option></select></label>
+    <label class="sel nocom"><small>房型</small><select id="fBeds"><option value="all">不限</option><option value="0">Studio</option><option value="1">1 房</option><option value="2">2 房</option><option value="3">3 房</option><option value="4">4 房</option><option value="5">5 房以上</option></select></label>
+    <label class="sel"><small id="fFurT">家具</small><select id="fFur"></select></label>
   </div>
 </section>
 <div class="bar"><span>共 <b id="shown"><i class="shim pill-sk" style="width:36px"></i></b> 套房源</span><span class="r"><button class="mp" id="openMap2" type="button"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>地图</button>
@@ -613,13 +619,14 @@ body.peek .ctag,body.peek .zall{display:none}
         <button class="vclear" id="vQx" type="button" aria-label="清除">✕</button></div>
       <button class="vround vtoggle" id="vToggle" type="button" aria-label="筛选" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
     </div>
+    <div class="vcat" data-cat><button data-v="all" class="on" type="button">住宅</button><button data-v="com" type="button">商业</button></div>
     <div class="vres" id="vRes"></div>
     <div class="vpanel"><div>
       <div class="vfilters">
         <div class="vrow2" id="rKind"></div><div class="vrow2" id="rDays"></div><div class="vrow2" id="rArea"></div>
-        <div class="vrow2" id="rBeds"></div><div class="vrow2" id="rBaths"></div><div class="vrow2" id="rFur"></div>
+        <div class="vrow2 nocom" id="rBeds"></div><div class="vrow2 nocom" id="rBaths"></div><div class="vrow2" id="rFur"></div>
         <div class="vprow" id="vProw"><span>价格 RM</span><input id="vMin" inputmode="numeric" placeholder="最低" aria-label="最低价"><span>–</span><input id="vMax" inputmode="numeric" placeholder="最高" aria-label="最高价"><button class="pclr" id="vPclr" type="button" aria-label="清除价格">✕</button></div>
-        <div class="vphint">出租按每月，出售按总价 · 3+1 房算 3 房</div>
+        <div class="vphint">出租按每月，出售按总价<span class="nocom"> · 3+1 房算 3 房</span></div>
       </div>
       <div class="vinfo"><b id="vSum"><i class="vsk" style="display:inline-block;width:90px;height:11px;vertical-align:-1px"></i></b><u id="vReset">重置筛选</u></div>
     </div></div>
@@ -636,7 +643,7 @@ body.peek .ctag,body.peek .zall{display:none}
       <div class="vdrow"><div class="vsearch vsq" id="vdBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vdq" type="search" placeholder="搜索房数、价格、家具…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vdx" type="button" aria-label="清除">✕</button></div>
         <button class="vfbtn" id="vFilt" type="button" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Filter 筛选</button></div>
       <div class="vdpanel"><div><div class="vfilters">
-        <div class="vrow2" id="dBeds"></div><div class="vrow2" id="dFur"></div>
+        <div class="vrow2 nocom" id="dBeds"></div><div class="vrow2" id="dFur"></div>
         <div class="vprow" id="dProw"><span>价格 RM</span><input id="dMin" inputmode="numeric" placeholder="最低" aria-label="最低价"><span>–</span><input id="dMax" inputmode="numeric" placeholder="最高" aria-label="最高价"><button class="pclr" id="dPclr" type="button" aria-label="清除价格">✕</button></div>
         <div class="vinfo"><span></span><span><u id="dReset">重置筛选</u> &nbsp;·&nbsp; <u id="dFold">收起</u></span></div>
       </div></div></div>
@@ -668,9 +675,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AREA = { klcc: 'KLCC 双子塔', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦' };
 const AREA_SHORT = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
-const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具' };
+const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具', 'Fully Fitted': '全装修', 'Partially Fitted': '部分装修', 'Bare': '毛坯' };
 const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地',
-  'Bungalow House': '独栋别墅', 'Link Bungalow': '连栋别墅', 'Zero-Lot Bungalow': '独栋别墅', 'Twin Villas': '双拼别墅', 'Cluster House': '集群排屋', 'Townhouse': '联排别墅', 'Bungalow Land': '别墅地', 'Flat': '组屋', 'Office': '办公室', 'Shop': '店铺',
+  'Bungalow House': '独栋别墅', 'Link Bungalow': '连栋别墅', 'Zero-Lot Bungalow': '独栋别墅', 'Twin Villas': '双拼别墅', 'Cluster House': '集群排屋', 'Townhouse': '联排别墅', 'Bungalow Land': '别墅地', 'Flat': '组屋', 'Office': '办公室', 'Shop': '店铺', 'Retail Space': '零售店面', 'Retail Office': '商铺办公', 'Shop-Office': '商住店屋', 'Hotel / Resort': '酒店', 'Commercial Land': '商业地', 'Soho': 'SOHO', 'Sofo': 'SOFO', 'Sovo': 'SOVO',
   'Terraced House': '排屋', '1-storey Terraced House': '排屋', '2.5-storey Terraced House': '排屋', '3-storey Terraced House': '排屋', '3.5-storey Terraced House': '排屋', '4-storey Terraced House': '排屋', '4.5-storey Terraced House': '排屋' };
 const ICON_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg>';
 const ICON_WC = '<svg viewBox="0 0 24 24"><path d="M9.500 4C5.400 4 2 6.800 2 10.300c0 2 1.100 3.700 2.800 4.900l-.7 2.200 2.600-1.300c.9.300 1.800.4 2.800.4C8.800 12 12 9 16.600 9 16 6.200 13.100 4 9.500 4ZM22 14.500c0-2.800-2.800-5-6.200-5s-6.200 2.200-6.200 5 2.800 5 6.200 5c.7 0 1.400-.1 2-.3l2.100 1.100-.6-1.800c1.700-.9 2.700-2.400 2.700-4Z"/></svg>';
@@ -685,7 +692,7 @@ function sky(area) {
 }
 
 /* ===== data: the server filters, sorts and pages; the phone only ever receives a screen of listings or the map pins ===== */
-const state = { kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', sort: 'new', baths: 'all', days: 'all', pmin: '', pmax: '' };
+const state = { cat: 'all', kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', sort: 'new', baths: 'all', days: 'all', pmin: '', pmax: '' };
 const favs = new Set(JSON.parse(localStorage.getItem('exploreFavs') || '[]'));
 const byId = new Map();                      // every listing the page has received, for the detail sheet
 const qs = () => new URLSearchParams(Object.fromEntries(Object.entries(state).filter(([, v]) => v !== 'all' && v !== 'new' && v !== ''))).toString();
@@ -696,9 +703,9 @@ const cny = (p, rent) => { const v = p * RATE; return '≈ ¥' + (v >= 1e5 ? Mat
 const rm = p => 'RM ' + p.toLocaleString('en-US');
 
 function priceOptions() {
-  const rent = state.kind === 'rent', sale = state.kind === 'sale';
-  const r = [['all', '不限'], ['0-3000', '3,000 以下'], ['3000-5000', '3,000 – 5,000'], ['5000-8000', '5,000 – 8,000'], ['8000-99999999', '8,000 以上']];
-  const s = [['all', '不限'], ['0-800000', '80 万以下'], ['800000-1500000', '80 – 150 万'], ['1500000-3000000', '150 – 300 万'], ['3000000-999999999', '300 万以上']];
+  const rent = state.kind === 'rent', sale = state.kind === 'sale', com = state.cat === 'com';
+  const r = com ? [['all', '不限'], ['0-5000', '5,000 以下'], ['5000-10000', '5,000 – 1 万'], ['10000-30000', '1 – 3 万'], ['30000-99999999', '3 万以上']] : [['all', '不限'], ['0-3000', '3,000 以下'], ['3000-5000', '3,000 – 5,000'], ['5000-8000', '5,000 – 8,000'], ['8000-99999999', '8,000 以上']];
+  const s = com ? [['all', '不限'], ['0-1000000', '100 万以下'], ['1000000-3000000', '100 – 300 万'], ['3000000-10000000', '300 – 1,000 万'], ['10000000-9999999999', '1,000 万以上']] : [['all', '不限'], ['0-800000', '80 万以下'], ['800000-1500000', '80 – 150 万'], ['1500000-3000000', '150 – 300 万'], ['3000000-999999999', '300 万以上']];
   return rent ? r : sale ? s : [['all', '不限']].concat(r.slice(1).map(x => ['r' + x[0], '租 ' + x[1]]), s.slice(1).map(x => ['s' + x[0], '买 ' + x[1]]));
 }
 function fillPrice() {
@@ -819,7 +826,7 @@ function detail(id) {
 <div class="dbody"><h3>${esc(x.project)}</h3>
 <div class="dloc">${IC_PIN}<span>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}</span>${FUR[x.furnish] ? `<span class="dpill">${FUR[x.furnish]}</span>` : ''}${x.posted ? `<span class="dpill">${postedTxt(x.posted)}</span>` : ''}</div>
 <div class="facts">
-<div><i><svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg></i><b>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</b><span>房型</span></div>
+<div><i>${x.beds || !isCom() ? '<svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M5 21V4h9v17M14 9h5v12M2 21h20M8 8h2m-2 4h2m-2 4h2"/></svg>'}</i><b>${x.beds || !isCom() ? esc(x.beds || '—') + ' 房' + (x.baths ? ' | ' + esc(x.baths) + ' 卫' : '') : TYPE[x.type] || esc(x.type)}</b><span>${x.beds || !isCom() ? '房型' : '类型'}</span></div>
 <div><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i><b>${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '—'}</b><span>${x.sqft ? '约 ' + m2 + ' ㎡' + (/Condominium|Apartment|Service/.test(x.type) ? ' · 建筑面积' : '') : '面积'}</span></div>
 <div><i><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.500" cy="8.500" r="1.200"/><path d="M13.800 10.200c-.6-.8-3-.9-3 .6 0 1.800 3.300.9 3.300 2.700 0 1.500-2.700 1.500-3.400.5M12.100 8.800v6.200"/></svg></i><b>${psf === '—' ? '—' : Number(psf).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' / 平方尺'}</b><span>令吉 / 平方尺<br>(RM/sqft)</span></div></div>
 <div class="dnote"><div class="nh"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4v17M12 21V10l7 3v8M8 11h1m-1 3h1m-1 3h1m7-2h1m-1 3h1"/></svg>${esc(x.project)} · 优质房源</div><p>价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
@@ -846,6 +853,20 @@ $('grid').addEventListener('click', e => {
 $('grid').addEventListener('keydown', e => { if (e.key === 'Enter') { const c = e.target.closest('.card[data-id]'); if (c) detail(c.dataset.id); } });
 $('more').onclick = () => loadList(true);
 
+/* homes or commercial: the same page with its own listings. Commercial is collected for KLCC only, so the other areas step aside. */
+const isCom = () => state.cat === 'com';
+const FURS = { all: [['all', '不限家具'], ['Fully Furnished', '全家具'], ['Partially Furnished', '部分家具'], ['Unfurnished', '无家具']], com: [['all', '不限装修'], ['Fully Fitted', '全装修'], ['Partially Fitted', '部分装修'], ['Bare', '毛坯']] };
+function fillFur() { $('fFurT').textContent = isCom() ? '装修' : '家具'; $('fFur').innerHTML = FURS[state.cat].map(([v, t]) => `<option value="${v}">${v === 'all' ? '不限' : t}</option>`).join(''); $('fFur').value = state.fur; OPTS.fur = FURS[state.cat]; }
+function setCat(v) {
+  if (v === state.cat) return;
+  Object.assign(state, { cat: v, price: 'all', beds: 'all', baths: 'all', fur: 'all', pmin: '', pmax: '' });
+  if (isCom() && state.area !== 'klcc') state.area = 'all';
+  document.body.classList.toggle('com', isCom());
+  document.querySelectorAll('[data-cat] button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('vdq').placeholder = isCom() ? '搜索面积、价格、类型…' : '搜索房数、价格、家具…';
+  fillFur(); lastArea = null; lastCounts = {}; vApply(true);
+}
+document.querySelectorAll('[data-cat]').forEach(s => { s.onclick = e => { const b = e.target.closest('button'); if (b) setCat(b.dataset.v); }; });
 /* filters */
 function reset() { refresh(); }
 $('kindSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.kind = b.dataset.v; [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x === b)); fillPrice(); syncMapChips(); reset(); };
@@ -899,7 +920,7 @@ const SHAPE = {"klcc":[[101.70979,3.17139],[101.70871,3.17104],[101.70782,3.1702
 const TINT = { klcc: '#c1953a', montkiara: '#3b6cc2', ampang: '#39845e' };
 let pills = [];
 const shapeBounds = ks => { const b = new maplibregl.LngLatBounds(); ks.forEach(k => SHAPE[k].forEach(p => b.extend(p))); return b; };
-const areasOn = () => Object.keys(SHAPE).filter(k => state.area === 'all' || state.area === k);
+const areasOn = () => Object.keys(SHAPE).filter(k => (state.area === 'all' || state.area === k) && (k === 'klcc' || !isCom()));
 /* The districts around them, for orientation only (we have no listings there, so they cannot be tapped).
    Petaling Jaya, TTDI, Bukit Tunku and the Kuala Lumpur border are OpenStreetMap borders; the lines between the others are our own
    approximation along main roads, rivers and railways, not official borders. */
@@ -1004,7 +1025,7 @@ function placeTags() {
     if (names.some(n => hit(n, dot)) || dots.some(d => Math.abs(d[0] + 6 - x) < 5 && Math.abs(d[1] + 6 - y) < 5)) { t.b.className = 'ctag off'; return; }
     const spots = { up: [x - w / 2, y - 36, x + w / 2, y - 14], dn: [x - w / 2, y + 14, x + w / 2, y + 36], rt: [x + 14, y - 11, x + 14 + w, y + 11], lt: [x - 14 - w, y - 11, x - 14, y + 11] };
     const seen = x > 0 && x < W && y > top && y < low.top;   // on screen: the whole name must fit beside the bars and buttons
-    const ok = t.g.n >= 3 && !names.some(n => hit(n, [x - 11, y - 11, x + 11, y + 11])) && Object.keys(spots).find(k => { const q = spots[k], r = [q[0] - 3, q[1] - 3, q[2] + 3, q[3] + 3]; return (seen ? free(q) : q[2] < 0 || q[0] > W || q[3] < 0 || q[1] > innerHeight) && !names.some(n => hit(n, r)) && !dots.some(d => hit(d, r)); });
+    const ok = t.g.n >= (tags.length > 40 ? 3 : 1) && !names.some(n => hit(n, [x - 11, y - 11, x + 11, y + 11])) && Object.keys(spots).find(k => { const q = spots[k], r = [q[0] - 3, q[1] - 3, q[2] + 3, q[3] + 3]; return (seen ? free(q) : q[2] < 0 || q[0] > W || q[3] < 0 || q[1] > innerHeight) && !names.some(n => hit(n, r)) && !dots.some(d => hit(d, r)); });
     t.b.className = 'ctag ' + (ok || ''); dots.push(dot); if (ok) names.push(spots[ok], [x - 11, y - 11, x + 11, y + 11]);   // a named condo has a bigger mark
   });
 }
@@ -1132,7 +1153,7 @@ const OPTS = {
 const ROWS = [['kind', 'rKind'], ['days', 'rDays'], ['area', 'rArea'], ['beds', 'rBeds'], ['baths', 'rBaths'], ['fur', 'rFur']];
 const vFilterActive = () => ROWS.some(([k]) => state[k] !== 'all') || state.pmin !== '' || state.pmax !== '' || state.price !== 'all';
 function vChips() {
-  for (const [k, id] of ROWS) $(id).innerHTML = OPTS[k].map(([v, t]) => `<button class="vchip${state[k] === v ? ' on' : ''}" data-n="${k}" data-v="${v}" type="button">${t}</button>`).join('');
+  for (const [k, id] of ROWS) $(id).innerHTML = OPTS[k].filter(([v]) => k !== 'area' || !isCom() || v === 'all' || v === 'klcc').map(([v, t]) => `<button class="vchip${state[k] === v ? ' on' : ''}" data-n="${k}" data-v="${v}" type="button">${t}</button>`).join('');
   $('vMin').value = state.pmin; $('vMax').value = state.pmax; $('vProw').classList.toggle('has', !!(state.pmin || state.pmax));
   $('vToggle').classList.toggle('hasf', vFilterActive());
   // the home page list uses the same filters
@@ -1195,7 +1216,7 @@ function dockSkel() {
 function renderDock() {
   const wasSkel = $('vDock').getAttribute('aria-busy') === 'true'; $('vDock').removeAttribute('aria-busy');
   const hl = zone || lastArea || (state.area !== 'all' ? state.area : null), nf = n => n.toLocaleString('en-US');
-  $('vDock').innerHTML = Object.keys(AREA_SHORT2).map(k => {
+  $('vDock').innerHTML = Object.keys(AREA_SHORT2).filter(k => k === 'klcc' || !isCom()).map(k => {
     const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }, t = a.r + a.s, rp = t ? Math.round(a.r / t * 100) : 0, prev = lastCounts[k];
     return `<button class="vdk${hl === k ? ' on' : ''}" data-a="${k}" type="button"><div class="nm"><span>${AREA_SHORT2[k]}</span> <span>${DOCKZH[k]}</span></div><div class="n${!wasSkel && prev !== undefined && prev !== t ? ' pop' : ''}">${nf(t)}</div>
 <div class="sp"><span><i class="dg"></i>租 ${nf(a.r)}</span><span><i class="dl"></i>售 ${nf(a.s)}</span></div><div class="bar2"><b style="width:${rp}%"></b></div></button>`;
@@ -1294,7 +1315,7 @@ function gUI() {
   const c = gCounts || { all: curG ? curG.n : 0, rent: curG ? curG.r : 0, sale: curG ? curG.s : 0 };
   $('vKind').innerHTML = [['all', '全部', c.all], ['rent', '出租', c.rent], ['sale', '出售', c.sale]].map(([v, t, n]) => `<button type="button" data-kind="${v}" class="${gq.kind === v ? 'on' : ''}">${t} (${nf0(n)})</button>`).join('');
   const so = SORTS.find(x => x[0] === gq.sort);
-  $('vQc').innerHTML = [['b-all', '不限房型', gq.beds === 'all'], ['b3', '3房+', gq.beds === '3+'], ['b4', '4房+', gq.beds === '4+'], ['fur', '带家具', gq.fur === 'any'], ['pr', 'RM 10k-20k', gq.pmin === '10000' && gq.pmax === '20000'], ['sort', so[2], gq.sort !== 'new']].map(([k, t, on]) => `<button type="button" data-q="${k}" class="${on ? 'on' : ''}">${t}</button>`).join('');
+  $('vQc').innerHTML = [...(isCom() ? [] : [['b-all', '不限房型', gq.beds === 'all'], ['b3', '3房+', gq.beds === '3+'], ['b4', '4房+', gq.beds === '4+']]), ['fur', isCom() ? '有装修' : '带家具', gq.fur === 'any'], ['pr', 'RM 10k-20k', gq.pmin === '10000' && gq.pmax === '20000'], ['sort', so[2], gq.sort !== 'new']].map(([k, t, on]) => `<button type="button" data-q="${k}" class="${on ? 'on' : ''}">${t}</button>`).join('');
   $('vSortT').textContent = so[1];
   $('vdBox').classList.toggle('has', !!gq.q); $('vdq').value = gq.q;
   $('vFilt').classList.toggle('on', $('vdTools').classList.contains('open'));
@@ -1458,7 +1479,7 @@ if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0]
 })();
 
 /* ===== start ===== */
-setupContact(); fillPrice(); vChips(); viewUI();
+setupContact(); fillFur(); fillPrice(); vChips(); viewUI();
 loadList(false).finally(() => setTimeout(bootEnd, Math.max(0, 700 - (Date.now() - bootAt))));
 loadPins().catch(() => { $('miniSk') && $('miniSk').remove(); });
 if (window.maplibregl) { initMini(); } else { $('mlib').addEventListener('load', initMini); $('mlib').addEventListener('error', () => { $('miniSk') && $('miniSk').remove(); }); }

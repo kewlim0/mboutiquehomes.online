@@ -30,7 +30,7 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return {}; }
 }
 const num = (s) => { const m = /[\d,]+(?:\.\d+)?/.exec(String(s || '')); return m ? Number(m[0].replace(/,/g, '')) : 0; };
-const project = (title) => String(title || '').split(',')[0].trim();
+const project = (title) => { const p = String(title || '').split(',').map((t) => t.trim()); return /^(office|retail|shop|soho)( (space|lot|unit|suite))?s?$/i.test(p[0]) && p[1] ? p[1] : p[0]; };   // 'Office, Retail @ KL Trillion' -> the second part
 // condos the geocoder put on the middle of KLCC; positions from OpenStreetMap (SO Sofitel is in Oxley Towers)
 const PLACE = { 'klcc|so sofitel kuala lumpur residences': { lat: 3.158832, lng: 101.7154643 }, 'klcc|quill residence': { lat: 3.1597449, lng: 101.6991965 } };
 const keyOf = (area, proj) => `${area}|${proj.toLowerCase().split(/\s+/).join(' ')}`;
@@ -51,7 +51,7 @@ function build() {
     const proj = project(r.title);
     const g = PLACE[keyOf(r.area, proj)] || geo[keyOf(r.area, proj)];
     items.push({
-      id, kind: r.kind, area: r.area, project: proj, price,
+      id, kind: r.kind, com: r.cat === 'commercial', area: r.area, project: proj, price,
       beds: String(r.beds || ''), baths: String(r.baths || ''), sqft: num(r.size),
       type: String(r.type || ''), furnish: String(r.furnish || ''),
       photo: /^https:\/\/[a-z0-9.-]*pgimgs\.com\//i.test(r.photo || '') ? r.photo : '',
@@ -71,11 +71,12 @@ function fresh() {
 const get = () => fresh();
 
 // ---- the page asks for small pieces (a screen of listings, the map pins, one project), never the whole list ----
-const FURS = ['Fully Furnished', 'Partially Furnished', 'Unfurnished'];
+const FURS = ['Fully Furnished', 'Partially Furnished', 'Unfurnished', 'Fully Fitted', 'Partially Fitted', 'Bare'];
 const bedsN = (b) => { const m = /\d+/.exec(b || ''); return m ? Number(m[0]) : 0; };
 function parseFilter(q) {
   const one = (v, list, d) => (list.includes(v) ? v : d);
   return {
+    com: q.cat === 'com',          // homes unless commercial is asked for
     kind: one(q.kind, ['rent', 'sale'], 'all'),
     area: one(q.area, Object.keys(AREA), 'all'),
     price: /^[rs]?\d+-\d+$/.test(q.price || '') ? q.price : 'all',
@@ -90,6 +91,7 @@ function parseFilter(q) {
   };
 }
 function matches(x, f) {
+  if (x.com !== f.com) return false;
   if (f.kind !== 'all' && x.kind !== f.kind) return false;
   if (f.area !== 'all' && x.area !== f.area) return false;
   if (f.beds !== 'all') { const n = bedsN(x.beds); if (f.beds === '5' ? n < 5 : n !== Number(f.beds)) return false; }
@@ -120,7 +122,7 @@ function list(q) {
   if (f.sort === 'low') a.sort((p, r) => p.price - r.price);
   else if (f.sort === 'high') a.sort((p, r) => r.price - p.price);
   const off = num2(q.offset, 0, 100000), lim = num2(q.limit, 24, 60) || 24;
-  return { all: data.count, total: a.length, items: a.slice(off, off + lim).map(pub) };
+  return { all: data.items.filter((x) => x.com === f.com).length, total: a.length, items: a.slice(off, off + lim).map(pub) };
 }
 // one entry per project on the map: [project, area, lat, lng, lowest price, how many, 'r' | 's' | 'm']
 function pins(q) {
@@ -144,8 +146,8 @@ function pins(q) {
   }
   return { n, areas, pins: [...g.values()].map((e) => { const { _ps, _pn, ...r } = e; if (_pn) r.ps = Math.round(_ps / _pn); return r; }) };
 }
-const ZH_FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具' };
-const ZH_TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地' };
+const ZH_FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具', 'Fully Fitted': '全装修', 'Partially Fitted': '部分装修', 'Bare': '毛坯' };
+const ZH_TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地', 'Office': '办公室', 'Shop': '店铺', 'Retail Space': '零售店面', 'Hotel / Resort': '酒店', 'Commercial Land': '商业地' };
 function group(q) {
   const data = fresh(); q = { ...q };
   const area = [].concat(q.area)[0], project = [].concat(q.project)[0];
@@ -155,7 +157,7 @@ function group(q) {
   const f = parseFilter({ ...q, q: '' }), kind = f.kind;
   const kw = String([].concat(q.kw || '')[0]).toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40).split(' ').filter(Boolean);
   const base = data.items.filter((x) => x.area === area && x.project === project && matches(x, { ...f, kind: 'all' })
-    && (!bmin || bedsN(x.beds) >= bmin) && (!anyFur || x.furnish === 'Fully Furnished' || x.furnish === 'Partially Furnished')
+    && (!bmin || bedsN(x.beds) >= bmin) && (!anyFur || /^(Fully|Partially) F/.test(x.furnish))
     && (!kw.length || (() => {
       const hay = [x.beds + '房', x.beds === '0' ? 'studio' : '', x.baths + '卫', x.sqft, x.price, x.type, ZH_TYPE[x.type] || '', x.furnish, ZH_FUR[x.furnish] || '', x.kind === 'rent' ? '出租 租 月租 rent' : '出售 售 sale'].join(' ').toLowerCase();
       return kw.every((w) => hay.includes(w));
