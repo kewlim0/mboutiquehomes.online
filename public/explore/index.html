@@ -1055,7 +1055,7 @@ function shade() {
 function addAreas() {
   tintMap(big);
   big.addSource('shade', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  big.addLayer({ id: 'shade', type: 'fill', source: 'shade', paint: { 'fill-color': '#a6aab0', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 450 }, 'fill-antialias': false } });   // above the street names too
+  big.addLayer({ id: 'shade', type: 'fill', source: 'shade', paint: { 'fill-color': '#c3c6ca', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 450 }, 'fill-antialias': false } });   // above the street names too
   big.moveLayer('area-line');
   addAround();
   pills = namePills(big, 'button');
