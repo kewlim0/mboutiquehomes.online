@@ -31,6 +31,8 @@ function readJson(file) {
 }
 const num = (s) => { const m = /[\d,]+(?:\.\d+)?/.exec(String(s || '')); return m ? Number(m[0].replace(/,/g, '')) : 0; };
 const project = (title) => String(title || '').split(',')[0].trim();
+// condos the geocoder put on the middle of KLCC; positions from OpenStreetMap (SO Sofitel is in Oxley Towers)
+const PLACE = { 'klcc|so sofitel kuala lumpur residences': { lat: 3.158832, lng: 101.7154643 }, 'klcc|quill residence': { lat: 3.1597449, lng: 101.6991965 } };
 const keyOf = (area, proj) => `${area}|${proj.toLowerCase().split(/\s+/).join(' ')}`;
 
 function build() {
@@ -47,7 +49,7 @@ function build() {
     if (seen.has(id)) continue;
     seen.add(id);
     const proj = project(r.title);
-    const g = geo[keyOf(r.area, proj)];
+    const g = PLACE[keyOf(r.area, proj)] || geo[keyOf(r.area, proj)];
     items.push({
       id, kind: r.kind, area: r.area, project: proj, price,
       beds: String(r.beds || ''), baths: String(r.baths || ''), sqft: num(r.size),

@@ -521,7 +521,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 /* the home page moves a little to the left while the map slides in from the right, and comes back from the left when the map slides out */
 .shell,.tabs{transition:transform .42s cubic-bezier(.22,.8,.2,1),opacity .42s}
 body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
-#bigMap{position:absolute;inset:0}
+#bigMap{position:absolute;inset:0;z-index:0}
 
 .bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,#d2ae68,#b08b43);border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 16px rgba(40,30,10,.32),inset 0 -3px 6px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative}
 .bub .nm{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font:600 11px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;pointer-events:none}
@@ -529,6 +529,19 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 .apill svg{width:14px;height:14px;fill:currentColor;flex:none}
 .olab{font:700 9.5px/1.2 "Plus Jakarta Sans","Noto Sans SC",sans-serif;text-align:center;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff,0 0 4px #fff;pointer-events:none}
 body.peek .apill,body.peek .olab{display:none}
+/* one area up close: its condos, the ones with the most listings by name and the others as dots */
+.ctag{position:relative;display:block;width:22px;height:22px;padding:0;background:none;color:var(--zc);cursor:pointer}
+.ctag i{position:absolute;left:6px;top:6px;width:10px;height:10px;border-radius:50%;background:currentColor;border:2px solid #fff;box-shadow:0 1px 4px rgba(30,30,20,.4)}
+.ctag span{position:absolute;display:none;align-items:center;gap:5px;height:22px;padding:0 7px;border-radius:7px;background:#fff;border:1px solid currentColor;box-shadow:0 2px 7px rgba(30,30,20,.2);font:700 10.5px "Plus Jakarta Sans","Noto Sans SC",sans-serif;white-space:nowrap}
+.ctag b{color:#23272f;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.ctag:not(.up):not(.dn):not(.lt):not(.rt) i{left:7px;top:7px;width:8px;height:8px;border-width:1.5px;opacity:.85}
+.ctag.up i,.ctag.dn i,.ctag.lt i,.ctag.rt i{left:2px;top:2px;width:18px;height:18px;border-width:3px;box-shadow:0 0 0 2px currentColor,0 3px 8px rgba(30,30,20,.45)}
+.ctag.up span,.ctag.dn span{display:flex;left:50%;transform:translateX(-50%)}.ctag.up span{bottom:25px}.ctag.dn span{top:25px}
+.ctag.rt span{display:flex;left:25px;top:0}.ctag.lt span{display:flex;right:25px;top:0}
+.ctag.off{visibility:hidden}
+body.peek .ctag,body.peek .zall{display:none}
+.zall{position:absolute;z-index:5;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:99px;background:#23272f;color:#fff;font:700 12.5px "Plus Jakarta Sans","Noto Sans SC",sans-serif;white-space:nowrap;box-shadow:0 5px 16px rgba(30,30,20,.3)}
+.mapview.zone .zall{display:flex}
 .mini .apill{font-size:9.5px;padding:1px 7px 1px 5px;gap:3px;border-width:1.5px}.mini .apill svg{width:11px;height:11px}
 
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.mapcard{height:300px}}
@@ -634,6 +647,7 @@ body.peek .apill,body.peek .olab{display:none}
     <div class="vtools" id="vTools"><div class="vsearch" id="vaBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vaq" type="search" placeholder="在该区域搜索楼盘…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vaqx" type="button" aria-label="清除">✕</button></div>
       <div class="vseg"><button type="button" id="vGrid" data-v="grid" aria-label="卡片"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg></button><button type="button" id="vList" data-v="list" aria-label="列表"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div>
     <div class="vitems" id="vItems"></div><a class="cfab" id="cFab" aria-label="电话咨询"></a></div>
+  <button class="zall" id="zAll" type="button"></button>
   <div class="vdock" id="vDock" role="group" aria-label="各区域房源数量"></div>
 </div>
 
@@ -937,11 +951,11 @@ function addAround() {
 }
 /* a district name steps aside when, zoomed out, it would touch one of the three area names or another district name */
 function aroundShow() {
-  const on = state.area === 'all' && big.getZoom() < NAMES_Z;
+  const on = !zone && state.area === 'all' && big.getZoom() < NAMES_Z;
   aroundNames.forEach(el => { el.style.display = on ? '' : 'none'; el.style.visibility = ''; });
   const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const kl = pills.find(p => p.k === 'klcc'), am = pills.find(p => p.k === 'ampang'), mk = pills.find(p => p.k === 'montkiara');
-  if (kl && mk) {          // far out the two names would touch: KLCC then goes below its area
+  if (kl && mk && !zone) {          // far out the two names would touch: KLCC then goes below its area
     const b = kl.el.firstChild, a = am.el.firstChild; b.style.transform = a.style.transform = '';
     if (hit(b.getBoundingClientRect(), mk.el.firstChild.getBoundingClientRect())) { const q = shapeBounds(['klcc']); b.style.transform = `translateY(${Math.round(big.project(q.getSouthWest()).y - big.project(q.getNorthEast()).y + b.offsetHeight + 8)}px)`; }
     const rb = b.getBoundingClientRect(), ra = a.getBoundingClientRect(); if (hit(rb, ra)) a.style.transform = `translateY(${Math.ceil(rb.bottom - ra.top) + 3}px)`;
@@ -950,22 +964,71 @@ function aroundShow() {
   const taken = pills.map(p => p.el.firstChild.getBoundingClientRect()), box = aroundNames.map(el => el.getBoundingClientRect());
   aroundNames.forEach((el, i) => { if (taken.some(t => hit(t, box[i]))) el.style.visibility = 'hidden'; else taken.push(box[i]); });
 }
+/* ===== one area up close ===== */
+let zone = null, tags = [], tagT = 0;
+function setZone(k, fit = true) {
+  if (zone === k) { if (k && fit) fitZone(); return; }
+  zone = k; $('mapView').classList.toggle('zone', !!k);
+  drawPins(); if (cur.areas) renderDock();
+  if (fit) { if (k) fitZone(); else fitAll(); }
+}
+function fitZone() {
+  if (!zone || !big || big === 1) return;
+  big.fitBounds(shapeBounds([zone]), { padding: { top: Math.round(vTop() + 34), bottom: Math.round(innerHeight - $('zAll').getBoundingClientRect().top + 12), left: 26, right: 26 }, maxZoom: 15, duration: 800 });
+}
+function drawTags() {
+  tags.forEach(t => t.m.remove()); tags = [];
+  if (!zone) return;
+  const a = (cur.areas && cur.areas[zone]) || { r: 0, s: 0 };
+  $('zAll').textContent = `查看 ${AREA_SHORT2[zone]} 全部 ${nf0(a.r + a.s)} 套房源 ›`;
+  $('zAll').style.bottom = Math.round(innerHeight - $('vDock').getBoundingClientRect().top + 10) + 'px';
+  const all = cur.groups.filter(g => g.area === zone), at = g => g.lat.toFixed(5) + ',' + g.lng.toFixed(5), same = {};
+  all.forEach(g => { same[at(g)] = (same[at(g)] || 0) + 1; });
+  const list = all.filter(g => same[at(g)] < 5).sort((x, y) => y.n - x.n);   // five or more "condos" on one point: only the area was found, not the place; they stay in the list
+  tags = list.map((g, i) => {
+    const el = document.createElement('div'); el.style.zIndex = list.length - i;
+    el.innerHTML = `<button class="ctag up" type="button" style="--zc:${TINT[zone]}" aria-label="${esc(g.project)} ${g.n} 套"><i></i><span><b>${esc(g.project)}</b>${g.n}套</span></button>`;
+    const b = el.firstChild; b.onclick = e => { e.stopPropagation(); openCondo(g); };
+    return { g, b, m: new maplibregl.Marker({ element: el }).setLngLat([g.lng, g.lat]).addTo(big) };
+  });
+  tags.forEach(t => { t.w = t.b.lastChild.offsetWidth; });
+  placeTags();
+}
+/* biggest condos first: a name goes above, below, right or left of its dot where there is room; without room only the dot stays, and a dot under a name waits for a closer zoom */
+function placeTags() {
+  if (!zone) return;
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], names = [], dots = [], W = innerWidth, top = vTop() + 4, low = $('zAll').getBoundingClientRect(), nav = document.querySelector('#bigMap .maplibregl-ctrl-group').getBoundingClientRect();
+  const free = q => q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
+  tags.forEach(t => {
+    const { x, y } = big.project([t.g.lng, t.g.lat]), w = t.w, dot = [x - 6, y - 6, x + 6, y + 6];
+    if (names.some(n => hit(n, dot)) || dots.some(d => Math.abs(d[0] + 6 - x) < 5 && Math.abs(d[1] + 6 - y) < 5)) { t.b.className = 'ctag off'; return; }
+    const spots = { up: [x - w / 2, y - 36, x + w / 2, y - 14], dn: [x - w / 2, y + 14, x + w / 2, y + 36], rt: [x + 14, y - 11, x + 14 + w, y + 11], lt: [x - 14 - w, y - 11, x - 14, y + 11] };
+    const seen = x > 0 && x < W && y > top && y < low.top;   // on screen: the whole name must fit beside the bars and buttons
+    const ok = t.g.n >= 3 && !names.some(n => hit(n, [x - 11, y - 11, x + 11, y + 11])) && Object.keys(spots).find(k => { const q = spots[k], r = [q[0] - 3, q[1] - 3, q[2] + 3, q[3] + 3]; return (seen ? free(q) : q[2] < 0 || q[0] > W || q[3] < 0 || q[1] > innerHeight) && !names.some(n => hit(n, r)) && !dots.some(d => hit(d, r)); });
+    t.b.className = 'ctag ' + (ok || ''); dots.push(dot); if (ok) names.push(spots[ok], [x - 11, y - 11, x + 11, y + 11]);   // a named condo has a bigger mark
+  });
+}
+$('zAll').onclick = () => { if (zone) openArea(zone); };
 function addAreas() {
   tintMap(big); addAround();
   pills = namePills(big, 'button');
-  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); openArea(k); }; });
+  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k); }; });
+  big.on('moveend', placeTags);
+  big.on('zoom', () => { if (zone && !tagT) tagT = setTimeout(() => { tagT = 0; placeTags(); }, 90); });
 }
 function showAreas() {
   if (!big.getLayer('area-fill')) return;
   const on = areasOn(), f = ['in', ['get', 'k'], ['literal', on]];
   for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' ? 'visible' : 'none');
+  big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayoutProperty(l.id, 'visibility', zone ? 'none' : 'visible'));   // the condo names need the room
   aroundShow();
-  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = on.includes(p.k) ? '' : 'none'; });
+  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k) ? '' : 'none'; });
 }
-/* The big map has no listing circles. Only "see on map" marks a place: the condo of that listing. */
+/* The overview has no listing marks; an area up close shows its condos, and "see on map" marks the condo of that listing. */
 function drawPins() {
   if (!big || big === 1 || !bigReady) return;
-  showAreas();
+  if (zone && !areasOn().includes(zone)) { zone = null; $('mapView').classList.remove('zone'); }
+  showAreas(); drawTags();
   if (spot) { spot.remove(); spot = null; }
   const at = peek && peek.at;
   if (at) {
@@ -996,11 +1059,12 @@ async function initBig(cb) {
   big.on('click', e => {
     if (peek) return;
     if ($('vSheet').classList.contains('open')) return closeV();
-    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill'] })[0]; if (f) openArea(f.properties.k); else closeV();
+    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill'] })[0]; if (f) { if (f.properties.k !== zone) setZone(f.properties.k); } else closeV();
   });
 }
 function fitAll() {
   if (!big || big === 1 || !cur.groups.length) return;
+  if (zone) return fitZone();
   big.fitBounds(shapeBounds(areasOn()), { padding: { top: Math.round(vTop() + 50), bottom: 190, left: 40, right: 28 }, maxZoom: 14.5, duration: 700 });
 }
 function openMap(opt = {}) {
@@ -1014,7 +1078,7 @@ function openMap(opt = {}) {
 }
 function closeMap() {
   if (!$('mapView').classList.contains('on')) return;
-  closeSheet(); closeV(); $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  closeSheet(); closeV(); setZone(null, false); $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
 }
 /* ===== back key: every back (phone key, swipe or the arrow on the page) goes up exactly one screen =====
    The screens on top of the home page are counted from what is open; the browser history is kept at the same depth. */
@@ -1023,15 +1087,17 @@ function dropPeek() { if (!peek) return; const sh = $('vSheet'); closeSheet(); i
 function endPeek() {
   const p = peek; peek = null; drawPins(); document.body.classList.remove('peek');
   if (p.opened) { $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
+  else if (zone) fitZone();
 }
 function depth() {
   const v = $('vSheet').classList, map = $('mapView').classList.contains('on') && !(peek && peek.opened);
-  return (map ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
+  return (map ? 1 : 0) + (map && zone ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
 }
 function goBack() {
   if (peek) endPeek();
   else if ($('sheet').classList.contains('on')) closeSheet();
   else if ($('vSheet').classList.contains('open')) { if ($('vSheet').classList.contains('cdet')) $('vBack').click(); else closeV(); }
+  else if (zone) setZone(null);
   else if ($('mapView').classList.contains('on')) closeMap();
 }
 const histD = () => (history.state && history.state.d) || 0;
@@ -1075,7 +1141,7 @@ function vChips() {
   $('fBeds').value = state.beds; $('fFur').value = state.fur; fillPrice();
 }
 let mt = 0;
-function vApply(fit) { dropPeek(); vChips(); closeV(); clearTimeout(mt); mt = setTimeout(() => { refresh(); if (fit) setTimeout(fitAll, 700); }, 250); }
+function vApply(fit) { dropPeek(); vChips(); closeV(); if (zone && !areasOn().includes(zone)) setZone(null, false); clearTimeout(mt); mt = setTimeout(() => { refresh(); if (fit) setTimeout(fitAll, 700); }, 250); }
 function syncMapChips() { vChips(); }
 $('vBar').addEventListener('click', e => {
   const b = e.target.closest('.vchip'); if (!b) return;
@@ -1115,6 +1181,7 @@ $('vRes').addEventListener('click', e => {
   const b = e.target.closest('.vhit[data-k]'); if (!b) return;
   const g = cur.groups.find(x => x.key === b.dataset.k); if (!g) return;
   $('vQ').blur(); $('vQ').value = ''; renderResults();
+  setZone(g.area, false);
   big.once('moveend', () => openCondo(g));
   big.flyTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15.5), duration: 700 });
 });
@@ -1127,7 +1194,7 @@ function dockSkel() {
 }
 function renderDock() {
   const wasSkel = $('vDock').getAttribute('aria-busy') === 'true'; $('vDock').removeAttribute('aria-busy');
-  const hl = lastArea || (state.area !== 'all' ? state.area : null), nf = n => n.toLocaleString('en-US');
+  const hl = zone || lastArea || (state.area !== 'all' ? state.area : null), nf = n => n.toLocaleString('en-US');
   $('vDock').innerHTML = Object.keys(AREA_SHORT2).map(k => {
     const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }, t = a.r + a.s, rp = t ? Math.round(a.r / t * 100) : 0, prev = lastCounts[k];
     return `<button class="vdk${hl === k ? ' on' : ''}" data-a="${k}" type="button"><div class="nm"><span>${AREA_SHORT2[k]}</span> <span>${DOCKZH[k]}</span></div><div class="n${!wasSkel && prev !== undefined && prev !== t ? ' pop' : ''}">${nf(t)}</div>
@@ -1136,7 +1203,7 @@ function renderDock() {
   $('vDock').classList.toggle('reveal', wasSkel);
   lastCounts = Object.fromEntries(Object.keys(AREA_SHORT2).map(k => { const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }; return [k, a.r + a.s]; }));
 }
-$('vDock').addEventListener('click', e => { const b = e.target.closest('.vdk[data-a]'); if (b) openArea(b.dataset.a); });
+$('vDock').addEventListener('click', e => { const b = e.target.closest('.vdk[data-a]'); if (!b) return; if (zone === b.dataset.a) openArea(zone); else setZone(b.dataset.a); });
 
 /* ---- bottom sheet ---- */
 let areaOpen = null, areaDetail = null, areaQ = '', areaView = localStorage.getItem('exploreAreaView') === 'list' ? 'list' : 'grid', gridScroll = 0, vseq = 0, vtimer = 0, curG = null;
@@ -1269,7 +1336,7 @@ async function openCondo(g) {
   $('vSub').textContent = '';
   $('cFab').href = 'tel:+' + WA; $('cFab').innerHTML = ICON_PH;
   vShow(fromArea); pageMove(sh, 'in');
-  if (!fromArea) {   // put the circle in the middle of the part of the map that stays visible
+  if (!fromArea && !zone) {   // put the circle in the middle of the part of the map that stays visible
     const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
   }
@@ -1332,7 +1399,7 @@ function openArea(k) {
   vtimer = setTimeout(() => {
     renderArea(true);
     const pts = cur.groups.filter(g => g.area === k);
-    if (pts.length) big.fitBounds(bounds(pts), { padding: { top: Math.round(vTop() + 20), bottom: Math.round(innerHeight * .74) + 16, left: 40, right: 40 }, maxZoom: 15, duration: 600 });
+    if (pts.length && !zone) big.fitBounds(bounds(pts), { padding: { top: Math.round(vTop() + 20), bottom: Math.round(innerHeight * .74) + 16, left: 40, right: 40 }, maxZoom: 15, duration: 600 });
   }, 380);
 }
 function viewUI() { $('vGrid').classList.toggle('on', areaView === 'grid'); $('vList').classList.toggle('on', areaView === 'list'); }
@@ -1357,7 +1424,7 @@ $('vItems').addEventListener('click', e => {
   const g = cur.groups.find(x => x.key === c.dataset.k); if (!g) return;
   gridScroll = $('vItems').scrollTop;
   openCondo(g);
-  if (areaOpen) { big.easeTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15), offset: [0, -Math.round(innerHeight * .2)], duration: 600 }); }
+  if (areaOpen && !zone) { big.easeTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15), offset: [0, -Math.round(innerHeight * .2)], duration: 600 }); }
 });
 $('vaq').addEventListener('input', () => { areaQ = $('vaq').value; $('vaBox').classList.toggle('has', !!areaQ); renderArea(false); });
 $('vaq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('vaq').blur(); } });
