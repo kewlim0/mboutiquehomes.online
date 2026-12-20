@@ -1045,19 +1045,8 @@ function placeTags() {
   });
 }
 $('zAll').onclick = () => { if (zone) openArea(zone); };
-/* an area up close: everything around it goes grey, so the area itself stands out */
-const WORLD = [[95, -5], [110, -5], [110, 12], [95, 12], [95, -5]];
-function shade() {
-  if (!big.getLayer('shade')) return;
-  if (zone) big.getSource('shade').setData({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [WORLD, SHAPE[zone]] } });
-  big.setPaintProperty('shade', 'fill-opacity', zone ? .55 : 0);
-}
 function addAreas() {
-  tintMap(big);
-  big.addSource('shade', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-  big.addLayer({ id: 'shade', type: 'fill', source: 'shade', paint: { 'fill-color': '#c3c6ca', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 450 }, 'fill-antialias': false } });   // above the street names too
-  big.moveLayer('area-line');
-  addAround();
+  tintMap(big); addAround();
   pills = namePills(big, 'button');
   pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k); }; });
   big.on('moveend', placeTags);
@@ -1066,10 +1055,10 @@ function addAreas() {
 function showAreas() {
   if (!big.getLayer('area-fill')) return;
   const on = areasOn(), f = ['in', ['get', 'k'], ['literal', on]];
-  for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' && !zone ? 'visible' : 'none');
+  for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' ? 'visible' : 'none');
   big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayoutProperty(l.id, 'visibility', zone ? 'none' : 'visible'));   // the condo names need the room
   aroundShow();
-  big.setFilter('area-fill', f); big.setFilter('area-line', zone ? ['==', ['get', 'k'], zone] : f); shade(); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k) ? '' : 'none'; });
+  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k) ? '' : 'none'; });
 }
 /* The overview has no listing marks; an area up close shows its condos, and "see on map" marks the condo of that listing. */
 function drawPins() {
