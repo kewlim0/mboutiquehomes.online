@@ -23,7 +23,13 @@ a{color:inherit}
 /* ---------- header ---------- */
 header{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
-.brand .logo{display:block;height:36px;width:auto}
+.brand{position:relative}.brand .logo{display:block;height:36px;width:auto;opacity:0;transition:opacity .6s}
+/* until the logo has loaded: a round mark and a rounded bar, shimmering slowly */
+.lsk{position:absolute;left:0;top:0;bottom:0;display:flex;align-items:center;gap:8px;pointer-events:none;transition:opacity .6s}
+.lsk i,.lsk u{display:block;background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 2.6s ease-in-out infinite}
+.lsk i{width:36px;height:36px;border-radius:50%}.lsk u{width:92px;height:16px;border-radius:99px}
+.brand .logo.ok{opacity:1}.brand:has(.logo.ok) .lsk{opacity:0}
+.boot .brand .logo.ok{opacity:0}.boot .brand .lsk{opacity:1}
 .brand i svg{width:17px;height:17px;fill:#fff}
 .brand b{display:block;font:700 15px/1.15 "Playfair Display",Georgia,"Noto Serif SC",serif}
 .brand small{font-size:11px;letter-spacing:1.5px;color:var(--gold2);font-weight:600}
@@ -567,7 +573,7 @@ body.peek .ctag,body.peek .zall{display:none}
 <body>
 <div class="shell">
 <header>
-  <a class="brand" href="/CH/explore"><img class="logo" src="explore/logo.png" width="136" height="36" alt="马来安家手记"></a>
+  <a class="brand" href="/CH/explore"><span class="lsk" aria-hidden="true"><i></i><u></u></span><img class="logo" src="explore/logo.png" width="136" height="36" alt="马来安家手记" onload="this.classList.add('ok')"></a><script>(function(l){if(l.complete&&l.naturalWidth)l.classList.add('ok')})(document.querySelector('.brand .logo'))</script>
   <div class="hr"><a class="lang" href="/CH"><b>中</b> / EN</a><a class="wa-top" id="waTop" aria-label="WhatsApp 咨询"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg></a></div>
 </header>
 
