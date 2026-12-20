@@ -7,8 +7,10 @@
 <meta name="description" content="KLCC、Mont Kiara、Ampang 精选租售房源，可在地图上浏览，价格同时显示人民币，中文顾问全程协助。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon-32x32.png">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css" media="print" onload="this.media='all'">
+<script>/* whole-page skeleton until the first listings are in; never longer than 9 s */
+document.documentElement.classList.add('boot');window.bootAt=Date.now();window.bootEnd=function(){var d=document.documentElement;if(!d.classList.contains('boot'))return;d.classList.remove('boot');d.classList.add('booted');setTimeout(function(){d.classList.remove('booted')},700)};setTimeout(window.bootEnd,9000)</script>
 <style>
 :root{--bg:#f3f4f8;--ink:#23272f;--mute:#7a808c;--gold:#c5a059;--gold2:#b08b43;--gold3:#8a6a2e;--cream:#faf7ee;--cream2:#f3edd7;--line:#ebe7dc;--wa:#10b981}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -126,16 +128,38 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .note{margin:22px 16px 30px;font-size:12px;color:var(--mute);text-align:center;line-height:1.7}
 
 /* shimmer skeleton (same idea as the rest of the site) */
-.shim{background:linear-gradient(100deg,#f0ede4 30%,#f8f5ec 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.shim{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
-.ph:has(.pic:not(.ok)),.units .th:has(img:not(.ok)),.dph:has(img:not(.ok)){background:linear-gradient(100deg,#f0ede4 30%,#f8f5ec 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.ph:has(.pic:not(.ok)),.units .th:has(img:not(.ok)),.dph:has(img:not(.ok)){background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
 .ph:has(.pic:not(.ok))>svg,.dph:has(img:not(.ok))>svg{opacity:0}
 .mapview .sk{position:absolute;inset:0;z-index:2;transition:opacity .5s}.mapview .sk.out{opacity:0;pointer-events:none}
-.units .th.shim{background:linear-gradient(100deg,#f0ede4 30%,#f8f5ec 50%,#f0ede4 70%);background-size:300% 100%}
+.units .th.shim{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%}
 .pill-sk{display:inline-block;height:14px;border-radius:7px;vertical-align:-2px}
+/* first load: every part of the page is a shimmering shape in its real place, so nothing moves when the content appears */
+.boot .brand i,.boot .brand b,.boot .brand small,.boot .lang,.boot .wa-top,.boot .two i,.boot .two b,.boot .two span,.boot .two u,.boot .mapcard .ov b,.boot .mapcard .ov span,.boot .mapcard .go,.boot .sech h2,.boot .sech p,.boot .cnt,.boot .seg,.boot .chips button,.boot .sel,.boot .bar>span:first-child,.boot .bar .mp,.boot .bar .sort,.boot .tabs .mid i,.boot .tabs a>svg,.boot .tabs a::after,.boot .tabs .mid::after{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%)!important;background-size:200% 100%!important;animation:shim 1.6s linear infinite;color:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:8px}
+.boot .hero{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
+.boot .hero .t1,.boot .hero .t2,.boot .hero h1,.boot .hero em,.boot .hero p{background:linear-gradient(100deg,#d9d1bd 30%,#ece6d6 50%,#d9d1bd 70%);background-size:200% 100%;animation:shim 1.6s linear infinite;color:transparent;border-color:transparent;border-radius:8px;opacity:1}
+.boot .hero h1,.boot .hero em,.boot .hero p,.boot .two b,.boot .two span,.boot .mapcard .ov b,.boot .sech h2,.boot .sech p{width:fit-content;max-width:100%}
+.boot .hero svg.bg,.boot .brand svg,.boot .wa-top svg,.boot .two svg,.boot .mapcard .go svg,.boot .bar .mp svg,.boot .mid svg,.boot .tabs a>svg *,.boot .note,.boot .sel:after{visibility:hidden}
+.boot .shell *,.boot .tabs *{color:transparent!important;transition:none!important}
+.boot .seg button.on{background:none;box-shadow:none}
+.boot .two a.g,.boot .two a.e{background:#fff;border-color:var(--line)}
+.boot .brand i,.boot .wa-top,.boot .tabs .mid i{border-radius:50%}
+.boot .lang,.boot .hero .t1,.boot .mapcard .go,.boot .cnt,.boot .chips button,.boot .bar .mp{border-radius:99px}
+.boot .seg,.boot .sel,.boot .two i{border-radius:13px}
+.boot .shim.pill-sk{background:none;animation:none}
+.boot .tabs a,.boot .tabs .mid{position:relative;color:transparent}
+.boot .tabs a::after,.boot .tabs .mid::after{content:"";position:absolute;left:50%;bottom:4px;width:26px;height:9px;margin-left:-13px;border-radius:5px}
+.booted .shell,.booted .tabs .in{animation:bootin .6s ease both}
+@keyframes bootin{from{opacity:.25}to{opacity:1}}
+.skel .sktag{position:absolute;left:8px;top:8px;width:38px;height:20px;border-radius:8px;background:rgba(255,255,255,.6)}
+.skel .skfav{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.6)}
+.booted .shell *,.booted .tabs *{transition:none!important}
+.boot .mapcard .ov .go{border-radius:99px}
+.ccard.csk{pointer-events:none;min-height:136px}.csk .cph.shim{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%}.csk .cbd{display:grid;gap:8px;align-content:center}.csk .cbd i{display:block;height:11px;border-radius:6px}
+.csk .cbd div{display:flex;gap:6px}.csk .cbd div i{height:19px;width:58px}
 .card.skel{pointer-events:none}
-.card.skel .ph{background:none}
-.card.skel i{display:block;border-radius:8px;margin:8px 0}
+.card.skel .body i{display:block;border-radius:7px}
 
 /* ---------- bottom tab bar ---------- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -334,7 +358,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .ccard{position:relative;display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:10px;background:#fff;border:1px solid #eee5d0;border-radius:16px;box-shadow:0 3px 12px rgba(80,60,10,.07)}
 .cph{position:relative;width:96px;height:100px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#ece6d6,#e0d6bd)}
 .cph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.cph img.ok{opacity:1}
-.cph:has(img:not(.ok)){background:linear-gradient(100deg,#f0ede4 30%,#faf7ee 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.cph:has(img:not(.ok)){background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
 .crib{position:absolute;left:-30px;top:9px;width:96px;transform:rotate(-45deg);background:linear-gradient(135deg,#caa75e,#a9822f);color:#fff;font-size:10.5px;font-weight:700;text-align:center;padding:2px 0;letter-spacing:1px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .cbd{min-width:0;padding-right:2px}
 .cr1{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px}
@@ -424,7 +448,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vrow:last-child{border-bottom:0}
 .vph{position:relative;flex:none;width:78px;height:62px;border-radius:10px;overflow:hidden;background:linear-gradient(160deg,#ece6d6,#e0d6bd)}
 .vph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.vph img.ok{opacity:1}
-.vph:has(img:not(.ok)){background:linear-gradient(100deg,#f0ede4 30%,#faf7ee 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.vph:has(img:not(.ok)){background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
 .vri{flex:1;min-width:0}
 .vtag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;color:#fff;background:linear-gradient(135deg,#d2ae68,#b08b43)}
 .vtag.sale{background:#fff;color:var(--gold3);border:1px solid var(--gold)}
@@ -437,7 +461,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vgc .vcv{position:relative;aspect-ratio:16/10;background:var(--vaccbg);display:grid;place-items:center}
 .vgc .vcv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s}.vgc .vcv img.in{opacity:1}
 .vgc .vcv:after{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:linear-gradient(to top,rgba(0,0,0,.25),transparent)}
-.vgc .vcv.ld{background:linear-gradient(100deg,#f0ede4 30%,#faf7ee 50%,#f0ede4 70%);background-size:300% 100%;animation:shim 2.6s linear infinite}
+.vgc .vcv.ld{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite}
 .vgc .vcv svg{width:30px;height:30px;fill:none;stroke:var(--vacc);stroke-width:1.6;opacity:.55;stroke-linecap:round;stroke-linejoin:round}
 .vgc .vbd{padding:9px 11px 11px}
 .vgc .vnm.l1{font-size:19px;line-height:1.2;display:flex;align-items:center;letter-spacing:-.2px}.vgc .vnm.l2{font-size:16px;line-height:1.2;display:flex;align-items:center}
@@ -524,7 +548,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 <div class="bar"><span>共 <b id="shown"><i class="shim pill-sk" style="width:36px"></i></b> 套房源</span><span class="r"><button class="mp" id="openMap2" type="button"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>地图</button>
   <select class="sort" id="sort"><option value="new">最新上架</option><option value="low">价格从低到高</option><option value="high">价格从高到低</option></select></span></div>
 <section class="grid" id="grid"></section>
-<button class="more" id="more" type="button" hidden>正在加载更多…</button>
+<button class="more" id="more" type="button" hidden>加载更多</button>
 <p class="note">房源信息仅供参考，价格及是否可租售以顾问确认为准。<br>部分房源由合作经纪提供，可安排 co-broke。人民币金额按 1 令吉 ≈ 1.6 元估算。</p>
 </div>
 
@@ -589,7 +613,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+<script defer id="mlib" src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
 <script>
 /* ===== settings ===== */
 const WA = '601126640533';         // WhatsApp number for this page only (the main site keeps its own)
@@ -652,26 +676,30 @@ function card(x) {
 <div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' ' + esc(x.baths) + ' 卫' : ''}</span></div>
 <span class="btn">查看详情 <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div></article>`;
 }
-const skelCard = () => `<article class="card skel"><div class="ph shim"></div><div class="body"><i class="shim" style="height:16px;width:80%"></i><i class="shim" style="height:20px;width:55%"></i><i class="shim" style="height:12px;width:40%"></i><i class="shim" style="height:34px;margin-top:14px"></i></div></article>`;
+const skb = (w, h, m) => `<i class="shim" style="width:${w};height:${h}px;margin:${m || 0}px 0 0"></i>`;
+const skelCard = () => `<article class="card skel" aria-hidden="true"><div class="ph shim"><span class="sktag"></span><span class="skfav"></span></div><div class="body">${skb('88%', 15, 2)}${skb('55%', 15, 6)}${skb('68%', 19, 10)}${skb('52%', 11, 7)}${skb('40%', 11, 7)}${skb('46%', 12, 11)}<div class="loc" style="margin:8px 0"></div><div class="meta">${skb('44%', 22)}${skb('40%', 14)}</div>${skb('100%', 40)}</div></article>`;
 
 let seq = 0, items = [], total = 0, allCount = 0;
-function renderList() {
+function renderList(added) {
   $('total').textContent = allCount.toLocaleString('en-US') + ' 套';
   $('shown').textContent = total.toLocaleString('en-US');
-  $('grid').innerHTML = items.length ? items.map(card).join('') : '<p class="empty">没有符合条件的房源，试试放宽筛选条件。</p>';
+  if (added) { $('grid').querySelectorAll('.skel').forEach(e => e.remove()); $('grid').insertAdjacentHTML('beforeend', added.map(card).join('')); }
+  else $('grid').innerHTML = items.length ? items.map(card).join('') : '<p class="empty">没有符合条件的房源，试试放宽筛选条件。</p>';
   $('more').hidden = items.length >= total;
 }
 let paging = false;
 async function loadList(append) {
   if (append) { if (paging) return; paging = true; } else paging = false;
   const my = ++seq;
-  if (!append) { items = []; $('grid').innerHTML = Array.from({ length: 6 }, skelCard).join(''); $('more').hidden = true; }
+  $('grid').querySelectorAll('.skel').forEach(e => e.remove());
+  if (append) { $('more').hidden = true; $('grid').insertAdjacentHTML('beforeend', skelCard().repeat(4)); }
+  if (!append) { items = []; $('shown').innerHTML = '<i class="shim pill-sk" style="width:36px"></i>'; $('grid').innerHTML = Array.from({ length: 6 }, skelCard).join(''); $('more').hidden = true; }
   try {
     const d = await getJson('/api/explore/list?' + qs() + (qs() ? '&' : '') + 'offset=' + items.length + '&limit=' + PAGE);
     if (my !== seq) return;
     d.items.forEach(x => byId.set(x.id, x));
-    items = items.concat(d.items); total = d.total; allCount = d.all; renderList();
-  } catch (e) { if (my === seq) { if (append) toast('读取失败，请再往下滑一次'); else { $('grid').innerHTML = '<p class="empty">房源暂时读不出来，请检查网络后再试。</p>'; $('more').hidden = true; } } }
+    items = items.concat(d.items); total = d.total; allCount = d.all; renderList(append ? d.items : null);
+  } catch (e) { if (my === seq) { if (append) { $('grid').querySelectorAll('.skel').forEach(e => e.remove()); $('more').hidden = false; toast('读取失败，请再往下滑一次'); } else { $('grid').innerHTML = '<p class="empty">房源暂时读不出来，请检查网络后再试。</p>'; $('more').hidden = true; } } }
   finally { if (my === seq) paging = false; }
 }
 const pinCache = new Map(); let cur = { n: 0, groups: [] };
@@ -854,6 +882,7 @@ async function initMini() {
 }
 const foldAttr = () => { const a = document.querySelector('#bigMap .maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
 async function initBig(cb) {
+  if (!window.maplibregl) return setTimeout(() => initBig(cb), 200);
   if (big) return big === 1 ? setTimeout(() => initBig(cb), 200) : cb && cb();
   big = 1; const STYLE = await styleP;
   big = new maplibregl.Map({ container: 'bigMap', style: STYLE, center: [101.69, 3.162], zoom: 11.6, attributionControl: { compact: true } });
@@ -1046,9 +1075,10 @@ function gUI() {
   $('vdBox').classList.toggle('has', !!gq.q); $('vdq').value = gq.q;
   $('vFilt').classList.toggle('on', $('vdTools').classList.contains('open'));
 }
+const cSk = () => `<div class="ccard csk" aria-hidden="true"><div class="cph shim"></div><div class="cbd"><i class="shim" style="width:58%;height:15px"></i><i class="shim" style="width:78%"></i><div><i class="shim"></i><i class="shim" style="width:92px"></i></div><div><i class="shim" style="width:70px"></i><i class="shim"></i></div><i class="shim" style="width:44%"></i></div></div>`;
 async function loadCondo(g, reset) {
   const box = $('vItems'); if (!g || curG !== g) return;
-  if (reset) { ++gseq; gLoaded = 0; gTotal = 0; gBusy = false; box.classList.remove('fadein'); box.innerHTML = vRowSk().repeat(Math.min(3, g.n)); box.scrollTop = 0; }
+  if (reset) { ++gseq; gLoaded = 0; gTotal = 0; gBusy = false; box.classList.remove('fadein'); box.innerHTML = cSk().repeat(Math.max(1, Math.min(6, g.n))); $('dSum').innerHTML = '<i class="shim pill-sk" style="width:130px"></i>'; box.scrollTop = 0; }
   if (gBusy) return; gBusy = true;
   const my = gseq, off = gLoaded;
   try {
@@ -1058,7 +1088,7 @@ async function loadCondo(g, reset) {
     const more = box.querySelector('#vmore'); if (more) more.remove();
     const html = d.items.map(cRow).join('');
     if (reset) { box.innerHTML = html || '<p class="vempty">没有符合条件的房源。</p>'; box.classList.add('fadein'); } else box.insertAdjacentHTML('beforeend', html);
-    if (gLoaded < gTotal) { box.insertAdjacentHTML('beforeend', '<div class="vmore" id="vmore">加载更多…</div>'); if (gio) gio.disconnect(); gio = new IntersectionObserver(es => { if (es[0].isIntersecting) loadCondo(curG, false); }, { root: box, rootMargin: '200px' }); gio.observe($('vmore')); }
+    if (gLoaded < gTotal) { box.insertAdjacentHTML('beforeend', `<div id="vmore">${cSk().repeat(2)}</div>`); if (gio) gio.disconnect(); gio = new IntersectionObserver(es => { if (es[0].isIntersecting) loadCondo(curG, false); }, { root: box, rootMargin: '200px' }); gio.observe($('vmore')); }
     $('dSum').textContent = `为您找到 ${nf0(gTotal)} 套房源`; gUI();
   } catch (e) { if (my === gseq && reset) box.innerHTML = '<p class="vempty">读取失败，请再点一次。</p>'; }
   finally { if (my === gseq) gBusy = false; }
@@ -1191,9 +1221,9 @@ if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0]
 
 /* ===== start ===== */
 setupContact(); fillPrice(); vChips(); viewUI();
-loadList(false);
+loadList(false).finally(() => setTimeout(bootEnd, Math.max(0, 700 - (Date.now() - bootAt))));
 loadPins().catch(() => { $('miniSk') && $('miniSk').remove(); });
-if (window.maplibregl) { initMini(); } else { addEventListener('load', initMini); }
+if (window.maplibregl) { initMini(); } else { $('mlib').addEventListener('load', initMini); $('mlib').addEventListener('error', () => { $('miniSk') && $('miniSk').remove(); }); }
 </script>
 </body>
 </html>
