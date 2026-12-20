@@ -529,7 +529,7 @@ body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 .apill svg{width:14px;height:14px;fill:currentColor;flex:none}
 .olab{font:700 9.5px/1.2 "Plus Jakarta Sans","Noto Sans SC",sans-serif;text-align:center;white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 4px #fff,0 0 4px #fff;pointer-events:none}
 body.peek .apill,body.peek .olab{display:none}
-.mini .bub{border-width:2px;pointer-events:none}
+.mini .apill{font-size:9.5px;padding:1px 7px 1px 5px;gap:3px;border-width:1.5px}.mini .apill svg{width:11px;height:11px}
 
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}.mapcard{height:300px}}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
@@ -747,8 +747,7 @@ async function loadPins() {
   renderDock();
   $('vSum').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · ${cur.groups.length} 个楼盘`;
   $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 按区域浏览`;
-  if (mini && mini !== 1 && mini._ready) fitMini();
-  drawPins(); drawMini();
+  drawPins();
   const k = $('bigSk'); if (k && (!big || big === 1 || bigReady)) { k.classList.add('out'); setTimeout(() => k.remove(), 600); }
   const none = $('mNone'); if (none) none.remove();
   if (!cur.groups.length) { const n = document.createElement('div'); n.id = 'mNone'; n.className = 'mnone'; n.textContent = '没有符合条件的房源，试试放宽筛选'; $('mapView').appendChild(n); }
@@ -876,30 +875,11 @@ function themed(base) {
 }
 const styleP = fetch(STYLE_URL).then(r => r.json()).then(themed).catch(() => STYLE_URL);
 let big = null, mini = null, bigReady = false, fitPending = false;
-const miniStore = { markers: [] };
 let spot = null;             // the one marker on the big map
 
 const kt = (r, s) => r && s ? 'm' : s ? 's' : 'r';
 function bounds(pts) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend([p.lng, p.lat])); return b; }
-/* Home page preview map: one numbered circle per project; circles that would touch are merged into one bigger circle. */
-function draw(map, store, R) {
-  store.markers.forEach(m => m.remove()); store.markers = [];
-  const pts = cur.groups.map(g => ({ g, ...map.project([g.lng, g.lat]) })).sort((a, b) => b.g.n - a.g.n);
-  const out = [];
-  for (const p of pts) {
-    const hit = out.find(o => Math.hypot(o.x - p.x, o.y - p.y) < R);
-    if (hit) hit.gs.push(p.g); else out.push({ x: p.x, y: p.y, gs: [p.g] });
-  }
-  for (const { gs } of out) {
-    const n = gs.reduce((a, g) => a + g.n, 0), size = 0.78 * (gs.length === 1 ? 36 : n > 999 ? 58 : n > 99 ? 50 : 44);
-    const el = document.createElement('div');   // the marker element itself must stay unstyled (the map positions it)
-    const lab = n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : n;
-    el.innerHTML = `<div class="bub" style="width:${size}px;height:${size}px">${lab}</div>`;
-    const lng = gs.reduce((a, g) => a + g.lng * g.n, 0) / n, lat = gs.reduce((a, g) => a + g.lat * g.n, 0) / n;
-    store.markers.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([lng, lat]).addTo(map));
-  }
-}
-/* The three areas, coloured on the big map. Outlines: OpenStreetMap district borders (Ampang, Taman U-Thant, Mont Kiara, Kiaramas, KLCC),
+/* The three areas, coloured on the big map and on the home page preview. Outlines: OpenStreetMap district borders (Ampang, Taman U-Thant, Mont Kiara, Kiaramas, KLCC),
    widened to the streets next to them where our condos of that area stand; Ampang ends where the streets end, without the forest in the east. */
 const SHAPE = {"klcc":[[101.70979,3.17139],[101.70871,3.17104],[101.70782,3.17029],[101.70555,3.1658],[101.70241,3.16249],[101.70079,3.16124],[101.69701,3.15915],[101.69633,3.1579],[101.69635,3.15646],[101.69683,3.15546],[101.69755,3.15478],[101.70259,3.1528],[101.70709,3.14924],[101.70835,3.14903],[101.71195,3.14929],[101.71555,3.14878],[101.72058,3.14746],[101.72202,3.14798],[101.72299,3.14909],[101.7243,3.15287],[101.72424,3.15413],[101.72256,3.15675],[101.72,3.15844],[101.71956,3.15969],[101.72022,3.16083],[101.72292,3.16207],[101.72327,3.16275],[101.7232,3.16365],[101.72264,3.16473],[101.72184,3.16541],[101.71698,3.16721],[101.71177,3.1709],[101.71069,3.17134],[101.70979,3.17139]],"montkiara":[[101.65311,3.18309],[101.65185,3.18235],[101.65037,3.18],[101.64886,3.1782],[101.64555,3.17548],[101.64321,3.17422],[101.64141,3.17357],[101.63619,3.17271],[101.63515,3.17191],[101.63472,3.17083],[101.6348,3.16994],[101.63529,3.16904],[101.63853,3.16642],[101.64087,3.16377],[101.64252,3.16077],[101.64351,3.15808],[101.64429,3.15722],[101.64555,3.15685],[101.64681,3.15722],[101.65023,3.1609],[101.65239,3.16242],[101.65599,3.16404],[101.65887,3.16678],[101.66246,3.16941],[101.66642,3.1711],[101.67074,3.17191],[101.67161,3.17263],[101.67203,3.17371],[101.67196,3.17461],[101.67146,3.1755],[101.66798,3.1782],[101.66531,3.18179],[101.66444,3.18251],[101.66336,3.18275],[101.65905,3.18232],[101.65311,3.18309]],"ampang":[[101.73498,3.16565],[101.73264,3.16429],[101.72976,3.16351],[101.72598,3.16095],[101.72454,3.16093],[101.72238,3.16173],[101.72148,3.1616],[101.71976,3.16059],[101.71945,3.15934],[101.72016,3.15826],[101.7222,3.15695],[101.72342,3.15538],[101.72409,3.15413],[101.72412,3.15251],[101.72436,3.1521],[101.72634,3.15191],[101.72922,3.15256],[101.73102,3.15209],[101.73228,3.15103],[101.73372,3.14776],[101.7375,3.14542],[101.73829,3.1446],[101.73877,3.14335],[101.73857,3.14209],[101.73597,3.13867],[101.73502,3.13598],[101.73534,3.13464],[101.73652,3.1331],[101.73735,3.13149],[101.74019,3.12448],[101.73965,3.12125],[101.73738,3.11676],[101.73736,3.11586],[101.73787,3.11388],[101.73887,3.11226],[101.74092,3.11047],[101.74307,3.11001],[101.74649,3.11016],[101.74829,3.10955],[101.75063,3.10796],[101.75214,3.1058],[101.75231,3.1049],[101.75216,3.10382],[101.75074,3.1013],[101.75171,3.09771],[101.75068,3.09322],[101.74973,3.09138],[101.74497,3.08621],[101.74456,3.08478],[101.74504,3.08334],[101.74577,3.08275],[101.74667,3.08311],[101.75711,3.09209],[101.75901,3.0943],[101.76469,3.09951],[101.76493,3.10041],[101.76496,3.1058],[101.76533,3.10669],[101.76899,3.10924],[101.77186,3.11031],[101.77449,3.1128],[101.77509,3.11424],[101.7751,3.11711],[101.776,3.11893],[101.77762,3.11989],[101.7796,3.12057],[101.78176,3.12095],[101.7832,3.12158],[101.78389,3.12232],[101.78482,3.1243],[101.78714,3.12754],[101.78842,3.12823],[101.79076,3.12872],[101.79235,3.13041],[101.79265,3.13149],[101.79239,3.13382],[101.793,3.13652],[101.79156,3.13993],[101.79137,3.14101],[101.79231,3.14406],[101.79206,3.14802],[101.79094,3.14948],[101.7895,3.14994],[101.78842,3.1496],[101.78626,3.14781],[101.78428,3.14763],[101.78264,3.14856],[101.78122,3.15106],[101.77924,3.1499],[101.7778,3.14976],[101.77672,3.15008],[101.77312,3.15217],[101.7706,3.15226],[101.76953,3.15255],[101.76879,3.15305],[101.76801,3.15413],[101.76657,3.1588],[101.76305,3.15992],[101.76125,3.16145],[101.75783,3.1609],[101.75513,3.16092],[101.75207,3.16169],[101.74919,3.16333],[101.74469,3.16324],[101.742,3.1642],[101.73912,3.16439],[101.73624,3.16564],[101.73498,3.16565]]};
 const TINT = { klcc: '#c1953a', montkiara: '#3b6cc2', ampang: '#39845e' };
@@ -927,11 +907,28 @@ const AROUND = [
 const NAMES_Z = 12.5;        // closer than this the map's own place names take over from the district names
 let aroundNames = [], aroundT = 0;
 function aroundTick() { if (!aroundT) aroundT = setTimeout(() => { aroundT = 0; aroundShow(); }, 90); }   // after the names have moved to their new places
-function addAround(top) {
-  big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayerZoomRange(l.id, Math.max(l.minzoom || 0, NAMES_Z), l.maxzoom || 24));
-  big.addSource('around', { type: 'geojson', data: { type: 'FeatureCollection', features: AROUND.map(a => ({ type: 'Feature', properties: { c: a.c }, geometry: { type: 'Polygon', coordinates: [a.r] } })) } });
-  big.addLayer({ id: 'around-fill', type: 'fill', source: 'around', paint: { 'fill-color': ['get', 'c'], 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12, .17, 15, .05] } }, top);
-  big.addLayer({ id: 'around-line', type: 'line', source: 'around', layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 1.2, 'line-opacity': .75 } }, top);
+function tintMap(map) {
+  const top = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id, col = ['get', 'c'], fade = (a, b) => ['interpolate', ['linear'], ['zoom'], 12, a, 15, b];   // under the place names
+  const src = (id, list) => map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: list.map(a => ({ type: 'Feature', properties: { k: a.k, c: a.c }, geometry: { type: 'Polygon', coordinates: [a.r] } })) } });
+  map.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => map.setLayerZoomRange(l.id, Math.max(l.minzoom || 0, NAMES_Z), l.maxzoom || 24));
+  src('around', AROUND.map(a => ({ k: '', c: a.c, r: a.r })));
+  map.addLayer({ id: 'around-fill', type: 'fill', source: 'around', paint: { 'fill-color': col, 'fill-opacity': fade(.17, .05) } }, top);
+  map.addLayer({ id: 'around-line', type: 'line', source: 'around', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 1.2, 'line-opacity': .75 } }, top);
+  src('areas', Object.keys(SHAPE).map(k => ({ k, c: TINT[k], r: SHAPE[k] })));
+  map.addLayer({ id: 'area-fill', type: 'fill', source: 'areas', paint: { 'fill-color': col, 'fill-opacity': fade(.3, .1) } }, top);
+  map.addLayer({ id: 'area-line', type: 'line', source: 'areas', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 2.2 } }, top);
+}
+/* name labels; they sit above Mont Kiara and KLCC, so they cover neither the area nor the district names below */
+function namePills(map, tag) {
+  return Object.keys(SHAPE).map(k => {
+    const b = shapeBounds([k]), c = b.getCenter(), el = document.createElement('div');
+    el.innerHTML = `<${tag} class="apill"${tag === 'button' ? ' type="button"' : ''} style="color:${TINT[k]}"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT2[k]} ${DOCKZH[k]}</${tag}>`;
+    const at = k === 'montkiara' ? [b.getWest(), b.getNorth()] : k === 'klcc' ? [c.lng, b.getNorth()] : [c.lng, map === mini ? 3.146 : c.lat];   // on the preview the caption covers the lower half of Ampang
+    new maplibregl.Marker({ element: el, anchor: k === 'montkiara' ? 'bottom-left' : k === 'klcc' ? 'bottom' : 'center', offset: [k === 'montkiara' ? -18 : 0, k === 'montkiara' ? -8 : k === 'klcc' ? -4 : 0] }).setLngLat(at).addTo(map);
+    return { k, el };
+  });
+}
+function addAround() {
   aroundNames = AROUND.map(a => {
     const el = document.createElement('div'); el.style.pointerEvents = 'none'; el.innerHTML = `<div class="olab" style="color:${a.c}">${a.n}${a.zh ? `<br>${a.zh}` : ''}</div>`;
     new maplibregl.Marker({ element: el }).setLngLat(a.at).addTo(big); return el;
@@ -954,19 +951,9 @@ function aroundShow() {
   aroundNames.forEach((el, i) => { if (taken.some(t => hit(t, box[i]))) el.style.visibility = 'hidden'; else taken.push(box[i]); });
 }
 function addAreas() {
-  const top = (big.getStyle().layers.find(l => l.type === 'symbol') || {}).id, col = ['get', 'c'];   // under the place names
-  addAround(top);
-  big.addSource('areas', { type: 'geojson', data: { type: 'FeatureCollection', features: Object.keys(SHAPE).map(k => ({ type: 'Feature', properties: { k, c: TINT[k] }, geometry: { type: 'Polygon', coordinates: [SHAPE[k]] } })) } });
-  big.addLayer({ id: 'area-fill', type: 'fill', source: 'areas', paint: { 'fill-color': col, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 12, .3, 15, .1] } }, top);
-  big.addLayer({ id: 'area-line', type: 'line', source: 'areas', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 2.2 } }, top);
-  // the name sits above Mont Kiara and KLCC, so it covers neither the area nor the district names below
-  for (const k of Object.keys(SHAPE)) {
-    const b = shapeBounds([k]), c = b.getCenter(), el = document.createElement('div');
-    el.innerHTML = `<button class="apill" type="button" style="color:${TINT[k]}"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT2[k]} ${DOCKZH[k]}</button>`;
-    el.firstChild.onclick = e => { e.stopPropagation(); openArea(k); };
-    const at = k === 'montkiara' ? [b.getWest(), b.getNorth()] : k === 'klcc' ? [c.lng, b.getNorth()] : [c.lng, c.lat];
-    pills.push({ k, el, m: new maplibregl.Marker({ element: el, anchor: k === 'montkiara' ? 'bottom-left' : k === 'klcc' ? 'bottom' : 'center', offset: [k === 'montkiara' ? -18 : 0, k === 'montkiara' ? -8 : k === 'klcc' ? -4 : 0] }).setLngLat(at).addTo(big) });
-  }
+  tintMap(big); addAround();
+  pills = namePills(big, 'button');
+  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); openArea(k); }; });
 }
 function showAreas() {
   if (!big.getLayer('area-fill')) return;
@@ -988,18 +975,15 @@ function drawPins() {
   }
   const k = $('bigSk'); if (k && cur.groups.length) { k.classList.add('out'); setTimeout(() => k.remove(), 600); }
 }
-function drawMini() { if (mini && mini !== 1 && mini._ready) draw(mini, miniStore, 34); }
-
-function fitMini() {
-  if (!cur.groups.length) return;
-  mini.fitBounds(bounds(cur.groups), { padding: { top: 30, bottom: 70, left: 24, right: 24 }, maxZoom: 13, duration: 0 });
-}
+/* Home page preview: the same colours; the lower end of Ampang may run under the caption */
+const MINI_BOX = [[101.634, 3.118], [101.794, 3.186]];
+function fitMini() { mini.fitBounds(MINI_BOX, { padding: { top: 26, bottom: 62, left: 16, right: 12 }, duration: 0 }); }
 async function initMini() {
   if (mini || !window.maplibregl) return;
   mini = 1; const STYLE = await styleP;
   mini = new maplibregl.Map({ container: 'miniMap', style: STYLE, center: [101.69, 3.162], zoom: 11.2, interactive: false, attributionControl: false });
-  mini.on('load', () => { mini._ready = true; $('miniSk') && $('miniSk').remove(); fitMini(); drawMini(); });
-  mini.on('zoomend', drawMini);
+  mini.on('load', () => { mini._ready = true; $('miniSk') && $('miniSk').remove(); tintMap(mini); namePills(mini, 'span'); fitMini(); });
+  mini.on('resize', () => { if (mini._ready) fitMini(); });
 }
 const foldAttr = () => { const a = document.querySelector('#bigMap .maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } };
 async function initBig(cb) {
