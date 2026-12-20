@@ -117,10 +117,10 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .cny{font-size:12px;color:var(--mute);margin-top:1px}
 .loc{display:flex;align-items:center;gap:5px;color:var(--mute);font-size:12.5px;margin:6px 0 8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .loc svg{width:14px;height:14px;fill:var(--gold);flex:none}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;margin-bottom:10px}
-.sq{background:#f1f2f5;border-radius:8px;padding:3px 8px;font-weight:600;white-space:nowrap}
-.bd{display:flex;gap:4px;align-items:center;color:var(--mute);white-space:nowrap}
-.bd svg{width:15px;height:15px;fill:none;stroke:var(--mute);stroke-width:2}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:11.5px;margin:0 -5px 10px}
+.sq{background:#f1f2f5;border-radius:8px;padding:3px 6px;font-weight:600;white-space:nowrap}
+.bd{display:flex;gap:3px;align-items:center;color:var(--mute);white-space:nowrap}
+.bd svg{width:13px;height:13px;fill:none;stroke:var(--mute);stroke-width:2}
 .btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--cream2);color:var(--gold3);font-weight:700;font-size:13.5px;border-radius:12px;padding:10px 0}
 .btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 10px}
@@ -157,7 +157,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .booted .shell *,.booted .tabs *{transition:none!important}
 .boot .mapcard .ov .go{border-radius:99px}
 .ccard.csk{pointer-events:none;min-height:136px}.csk .cph.shim{background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%}.csk .cbd{display:grid;gap:8px;align-content:center}.csk .cbd i{display:block;height:11px;border-radius:6px}
-.csk .cbd div{display:flex;gap:6px}.csk .cbd div i{height:19px;width:58px}
+.csk .cbd div{display:grid;grid-template-columns:84px 114px;gap:5px}.csk .cbd div i{height:19px;width:auto!important}
 .card.skel{pointer-events:none}
 .card.skel .body i{display:block;border-radius:7px}
 
@@ -417,8 +417,8 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .cfav{position:absolute;top:10px;right:10px;margin:0;font-size:10.5px;color:#555;gap:3px}
 .cfav svg{width:14px;height:14px}
 .cr2{margin-top:2px;font-size:11px;color:#555}
-.cch{gap:5px;margin-top:5px}
-.cch span{background:#f3f1ec;border:0;border-radius:6px;padding:3px 7px;font-size:10.5px;color:#333}
+.cch{display:grid;grid-template-columns:minmax(84px,max-content) minmax(114px,max-content);justify-content:start;gap:5px;margin:5px 0 0}
+.cch span{justify-content:center;background:#f3f1ec;border:0;border-radius:6px;padding:3px 6px;font-size:10.5px;color:#333}
 .cch svg{stroke:#555}
 .cr3{margin-top:6px;font-size:10.5px;color:#666}.cr3 svg{stroke:#777}
 .ccard>i{right:10px;color:#b9b4a8;font-size:19px}
@@ -631,7 +631,9 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const AREA = { klcc: 'KLCC 双子塔', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦' };
 const AREA_SHORT = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
 const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具' };
-const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地' };
+const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地',
+  'Bungalow House': '独栋别墅', 'Link Bungalow': '连栋别墅', 'Zero-Lot Bungalow': '独栋别墅', 'Twin Villas': '双拼别墅', 'Cluster House': '集群排屋', 'Townhouse': '联排别墅', 'Bungalow Land': '别墅地', 'Flat': '组屋', 'Office': '办公室', 'Shop': '店铺',
+  'Terraced House': '排屋', '1-storey Terraced House': '排屋', '2.5-storey Terraced House': '排屋', '3-storey Terraced House': '排屋', '3.5-storey Terraced House': '排屋', '4-storey Terraced House': '排屋', '4.5-storey Terraced House': '排屋' };
 const ICON_WA = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg>';
 const ICON_WC = '<svg viewBox="0 0 24 24"><path d="M9.500 4C5.400 4 2 6.800 2 10.300c0 2 1.100 3.700 2.800 4.900l-.7 2.200 2.600-1.300c.9.300 1.800.4 2.800.4C8.800 12 12 9 16.600 9 16 6.200 13.100 4 9.500 4ZM22 14.500c0-2.800-2.800-5-6.200-5s-6.200 2.200-6.200 5 2.800 5 6.200 5c.7 0 1.400-.1 2-.3l2.100 1.100-.6-1.800c1.700-.9 2.700-2.400 2.700-4Z"/></svg>';
 const ADVISOR = '中文顾问 · 全程协助';   // put the advisor's real name here, e.g. 'Name · 资深顾问'
@@ -678,7 +680,7 @@ function card(x) {
 <div class="body"><h3>${esc(x.project)}</h3>
 <div class="price">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="cny">${cny(x.price, rent)}</div>${x.posted ? `<div class="cny">${postedTxt(x.posted)}</div>` : ''}
 <div class="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT[x.area]}</div>
-<div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' ' + esc(x.baths) + ' 卫' : ''}</span></div>
+<div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</span></div>
 <span class="btn">查看详情 <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div></article>`;
 }
 const skb = (w, h, m) => `<i class="shim" style="width:${w};height:${h}px;margin:${m || 0}px 0 0"></i>`;
@@ -780,7 +782,7 @@ function detail(id) {
 <div class="dbody"><h3>${esc(x.project)}</h3>
 <div class="dloc">${IC_PIN}<span>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}</span>${FUR[x.furnish] ? `<span class="dpill">${FUR[x.furnish]}</span>` : ''}${x.posted ? `<span class="dpill">${postedTxt(x.posted)}</span>` : ''}</div>
 <div class="facts">
-<div><i><svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg></i><b>${esc(x.beds || '—')} 房${x.baths ? ' ' + esc(x.baths) + ' 卫' : ''}</b><span>房型</span></div>
+<div><i><svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg></i><b>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</b><span>房型</span></div>
 <div><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i><b>${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '—'}</b><span>${x.sqft ? '约 ' + m2 + ' ㎡' + (/Condominium|Apartment|Service/.test(x.type) ? ' · 建筑面积' : '') : '面积'}</span></div>
 <div><i><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.500" cy="8.500" r="1.200"/><path d="M13.800 10.200c-.6-.8-3-.9-3 .6 0 1.800 3.300.9 3.300 2.700 0 1.500-2.700 1.500-3.400.5M12.100 8.800v6.200"/></svg></i><b>${psf === '—' ? '—' : Number(psf).toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' / 平方尺'}</b><span>令吉 / 平方尺<br>(RM/sqft)</span></div></div>
 <div class="dnote"><div class="nh"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-4v17M12 21V10l7 3v8M8 11h1m-1 3h1m-1 3h1m7-2h1m-1 3h1"/></svg>${esc(x.project)} · 优质房源</div><p>价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p></div>
@@ -1112,12 +1114,11 @@ function cRow(x) {
   const r = x.kind === 'rent', fav = favs.has(x.id), m2 = Math.round(x.sqft * 0.0929);
   const psf = x.sqft ? (x.price / x.sqft) : 0, psfT = psf ? '约 RM ' + (psf >= 100 ? Math.round(psf).toLocaleString('en-US') : psf.toFixed(2)) + '/sqft' : '';
   const yv = x.price * RATE, cn = '≈ ¥' + (r ? (yv >= 2e4 ? (yv / 1e4).toFixed(2) + '万/月' : Math.round(yv).toLocaleString('en-US') + ' 月租') : (yv >= 1e5 ? Math.round(yv / 1e4) + '万' : Math.round(yv).toLocaleString('en-US'))), sub = [cn, psfT].filter(Boolean).join(' | ');
-  const bed = x.beds ? esc(x.beds) + ' 房' + (x.baths ? ' ' + esc(x.baths) + ' 卫' : '') : '';
+  const bed = x.beds ? esc(x.beds) + ' 房' + (x.baths ? ' | ' + esc(x.baths) + ' 卫' : '') : '';
   return `<div class="ccard" role="button" tabindex="0" data-id="${x.id}"><div class="cph">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="crib">${r ? '出租' : '出售'}</span></div>
 <div class="cbd"><div class="cr1"><span class="cpr">${rm(x.price)}${r ? '<small> /月</small>' : ''}</span><span class="cbg${r ? ' rent' : ''}">${r ? '出租 · For Rent' : '出售 · For Sale'}</span><button class="cfav${fav ? ' on' : ''}" type="button" data-cfav="${x.id}">${CI.heart}收藏</button></div>
 <div class="cr2">${sub}</div>
-<div class="cch">${bed ? `<span>${CI.bed}${bed}</span>` : ''}${x.sqft ? `<span>${CI.area}${nf0(x.sqft)} sqft (${m2}㎡)</span>` : ''}</div>
-<div class="cch">${FUR[x.furnish] ? `<span>${CI.sofa}${FUR[x.furnish]}</span>` : ''}${TYPE[x.type] ? `<span>${CI.bld}${TYPE[x.type]}</span>` : ''}</div>
+<div class="cch">${bed ? `<span>${CI.bed}${bed}</span>` : ''}${x.sqft ? `<span>${CI.area}${nf0(x.sqft)} sqft (${m2}㎡)</span>` : ''}${FUR[x.furnish] ? `<span>${CI.sofa}${FUR[x.furnish]}</span>` : ''}${TYPE[x.type] ? `<span>${CI.bld}${TYPE[x.type]}</span>` : ''}</div>
 ${x.posted ? `<div class="cr3">${CI.cal}${postedTxt(x.posted)}</div>` : ''}</div><i>›</i></div>`;
 }
 function gParams(g, off) {
