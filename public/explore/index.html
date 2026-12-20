@@ -225,6 +225,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .dph .dsh{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
 .dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:3;align-items:center;flex-wrap:nowrap}
 .dtop .tag2{min-width:0;padding:6px 9px;gap:4px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}.dtop .tag2:last-child{flex-shrink:1}
+.twin{pointer-events:none;z-index:3;width:32px;height:44px;filter:drop-shadow(0 1px 2px rgba(255,255,255,.9)) drop-shadow(0 1px 3px rgba(0,0,0,.25))}.twin svg{width:100%;height:100%;display:block}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
 .dround svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -1034,7 +1035,8 @@ function drawTags() {
 function placeTags() {
   if (!zone) return;
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], names = [], dots = [], W = innerWidth, top = vTop() + 4, low = $('zAll').getBoundingClientRect(), nav = document.querySelector('#bigMap .maplibregl-ctrl-group').getBoundingClientRect();
-  const free = q => q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
+  const tw = big.project(TOWERS), twin = [tw.x - 20, tw.y - 48, tw.x + 20, tw.y + 4];   // names keep clear of the twin towers
+  const free = q => !hit(q, twin) && q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
   tags.forEach(t => {
     const { x, y } = big.project([t.g.lng, t.g.lat]), w = t.w, dot = [x - 6, y - 6, x + 6, y + 6];
     if (names.some(n => hit(n, dot)) || dots.some(d => Math.abs(d[0] + 6 - x) < 5 && Math.abs(d[1] + 6 - y) < 5)) { t.b.className = 'ctag off'; return; }
@@ -1045,8 +1047,15 @@ function placeTags() {
   });
 }
 $('zAll').onclick = () => { if (zone) openArea(zone); };
+/* the twin towers, drawn where they stand (KLCC park side), as a landmark */
+const TOWERS = [101.71165, 3.15785];
+function addTowers() {
+  const el = document.createElement('div'); el.className = 'twin'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<svg viewBox="0 0 40 56"><g fill="#3d4450"><path d="M8 54V22l2-3V12l1.5-3V2h1v7L14 12v7l2 3v32z"/><path d="M24 54V22l2-3V12l1.5-3V2h1v7L30 12v7l2 3v32z"/><rect x="15.5" y="27" width="9" height="2.2" rx="1"/></g><g fill="#fff" opacity=".55"><rect x="10.5" y="24" width="1.4" height="28"/><rect x="26.5" y="24" width="1.4" height="28"/></g></svg>';
+  new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(TOWERS).addTo(big);
+}
 function addAreas() {
-  tintMap(big); addAround();
+  tintMap(big); addAround(); addTowers();
   pills = namePills(big, 'button');
   pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k); }; });
   big.on('moveend', placeTags);
@@ -1054,8 +1063,8 @@ function addAreas() {
 }
 function showAreas() {
   if (!big.getLayer('area-fill')) return;
-  const on = areasOn(), f = ['in', ['get', 'k'], ['literal', on]];
-  for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' ? 'visible' : 'none');
+  const on = areasOn(), f = zone ? ['==', ['get', 'k'], zone] : ['in', ['get', 'k'], ['literal', on]];   // up close only the chosen area keeps its colour
+  for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' && !zone ? 'visible' : 'none');
   big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayoutProperty(l.id, 'visibility', zone ? 'none' : 'visible'));   // the condo names need the room
   aroundShow();
   big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k) ? '' : 'none'; });
