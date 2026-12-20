@@ -217,7 +217,12 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .dph{position:relative;height:calc(310px + env(safe-area-inset-top,0px));overflow:hidden;color:rgba(255,255,255,.55)}
 .dph>svg{position:absolute;inset:0;width:100%;height:100%}
 .dph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}.dph img.ok{opacity:1}
-.dph .dsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
+.dpics{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.dpics::-webkit-scrollbar{display:none}
+.dpics>div{position:relative;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.ddots{position:absolute;left:0;right:0;bottom:7px;z-index:3;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.ddots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:width .2s,background .2s}.ddots i.on{width:16px;border-radius:3px;background:#fff}
+.dph .dsh{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
 .dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:7px;z-index:3;align-items:center;flex-wrap:nowrap}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
@@ -228,7 +233,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .tag2 svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .dfav{position:absolute;right:16px;bottom:-17px;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;z-index:6;box-shadow:0 4px 14px rgba(40,30,10,.25)}
 .dfav svg{width:19px;height:19px;fill:none;stroke:#e0555f;stroke-width:2}.dfav.on svg{fill:#e0555f;stroke:#e0555f}
-.dov{position:absolute;left:18px;right:60px;bottom:16px;color:#fff;z-index:3}
+.dov{pointer-events:none;position:absolute;left:18px;right:60px;bottom:16px;color:#fff;z-index:3}
 .dpr{font:700 31px/1.1 "Plus Jakarta Sans",sans-serif;letter-spacing:.3px;text-shadow:0 2px 12px rgba(0,0,0,.4)}.dpr small{font-size:15px;font-weight:600}
 .dcn{font-size:13px;opacity:.95;margin-top:4px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .dbody{padding:20px 18px 8px}
@@ -814,11 +819,13 @@ function detail(id) {
   const msg = `你好，我想了解这套房源：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
   const psf = x.sqft ? (x.price / x.sqft).toFixed(2) : '—';
   const fav = favs.has(x.id), recent = x.posted && (Date.now() / 1000 - x.posted) < 3 * 86400;
-  const photo = x.photo ? `<img referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : '';
+  const pics = x.photos || (x.photo ? [x.photo] : []), pic = (u, i) => `<img${i ? ' loading="lazy"' : ''} referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(u)}" onload="this.classList.add('ok')" onerror="this.remove()">`;
+  const photo = pics.length > 1 ? `<div class="dpics" id="dPics">${pics.map((u, i) => `<div>${pic(u, i)}</div>`).join('')}</div>` : pics.map(pic).join('');
+  const dots = pics.length > 1 ? `<div class="ddots" id="dDots">${pics.map((u, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : '';
   const IC_PIN = '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Z"/><circle cx="12" cy="10" r="2.600"/></svg>';
   const rd = v => (v >= 1e5 ? Math.round(v / 1e3) * 1e3 : Math.round(v / 10) * 10).toLocaleString('en-US'), cnyFull = rd(x.price * RATE), usdFull = rd(x.price * 0.23);
   const bookMsg = `你好，我想预约看房：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
-  openSheet(`<div class="dwrap"><div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>
+  openSheet(`<div class="dwrap"><div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>${dots}
 <div class="dtop"><button class="dround dgl dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 dgl">${rent ? '出租 · For Rent' : '出售 · For Sale'}</span><span class="tag2 dgl">${IC_PIN}${AREA[x.area]}</span></div>
 <div class="dright"><button class="dround dgl" type="button" id="dClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="dround dgl" type="button" id="dShare" aria-label="分享"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button></div>
 <div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' 月租' : ''}</div></div></div>
@@ -834,6 +841,7 @@ function detail(id) {
 <div class="dadv"><div class="av"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="4"/><path d="M4 21c0-4.200 3.600-7 8-7s8 2.800 8 7Z"/></svg><u></u></div><div><small>M Boutique Homes · 专属置业顾问</small><b>${esc(ADVISOR)}</b></div></div>
 ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP}在地图上查看这套房源的位置</button>` : ''}</div>
 <div class="dbar"><a class="a-ol" href="tel:+${WA}">${ICON_PH}电话咨询</a><a class="a-ol" href="${waLink(bookMsg)}" target="_blank" rel="noopener">预约看房</a>${WECHAT ? `<button class="a-wc" type="button" id="wcBtn">${ICON_WC}微信</button>` : ''}<a class="a-wa" href="${waLink(msg)}" target="_blank" rel="noopener">${ICON_WA}WhatsApp 咨询</a></div>`, 'det');
+  const dp = $('dPics'); if (dp) dp.onscroll = () => { const n = Math.round(dp.scrollLeft / dp.clientWidth); [...$('dDots').children].forEach((d, i) => d.classList.toggle('on', i === n)); };
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
   $('dShare').onclick = async () => {

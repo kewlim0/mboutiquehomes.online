@@ -35,6 +35,7 @@ const project = (title) => { const p = String(title || '').split(',').map((t) =>
 const PLACE = { 'klcc|so sofitel kuala lumpur residences': { lat: 3.158832, lng: 101.7154643 }, 'klcc|quill residence': { lat: 3.1597449, lng: 101.6991965 } };
 const keyOf = (area, proj) => `${area}|${proj.toLowerCase().split(/\s+/).join(' ')}`;
 
+const PHOTO = /^https:\/\/[a-z0-9.-]*pgimgs\.com\//i;
 function build() {
   const geo = readJson(path.join(DATA_DIR, 'geo_cache.json'));
   const cutoff = Date.now() / 1000 - KEEP_DAYS * 86400;
@@ -54,7 +55,8 @@ function build() {
       id, kind: r.kind, com: r.cat === 'commercial', area: r.area, project: proj, price,
       beds: String(r.beds || ''), baths: String(r.baths || ''), sqft: num(r.size),
       type: String(r.type || ''), furnish: String(r.furnish || ''),
-      photo: /^https:\/\/[a-z0-9.-]*pgimgs\.com\//i.test(r.photo || '') ? r.photo : '',
+      photo: PHOTO.test(r.photo || '') ? r.photo : '',
+      photos: (Array.isArray(r.photos) ? r.photos : []).filter((u) => PHOTO.test(u)).slice(0, 5),
       lat: inBox(r.area, g) ? g.lat : null, lng: inBox(r.area, g) ? g.lng : null, exact: !!(inBox(r.area, g) && !g.approx),
       seen: r.seen_at || 0,
       posted: Number(r.posted) || r.seen_at || 0,
@@ -113,7 +115,7 @@ function matches(x, f) {
   return true;
 }
 const pub = (x) => ({ id: x.id, kind: x.kind, area: x.area, project: x.project, price: x.price, beds: x.beds, baths: x.baths, sqft: x.sqft,
-  type: x.type, furnish: x.furnish, photo: x.photo, posted: x.posted, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
+  type: x.type, furnish: x.furnish, photo: x.photo, photos: x.photos.length > 1 ? x.photos : undefined, posted: x.posted, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
 const num2 = (v, d, max) => Math.max(0, Math.min(max, parseInt(v, 10) || d));
 
 function list(q) {
