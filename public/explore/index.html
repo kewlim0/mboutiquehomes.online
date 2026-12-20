@@ -136,7 +136,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:11.5px;margin:0 -5px 10px}
 .sq{background:#f1f2f5;border-radius:8px;padding:3px 6px;font-weight:600;white-space:nowrap}
 .bd{display:flex;gap:3px;align-items:center;color:var(--mute);white-space:nowrap}
-.bd svg{width:13px;height:13px;fill:none;stroke:var(--mute);stroke-width:2}
+.bd svg{width:15px;height:15px;fill:none;stroke:var(--gold2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .btn{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--cream2);color:var(--gold3);font-weight:700;font-size:13.5px;border-radius:12px;padding:10px 0}
 .btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.5}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 10px}
@@ -739,7 +739,7 @@ function card(x) {
 <div class="body"><h3>${esc(x.project)}</h3>
 <div class="price">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="cny">${cny(x.price, rent)}</div>${x.posted ? `<div class="cny">${postedTxt(x.posted)}</div>` : ''}
 <div class="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT[x.area]}</div>
-<div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 18V8m0 6h18v4m0-4v-3a3 3 0 0 0-3-3h-7v6"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</span></div>
+<div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</span></div>
 <span class="btn">查看详情 <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div></article>`;
 }
 const skb = (w, h, m) => `<i class="shim" style="width:${w};height:${h}px;margin:${m || 0}px 0 0"></i>`;
