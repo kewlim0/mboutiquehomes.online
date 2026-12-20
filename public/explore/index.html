@@ -426,6 +426,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .vsheet{overflow:hidden;position:absolute;z-index:7;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px var(--vsh);padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);visibility:hidden;touch-action:pan-y;transition:transform .3s cubic-bezier(.4,0,1,1),visibility 0s .3s}
 .vsheet.open{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.16,1,.3,1),visibility 0s}
 .vsheet.dragging{transition:none}
+.vsheet.vghost{pointer-events:none;transition:none}
 .vsheet.tall{height:74vh;max-height:74vh}
 .vgrab{width:40px;height:5px;border-radius:3px;background:#ddd5c2;margin:8px auto 0;flex:none}
 .vhead{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
@@ -1024,15 +1025,34 @@ const areaSkel = () => areaView === 'grid' ? `<div class="vgg">${cardSk().repeat
 function vShow(tall) {
   const sh = $('vSheet'); sh.classList.toggle('tall', !!tall); sh.classList.add('open'); $('mapView').classList.add('vopen');
 }
-function closeV() {
+/* the condo list is a full page: the whole page slides in from the right and leaves to the right.
+   A still copy of the sheet stands in for the page underneath (under) or the page that is leaving. */
+const PAGE_MS = 380;
+function pageGhost(under) {
+  const sh = $('vSheet'), st = $('vItems').scrollTop;
+  document.querySelectorAll('.vghost').forEach(e => e.remove());
+  const c = sh.cloneNode(true), it = c.querySelector('.vitems');
+  it.classList.remove('fadein'); it.style.animation = 'none';
+  c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); c.removeAttribute('id');
+  c.classList.add('vghost'); c.style.zIndex = under ? 6 : 8; c.setAttribute('aria-hidden', 'true');
+  sh.parentNode.insertBefore(c, under ? sh : sh.nextSibling); it.scrollTop = st;
+  setTimeout(() => c.remove(), PAGE_MS + 80);
+  return c;
+}
+function pageMove(el, dir, dy) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { if (dir !== 'in') el.remove(); return; }
+  const off = dir === 'down' ? 'translateY(100%)' : 'translateX(100%)', rest = dy ? `translateY(${dy}px)` : 'none';
+  el.animate(dir === 'in' ? [{ transform: off }, { transform: rest }] : [{ transform: rest }, { transform: off }], { duration: PAGE_MS, easing: dir === 'in' ? 'cubic-bezier(.2,.8,.2,1)' : 'cubic-bezier(.4,0,.6,1)', fill: dir === 'in' ? 'none' : 'forwards' });
+}
+function closeV(dy) {
+  const sh0 = $('vSheet');
+  if (sh0.classList.contains('open') && sh0.classList.contains('cdet')) {
+    pageMove(pageGhost(false), dy > 0 ? 'down' : 'out', dy > 0 ? dy : 0);
+    sh0.style.transition = 'none'; setTimeout(() => { sh0.style.transition = ''; }, 60);   // the real sheet is gone at once, the copy leaves
+  }
   clearTimeout(vtimer); ++vseq; areaOpen = null; areaDetail = null; curG = null; lastArea = state.area !== 'all' ? lastArea : null;
   $('vSheet').classList.remove('open', 'tall', 'detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); $('mapView').classList.remove('vopen'); activePin(null);
   if (cur.areas) renderDock();
-}
-/* going one level deeper slides the list in from the right; going back brings the upper level in from the left */
-function slideItems(dir) {
-  const el = $('vItems'); if (!el.animate) return;
-  el.animate(dir === 'r' ? [{ transform: 'translateX(100%)', opacity: .4 }, { transform: 'none', opacity: 1 }] : [{ transform: 'translateX(-32%)', opacity: .35 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,.8,.2,1)' });
 }
 let gq = { q: '', sort: 'new', kind: 'all', beds: 'all', fur: 'all', pmin: '', pmax: '' }, gseq = 0, gLoaded = 0, gTotal = 0, gBusy = false, gio = null;
 const SORTS = [['new', '按最新发布排序', '最新发布 ↓'], ['low', '按价格从低到高', '价格最低 ↑'], ['high', '按价格从高到低', '价格最高 ↓']];
@@ -1097,6 +1117,7 @@ function gApply() { gUI(); loadCondo(curG, true); }
 function gOpen(o) { $('vdTools').classList.toggle('open', o); $('vFilt').classList.toggle('on', o); $('vFilt').setAttribute('aria-expanded', o); }
 async function openCondo(g, pin) {
   const my = ++vseq, sh = $('vSheet'), fromArea = !!areaOpen;
+  if (fromArea) pageGhost(true);
   clearTimeout(vtimer); curG = g; activePin(pin || (bigStore.pins && bigStore.pins.get(g.key)));
   if (!fromArea) { areaOpen = null; sh.classList.remove('tall', 'detail'); }
   sh.classList.toggle('back', fromArea); if (fromArea) { areaDetail = g.key; sh.classList.add('detail'); }
@@ -1109,7 +1130,7 @@ async function openCondo(g, pin) {
   $('vcP').innerHTML = `出租 ${g.r} 套 · 出售 ${g.s} 套` + (g.ps ? ` <em>|</em> 均价 RM ${nf0(g.ps)}/sqft` : '');
   $('vSub').textContent = '';
   $('cFab').href = 'tel:+' + WA; $('cFab').innerHTML = ICON_PH;
-  vShow(fromArea); if (fromArea) slideItems('r');
+  vShow(fromArea); pageMove(sh, 'in');
   if (!fromArea) {   // put the circle in the middle of the part of the map that stays visible
     const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
@@ -1187,8 +1208,8 @@ window.addEventListener('error', e => {
 }, true);
 $('vItems').addEventListener('load', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { i.classList.add('in'); i.parentNode.classList.remove('ld'); } }, true);
 $('vItems').addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.closest('.vcv')) { const c = i.parentNode; c.classList.remove('ld'); c.innerHTML = IC_BLD; } }, true);
-$('vBack').onclick = () => { if (areaOpen && areaDetail) { areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); renderArea(true); $('vItems').scrollTop = gridScroll; slideItems('l'); activePin(null); } else closeV(); };
-$('vClose').onclick = closeV;
+$('vBack').onclick = () => { if (areaOpen && areaDetail) { pageMove(pageGhost(false), 'out'); areaDetail = null; vseq++; $('vSheet').classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); renderArea(true); $('vItems').scrollTop = gridScroll; activePin(null); } else closeV(); };
+$('vClose').onclick = () => closeV();
 $('vItems').addEventListener('click', e => {
   const fv = e.target.closest('[data-cfav]');
   if (fv) { e.stopPropagation(); const id = fv.dataset.cfav; favs.has(id) ? favs.delete(id) : favs.add(id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); fv.classList.toggle('on', favs.has(id)); return; }
@@ -1209,7 +1230,7 @@ document.querySelectorAll('.vseg button').forEach(b => b.onclick = () => { areaV
   const sh = $('vSheet'); let y0 = null, dy = 0;
   sh.addEventListener('touchstart', e => { if (e.target.closest('.vitems') && $('vItems').scrollTop > 0) return; y0 = e.touches[0].clientY; dy = 0; }, { passive: true });
   sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 4) { sh.classList.add('dragging'); sh.style.transform = `translateY(${dy}px)`; } }, { passive: true });
-  sh.addEventListener('touchend', () => { if (y0 === null) return; sh.classList.remove('dragging'); sh.style.transform = ''; if (dy > 80) closeV(); y0 = null; dy = 0; });
+  sh.addEventListener('touchend', () => { if (y0 === null) return; sh.classList.remove('dragging'); sh.style.transform = ''; if (dy > 80) closeV(dy); y0 = null; dy = 0; });
 })();
 const ZF = () => matchMedia('(max-width:380px)').matches ? .88 : 1;
 const vTop = () => { const b = $('vBar'); return (b.offsetTop + b.offsetHeight) * ZF(); };
