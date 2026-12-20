@@ -13,12 +13,12 @@ const zlib = require('zlib');
 const DATA_DIR = process.env.EXPLORE_DATA_DIR || '/var/www/qdconnect';
 const KEEP_DAYS = 90;
 const CACHE_MS = 5 * 60 * 1000;
-const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang' };
+const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Heights' };
 // a coordinate outside its area's box is a wrong geocoding match: the listing stays in the list but gets no map pin
-const BOX = { klcc: [3.130, 3.175, 101.685, 101.735], montkiara: [3.145, 3.195, 101.625, 101.675], ampang: [3.100, 3.200, 101.715, 101.800] };
+const BOX = { klcc: [3.130, 3.175, 101.685, 101.735], montkiara: [3.145, 3.195, 101.625, 101.675], ampang: [3.100, 3.200, 101.715, 101.800], bukittunku: [3.155, 3.185, 101.668, 101.692], damansara: [3.130, 3.172, 101.640, 101.682] };
 const inBox = (area, g) => { const b = BOX[area]; return !!(g && b && g.lat >= b[0] && g.lat <= b[1] && g.lng >= b[2] && g.lng <= b[3]); };
 
-const AREA_ZH = { klcc: '城中城', montkiara: '满家乐', ampang: '安邦' };
+const AREA_ZH = { klcc: '城中城', montkiara: '满家乐', ampang: '安邦', bukittunku: '东姑山 kenny hills', damansara: '白沙罗高原' };
 let cache = { at: 0, body: null };
 
 function readJsonl(file) {
