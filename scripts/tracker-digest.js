@@ -13,6 +13,58 @@ const fmt = (n) => 'RM ' + Number(n || 0).toLocaleString('en-MY', { minimumFract
 const waLink = (phone) => { const d = String(phone || '').replace(/\D/g, ''); return d ? 'https://wa.me/' + (d.startsWith('0') ? '6' + d : d) : ''; };
 const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const day = (d) => (d ? String(d).slice(0, 10) : '');
+const fs = require('fs');
+
+// New listings found by the listing collector (qdconnect daily_klcc.py, runs 09:00 / 15:00 / 21:00 MYT), read from its log:
+// every run in the last 24 hours (sent 09:15 MYT: yesterday 15:00 and 21:00, today 09:00), new listings per area and kind,
+// plus searches that gave up. Counts only, no listing details.
+const SCRAPE_LOG = process.env.SCRAPE_LOG || '/var/www/qdconnect/digest.log';
+const KIND_ZH = { rent: '租', sale: '售', rent_com: '商业租', sale_com: '商业售' };
+const AREAS = ['KLCC', 'Mont Kiara', 'Ampang', 'Bukit Tunku', 'Damansara Heights'];   // always listed in the total, 0 when nothing new
+const mytNow = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');   // log times are MYT
+function readLog() { try { return fs.readFileSync(SCRAPE_LOG, 'utf8'); } catch { return null; } }
+// the 09:00 run can still be going at 09:15: wait for its end line, at most 20 minutes
+async function waitForRun() {
+  for (let i = 0; i < 20; i++) {
+    const raw = readLog(); if (!raw) return;
+    const s = raw.lastIndexOf('=== run start'); if (s < 0 || raw.lastIndexOf('=== run end') > s) return;   // nothing running
+    const started = raw.slice(raw.lastIndexOf('\n', s) + 1, raw.lastIndexOf('\n', s) + 20);
+    if (Date.parse(mytNow().replace(' ', 'T') + 'Z') - Date.parse(started.replace(' ', 'T') + 'Z') > 60 * 60000) return;   // a run that never ended: don't wait for it
+    await new Promise((ok) => setTimeout(ok, 60000));
+  }
+}
+function scrapeLines() {
+  const raw = readLog();
+  if (raw == null) return ['【房源抓取】', '- 读不到抓取记录', ''];
+  const from = new Date(Date.parse(mytNow().replace(' ', 'T') + 'Z') - 86400000).toISOString().slice(0, 19).replace('T', ' ');   // 24 hours back, MYT
+  const runs = []; let run = null;
+  for (const line of raw.split('\n')) {
+    const t = line.slice(0, 19);
+    if (t < from) continue;
+    if (line.includes('=== run start')) { run = { t, areas: new Map(), fail: [], rc: null }; runs.push(run); continue; }
+    if (!run) continue;
+    let m = line.match(/\[(.+) (rent|sale|rent_com|sale_com)\] fetched \d+ listings, (\d+) new/);
+    if (m) { const a = run.areas.get(m[1]) || {}; a[m[2]] = (a[m[2]] || 0) + Number(m[3]); run.areas.set(m[1], a); continue; }
+    if ((m = line.match(/\[(.+) (rent|sale|rent_com|sale_com)\] fetch failed \(second pass, giving up\)/))) { run.fail.push(m[1] + ' ' + KIND_ZH[m[2]]); continue; }
+    if ((m = line.match(/=== run end rc=(\d+)/))) { run.rc = Number(m[1]); run = null; }
+  }
+  if (!runs.length) return ['【房源抓取】', '- 过去 24 小时没有抓取记录', ''];
+  const L = ['【房源抓取 · 过去 24 小时】'], total = new Map(AREAS.map((a) => [a, 0]));
+  for (const r of runs) {
+    const parts = [], sum = [...r.areas.values()].reduce((n, a) => n + Object.values(a).reduce((x, y) => x + y, 0), 0);
+    for (const [area, a] of r.areas) {
+      parts.push(area + ' ' + Object.keys(KIND_ZH).filter((k) => k in a).map((k) => KIND_ZH[k] + ' ' + a[k]).join(' · '));
+      total.set(area, (total.get(area) || 0) + Object.values(a).reduce((x, y) => x + y, 0));
+    }
+    let s = `${r.t.slice(5, 16)} 场：新房源 ${sum} 条` + (parts.length ? '（' + parts.join('；') + '）' : '');
+    if (r.fail.length) s += ' — 没抓到：' + r.fail.join('、');
+    if (r.rc === null) s += ' — 还在跑或中断了';
+    else if (r.rc) s += ' — 出错结束';
+    L.push('- ' + s);
+  }
+  L.push('- 合计：' + ([...total].map(([a, n]) => `${a} ${n}`).join(' · ') || '0'), '');
+  return L;
+}
 
 async function build() {
   const myt = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);   // today in Malaysia
@@ -42,6 +94,7 @@ async function build() {
   }
   sec(`SIM 卡 ${SIM_DAYS} 天内到期`, sims, (r) => `${r.alias} (${r.telco}) — ${tag(r.d)}`);
   if (L.length === 2) L.push('今日无事项。', '');
+  L.push(...scrapeLines());
   return { text: L.join('\n'), html: toHtml(L, follow) };
 }
 
@@ -66,6 +119,7 @@ function toHtml(L, follow) {
 }
 
 (async () => {
+  if (process.argv.includes('--send')) await waitForRun();
   const { text: body, html } = await build();
   if (!process.argv.includes('--send')) { console.log(body); return; }
   const { RESEND_API_KEY: key, DIGEST_TO: to } = process.env;
