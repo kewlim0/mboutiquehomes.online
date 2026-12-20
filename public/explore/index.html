@@ -223,7 +223,8 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .ddots{position:absolute;left:0;right:0;bottom:7px;z-index:3;display:flex;justify-content:center;gap:5px;pointer-events:none}
 .ddots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5);transition:width .2s,background .2s}.ddots i.on{width:16px;border-radius:3px;background:#fff}
 .dph .dsh{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
-.dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:7px;z-index:3;align-items:center;flex-wrap:nowrap}
+.dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:3;align-items:center;flex-wrap:nowrap}
+.dtop .tag2{min-width:0;padding:6px 9px;gap:4px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}.dtop .tag2:last-child{flex-shrink:1}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
 .dround svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -591,7 +592,7 @@ body.peek .ctag,body.peek .zall{display:none}
   <div class="sech"><div><h2>精选房源</h2><p>按区域、租售浏览，价格同时显示人民币</p></div><span class="cnt" id="total"><i class="shim pill-sk" style="width:54px"></i></span></div>
   <div class="seg cat" data-cat><button data-v="all" class="on" type="button">住宅</button><button data-v="com" type="button">商业（办公室 · 店铺）</button></div>
   <div class="seg" id="kindSeg"><button data-v="all" class="on">全部</button><button data-v="sale">出售</button><button data-v="rent">出租</button></div>
-  <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 双子塔</button><button class="nocom" data-v="montkiara">Mont Kiara 满家乐</button><button class="nocom" data-v="ampang">Ampang 安邦</button><button class="nocom" data-v="bukittunku">Bukit Tunku 东姑山</button><button class="nocom" data-v="damansara">Damansara Heights 白沙罗高原</button></div>
+  <div class="chips" id="areaChips"><button data-v="all" class="on">全部区域</button><button data-v="klcc">KLCC 双子塔</button><button class="nocom" data-v="montkiara">Mont Kiara 满家乐</button><button class="nocom" data-v="ampang">Ampang 安邦</button><button class="nocom" data-v="bukittunku">Bukit Tunku 东姑山</button><button class="nocom" data-v="damansara">Damansara Hts 白沙罗高原</button></div>
   <div class="filters">
     <label class="sel"><small>价格</small><select id="fPrice"></select></label>
     <label class="sel nocom"><small>房型</small><select id="fBeds"><option value="all">不限</option><option value="0">Studio</option><option value="1">1 房</option><option value="2">2 房</option><option value="3">3 房</option><option value="4">4 房</option><option value="5">5 房以上</option></select></label>
@@ -679,8 +680,8 @@ const PAGE = 24;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AREA = { klcc: 'KLCC 双子塔', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原' };
-const AREA_SHORT = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Heights' };
+const AREA = { klcc: 'KLCC 双子塔', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Hts 白沙罗高原' };
+const AREA_SHORT = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Hts' };
 const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '无家具', 'Fully Fitted': '全装修', 'Partially Fitted': '部分装修', 'Bare': '毛坯' };
 const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地',
   'Bungalow House': '独栋别墅', 'Link Bungalow': '连栋别墅', 'Zero-Lot Bungalow': '独栋别墅', 'Twin Villas': '双拼别墅', 'Cluster House': '集群排屋', 'Townhouse': '联排别墅', 'Bungalow Land': '别墅地', 'Flat': '组屋', 'Office': '办公室', 'Shop': '店铺', 'Retail Space': '零售店面', 'Retail Office': '商铺办公', 'Shop-Office': '商住店屋', 'Hotel / Resort': '酒店', 'Commercial Land': '商业地', 'Soho': 'SOHO', 'Sofo': 'SOFO', 'Sovo': 'SOVO',
@@ -774,7 +775,7 @@ async function loadPins() {
   renderDock();
   $('vSum').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · ${cur.groups.length} 个楼盘`;
   $('mapSub').textContent = `${cur.n.toLocaleString('en-US')} 套房源 · 按区域浏览`;
-  drawPins();
+  comZone(); drawPins();
   const k = $('bigSk'); if (k && (!big || big === 1 || bigReady)) { k.classList.add('out'); setTimeout(() => k.remove(), 600); }
   const none = $('mNone'); if (none) none.remove();
   if (!cur.groups.length) { const n = document.createElement('div'); n.id = 'mNone'; n.className = 'mnone'; n.textContent = '没有符合条件的房源，试试放宽筛选'; $('mapView').appendChild(n); }
@@ -873,7 +874,8 @@ function setCat(v) {
   document.body.classList.toggle('com', isCom());
   document.querySelectorAll('[data-cat] button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('vdq').placeholder = isCom() ? '搜索面积、价格、类型…' : '搜索房数、价格、家具…';
-  fillFur(); lastArea = null; lastCounts = {}; vApply(true);
+  if (!isCom() && autoZone) setZone(null, false);
+  autoZone = false; fillFur(); lastArea = null; lastCounts = {}; vApply(true);
 }
 document.querySelectorAll('[data-cat]').forEach(s => { s.onclick = e => { const b = e.target.closest('button'); if (b) setCat(b.dataset.v); }; });
 /* filters */
@@ -997,7 +999,9 @@ function aroundShow() {
   aroundNames.forEach((el, i) => { if (taken.some(t => hit(t, box[i]))) el.style.visibility = 'hidden'; else taken.push(box[i]); });
 }
 /* ===== one area up close ===== */
-let zone = null, tags = [], tagT = 0;
+let zone = null, tags = [], tagT = 0, autoZone = false;
+/* commercial is KLCC only: its map opens straight on the marked buildings, without the overview in between */
+function comZone() { if (!isCom() || zone || peek || !$('mapView').classList.contains('on')) return; autoZone = true; setZone('klcc'); }
 function setZone(k, fit = true) {
   if (zone === k) { if (k && fit) fitZone(); return; }
   zone = k; $('mapView').classList.toggle('zone', !!k);
@@ -1104,7 +1108,7 @@ function openMap(opt = {}) {
   initBig(() => {
     foldAttr(); setTimeout(foldAttr, 600);
     if (opt.focus) { big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); drawPins(); }
-    else fitAll();
+    else { comZone(); fitAll(); }
   });
   setTimeout(() => big && big !== 1 && big.resize(), 450);
 }
@@ -1123,13 +1127,13 @@ function endPeek() {
 }
 function depth() {
   const v = $('vSheet').classList, map = $('mapView').classList.contains('on') && !(peek && peek.opened);
-  return (map ? 1 : 0) + (map && zone ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
+  return (map ? 1 : 0) + (map && zone && !isCom() ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
 }
 function goBack() {
   if (peek) endPeek();
   else if ($('sheet').classList.contains('on')) closeSheet();
   else if ($('vSheet').classList.contains('open')) { if ($('vSheet').classList.contains('cdet')) $('vBack').click(); else closeV(); }
-  else if (zone) setZone(null);
+  else if (zone && !isCom()) setZone(null);
   else if ($('mapView').classList.contains('on')) closeMap();
 }
 const histD = () => (history.state && history.state.d) || 0;
@@ -1201,7 +1205,7 @@ function renderResults() {
   const q = $('vQ').value.trim().toLowerCase(), box = $('vRes');
   $('vSearch').classList.toggle('has', !!q); $('vBar').classList.toggle('searching', !!q);
   if (!q) { box.classList.remove('show'); box.innerHTML = ''; return; }
-  const hit = cur.groups.filter(g => (g.project + ' ' + AREA[g.area]).toLowerCase().includes(q))
+  const hit = cur.groups.filter(g => (g.project + ' ' + AREA[g.area] + (g.area === 'damansara' ? ' damansara heights' : '')).toLowerCase().includes(q))
     .sort((a, b) => (a.project.toLowerCase().startsWith(q) ? 0 : 1) - (b.project.toLowerCase().startsWith(q) ? 0 : 1) || b.n - a.n).slice(0, 8);
   box.innerHTML = hit.length ? hit.map(g => `<button class="vhit" type="button" data-k="${esc(g.key)}"><span class="vd">${g.n}</span><span><b>${esc(g.project)}</b><small>${AREA_SHORT2[g.area]} · ${g.n} 套房源</small></span></button>`).join('')
     : '<div class="vhit none">当前筛选下没有匹配的楼盘</div>';
