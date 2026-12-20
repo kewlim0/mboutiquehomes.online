@@ -225,7 +225,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .dph .dsh{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
 .dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:3;align-items:center;flex-wrap:nowrap}
 .dtop .tag2{min-width:0;padding:6px 9px;gap:4px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}.dtop .tag2:last-child{flex-shrink:1}
-.twin{pointer-events:none;z-index:3;width:32px;height:44px;filter:drop-shadow(0 1px 2px rgba(255,255,255,.9)) drop-shadow(0 1px 3px rgba(0,0,0,.25))}.twin svg{width:100%;height:100%;display:block}
+.twin{pointer-events:none;width:32px;height:44px;--tw:1}.twin.up{z-index:3}.twin svg{transform:scale(var(--tw));transform-origin:50% 100%}.twin{filter:drop-shadow(0 1px 2px rgba(255,255,255,.9)) drop-shadow(0 1px 3px rgba(0,0,0,.25))}.twin svg{width:100%;height:100%;display:block}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
 .dround svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -1053,6 +1053,8 @@ function addTowers() {
   const el = document.createElement('div'); el.className = 'twin'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<svg viewBox="0 0 40 56"><g fill="#3d4450"><path d="M8 54V22l2-3V12l1.5-3V2h1v7L14 12v7l2 3v32z"/><path d="M24 54V22l2-3V12l1.5-3V2h1v7L30 12v7l2 3v32z"/><rect x="15.5" y="27" width="9" height="2.2" rx="1"/></g><g fill="#fff" opacity=".55"><rect x="10.5" y="24" width="1.4" height="28"/><rect x="26.5" y="24" width="1.4" height="28"/></g></svg>';
   new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(TOWERS).addTo(big);
+  const size = () => { const z = big.getZoom(), k = Math.max(.38, Math.min(1, (z - 10) / 2.6 + .38)); el.style.setProperty('--tw', k.toFixed(2)); el.classList.toggle('up', z >= 12); };   // small far out, full size up close
+  big.on('zoom', size); size();
 }
 function addAreas() {
   tintMap(big); addAround(); addTowers();
