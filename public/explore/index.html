@@ -217,6 +217,10 @@ body.com .nocom,body.com .card .bd{display:none!important}
 
 /* detail sheet */
 .sheet.det{padding:0;overflow:auto;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none}
+/* a listing is a page: it comes in from the right and leaves to the right (the small sheets still rise from below) */
+.sheet.det:not(.on){transform:translateX(105%);transform:translateX(max(105%,100vw));visibility:hidden}
+.sheet.det{transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s .38s}.sheet.det.on{transition:transform .38s cubic-bezier(.2,.8,.2,1),visibility 0s}
+@media (prefers-reduced-motion:reduce){.sheet.det,.sheet.det.on{transition:none}}
 .sheet.det .grab{display:none}
 .sheet.det .x{display:none}
 .dwrap{position:relative}
@@ -818,9 +822,10 @@ function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on
 
 /* ===== sheets ===== */
 function openSheet(html, cls) {
-  const s = $('sheet'); s.className = 'sheet' + (cls ? ' ' + cls : ''); s.innerHTML = '<div class="grab"></div><button class="x" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' + html;
-  $('veil').classList.add('on'); requestAnimationFrame(() => s.classList.add('on'));
+  const s = $('sheet'); s.style.transition = 'none'; s.className = 'sheet' + (cls ? ' ' + cls : ''); s.innerHTML = '<div class="grab"></div><button class="x" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' + html;
   s.querySelector('.x').onclick = closeSheet; s.scrollTop = 0;
+  void s.offsetWidth; s.style.transition = '';   // put it at its starting side first (right or below), then let it slide
+  $('veil').classList.add('on'); requestAnimationFrame(() => s.classList.add('on'));
 }
 function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); }
 $('veil').onclick = closeSheet;
