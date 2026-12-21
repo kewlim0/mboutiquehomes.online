@@ -334,6 +334,13 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vinfo b{font-weight:600;color:var(--ink);white-space:nowrap}.vinfo u{cursor:pointer}
 .vres{display:none;margin:8px 0 2px;max-height:38vh;overflow-y:auto;border-top:1px solid var(--line)}
 .vres.show{display:block}
+/* the search bar unfolds to its new height; what is inside comes in just after, one after the other */
+.vbar.unfold{overflow:hidden}
+.vres.in>*{animation:vresin .36s cubic-bezier(.2,.8,.2,1) both .06s}
+.vres.in .hot button{animation:vresin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.035s)}
+.vbar.fold .vcat{animation:vresin .34s ease both .08s}
+@keyframes vresin{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.vres.in>*,.vres.in .hot button,.vbar.fold .vcat{animation:none}}
 .vhit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line)}
 .vhit:last-child{border-bottom:0}
 .vhit .vd{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(135deg,#d2ae68,#b08b43)}
@@ -355,7 +362,8 @@ body.peek .poi{display:none}
 /* the way from a condo to the place */
 .vtrip{position:absolute;z-index:5;left:10px;right:10px;display:none;background:#fff;border-radius:18px;padding:11px 12px 10px;box-shadow:0 8px 28px var(--vsh)}
 .mapview.trip .vtrip{display:block}.mapview.trip .zall{display:none!important}
-.mapview.vopen .vtrip,.vbar.searching~.vtrip,body.peek .vtrip{display:none}
+.vtrip{transition:opacity .22s,transform .3s cubic-bezier(.16,1,.3,1)}.vbar.searching~.vtrip{opacity:0;pointer-events:none;transform:translateY(12px)}
+.mapview.vopen .vtrip,body.peek .vtrip{display:none}
 .vtrip .th{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;padding-right:30px}.vtrip .th span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtrip .th em{font-style:normal;color:var(--mute);flex:none}
 .vtrip .tx{position:absolute;right:8px;top:6px;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:14px}
 .vtrip .tm{display:flex;gap:8px;margin-top:8px}
@@ -1428,14 +1436,26 @@ $('vOk').onclick = () => {   // filters already work as they are tapped; this ta
 };
 
 /* ---- search: well-known places, and the condos on the map right now; an empty box offers popular places ---- */
-let hotOn = false;
+let hotOn = false, barH = 0, barRun = null;      // barH = the height the bar is on its way to
+function unfold(change) {      // makes the change, then lets the bar glide from its old height to the new one
+  const b = $('vBar'), from = parseFloat(getComputedStyle(b).height), was = $('vRes').classList.contains('show');
+  if (barRun) { barRun.onfinish = null; barRun.cancel(); barRun = null; } b.classList.remove('unfold', 'fold'); barH = 0;
+  change();
+  const now = $('vRes').classList.contains('show'); $('vRes').classList.toggle('in', now && !was); if (was && !now) b.classList.add('fold');
+  const to = parseFloat(getComputedStyle(b).height);
+  if (Math.abs(to - from) < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  barH = b.offsetHeight; b.classList.add('unfold');
+  barRun = b.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: now && !was ? 380 : 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  barRun.onfinish = () => { barRun = null; barH = 0; b.classList.remove('unfold'); };
+}
+const renderResults = () => unfold(drawResults);
 const placeRow = p => { const c = nearOf(p); return `<button class="vhit" type="button" data-p="${p.i}"><span class="vd pl">${PIC[p.k]}</span><span><b>${esc(p.n)}</b><small>${PK[p.k]} · ${c.list.length ? `${c.r} 公里内 ${nf0(c.n)} 套房源` : '附近暂时没有房源'}</small></span></button>`; };
-function renderResults() {
+function drawResults() {
   const raw = $('vQ').value.trim(), q = raw.toLowerCase(), box = $('vRes');
   $('vSearch').classList.toggle('has', !!q); $('vBar').classList.toggle('searching', !!q || hotOn);
   if (!q) {
     box.classList.toggle('show', hotOn);
-    box.innerHTML = hotOn ? `<div class="vgt">热门地点 · 点一下看附近房源</div><div class="hot">${HOT.map(p => `<button type="button" data-p="${p.i}">${PIC[p.k]}${esc(shortN(p))}</button>`).join('')}</div>` : '';
+    box.innerHTML = hotOn ? `<div class="vgt">热门地点 · 点一下看附近房源</div><div class="hot">${HOT.map((p, i) => `<button type="button" style="--i:${i}" data-p="${p.i}">${PIC[p.k]}${esc(shortN(p))}</button>`).join('')}</div>` : '';
     return;
   }
   const spots = findPlaces(q).slice(0, 6);
@@ -1748,7 +1768,7 @@ document.querySelectorAll('.vseg button').forEach(b => b.onclick = () => { areaV
   sh.addEventListener('touchend', () => { if (y0 === null) return; sh.classList.remove('dragging'); sh.style.transform = ''; if (dy > 80) closeV(dy); y0 = null; dy = 0; });
 })();
 const ZF = () => matchMedia('(max-width:380px)').matches ? .88 : 1;
-const vTop = () => { const b = $('vBar'); return (b.offsetTop + b.offsetHeight) * ZF(); };
+const vTop = () => { const b = $('vBar'); return (b.offsetTop + (barH || b.offsetHeight)) * ZF(); };
 function topPadFix() { document.documentElement.style.setProperty('--blurH', (vTop() + 50) + 'px'); }
 new ResizeObserver(topPadFix).observe($('vBar')); addEventListener('resize', topPadFix);
 
