@@ -292,14 +292,12 @@ body.com .nocom,body.com .card .bd{display:none!important}
 /* open: the filter icon turns into a down arrow; tapping it folds the panel away */
 .vtoggle svg{transition:opacity .25s,transform .3s}.vtoggle .dn{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px;width:20px;height:20px;stroke-width:2.4;opacity:0;transform:rotate(-90deg) scale(.6)}
 .vbar.open .vtoggle .fi{opacity:0;transform:rotate(90deg) scale(.6)}.vbar.open .vtoggle .dn{opacity:1;transform:none}.vbar.open .vtoggle.hasf:after{opacity:0}
-/* 确定: plain until a filter is set, then gold with a short flash every 3 seconds */
-.vok{position:relative;overflow:hidden;border:0;border-radius:99px;padding:9px 24px;font:inherit;font-size:13.5px;font-weight:700;background:var(--vchip);color:var(--mute);cursor:pointer;transition:background .3s,color .3s,transform .1s}
+/* 确定: plain until a filter is set, then gold with a soft ring that spreads and fades every 3 seconds */
+.vok{border:0;border-radius:99px;padding:9px 24px;font:inherit;font-size:13.5px;font-weight:700;background:var(--vchip);color:var(--mute);cursor:pointer;transition:background .3s,color .3s,transform .1s}
 .vok:active{transform:scale(.95)}
-.vok.lit{background:#b08b43;color:#fff;animation:okglow 3s ease-out infinite}
-.vok.lit:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-110%);animation:okflash 3s ease-out infinite}
-@keyframes okglow{0%,24%,100%{box-shadow:0 0 0 0 rgba(176,139,67,0);filter:none}8%{box-shadow:0 0 0 5px rgba(176,139,67,.3);filter:brightness(1.18)}}
-@keyframes okflash{0%{transform:translateX(-110%)}24%,100%{transform:translateX(110%)}}
-@media (prefers-reduced-motion:reduce){.vok.lit,.vok.lit:after{animation:none}}
+.vok.lit{background:#b08b43;color:#fff;animation:okpulse 3s ease-out infinite}
+@keyframes okpulse{0%{box-shadow:0 0 0 0 rgba(176,139,67,.42)}45%,100%{box-shadow:0 0 0 9px rgba(176,139,67,0)}}
+@media (prefers-reduced-motion:reduce){.vok.lit{animation:none}}
 .vbar.open .vtoggle{background:var(--vaccbg)}.vbar.open .vtoggle svg{stroke:var(--vacc)}
 .vtoggle.hasf:after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--vacc);border:2px solid #fff}
 .vsearch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;background:var(--vchip);border-radius:99px;border:1.5px solid transparent;transition:border-color .15s,background .15s}
@@ -311,7 +309,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vsearch.has .vclear{display:block}
 .vpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
 .vbar.open .vpanel{grid-template-rows:1fr}
-.vpanel>div{overflow:hidden;min-height:0}.vpanel .vinfo{padding:0 6px 6px 4px}
+.vpanel>div{overflow:hidden;min-height:0}.vpanel .vinfo{padding:4px 9px 9px 4px}
 .vbar.searching .vpanel{display:none}
 .vfilters{margin-top:10px}
 .vrow2{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
