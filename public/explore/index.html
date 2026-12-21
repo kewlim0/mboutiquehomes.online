@@ -1391,14 +1391,17 @@ function endPeek() {
   if (p.opened) { $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
   else if (trip) fitTrip(); else if (near) fitNear(); else if (zone) fitZone();
 }
+const barDown = () => $('vBar').classList.contains('searching') || $('vBar').classList.contains('open');      // the search results or the filters hang open
 function depth() {
   const v = $('vSheet').classList, map = $('mapView').classList.contains('on') && !(peek && peek.opened);
-  return (map ? 1 : 0) + (map && (near || (zone && !isCom())) ? 1 : 0) + (map && trip ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
+  return (map ? 1 : 0) + (map && barDown() ? 1 : 0) + (map && (near || (zone && !isCom())) ? 1 : 0) + (map && trip ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
 }
 function goBack() {
   if (peek) endPeek();
   else if ($('sheet').classList.contains('on')) closeSheet();
+  else if ($('mapView').classList.contains('on') && barDown() && !$('vSheet').classList.contains('cdet')) foldBar();
   else if ($('vSheet').classList.contains('open')) { if ($('vSheet').classList.contains('cdet')) $('vBack').click(); else closeV(); }
+  else if ($('mapView').classList.contains('on') && barDown()) foldBar();
   else if (trip) endTrip(true);
   else if (near) { setZone(null); comZone(); }
   else if (zone && !isCom()) setZone(null);
@@ -1418,7 +1421,7 @@ addEventListener('popstate', () => {
   histSync();
 });
 $('openMap').onclick = () => openMap(); $('openMap2').onclick = () => openMap(); $('mapCard').onclick = () => openMap(); $('mapBack').onclick = goBack;
-{ const mo = new MutationObserver(histSync); for (const e of [$('mapView'), $('vSheet'), $('sheet'), document.body]) mo.observe(e, { attributes: true, attributeFilter: ['class'] }); histSync(); }
+{ const mo = new MutationObserver(histSync); for (const e of [$('mapView'), $('vSheet'), $('vBar'), $('sheet'), document.body]) mo.observe(e, { attributes: true, attributeFilter: ['class'] }); histSync(); }
 /* links to a place on this page scroll there without adding a step for the back key */
 document.addEventListener('click', e => { const a = e.target.closest('a[href="#top"],a[href="#list"]'); if (!a) return; e.preventDefault(); if (a.hash === '#top') scrollTo({ top: 0, behavior: 'smooth' }); else $('list').scrollIntoView({ behavior: 'smooth' }); });
 
@@ -1492,6 +1495,22 @@ function unfold(change) {      // makes the change at once, then lets the plate 
   barRun.onfinish = () => { b.classList.remove('unfold'); barRun.cancel(); barRun = null; };
 }
 const renderResults = () => unfold(drawResults);
+function foldBar() {      // back: the search results or the filters go up again
+  hotOn = false; $('vQ').value = ''; if (document.activeElement && $('vBar').contains(document.activeElement)) document.activeElement.blur();
+  unfold(() => { drawResults(); $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false); });
+}
+/* Android: the first back only puts the keyboard away and tells the page nothing else; with nothing typed the popular places go with it */
+if (window.visualViewport) {
+  const tall = () => visualViewport.height * visualViewport.scale;
+  let full = tall(), wide = innerWidth, kb = false;      // full = the height without a keyboard
+  $('vQ').addEventListener('focus', () => { if (innerWidth !== wide) { wide = innerWidth; full = 0; } full = Math.max(full, tall()); });
+  visualViewport.addEventListener('resize', () => {
+    const h = tall(); if (innerWidth !== wide) { wide = innerWidth; full = 0; kb = false; }
+    full = Math.max(full, h);
+    const up = h < full - 120, gone = kb && !up; kb = up;
+    if (gone && document.activeElement === $('vQ') && !$('vQ').value.trim()) foldBar();
+  });
+}
 const placeRow = p => { const c = nearOf(p); return `<button class="vhit" type="button" data-p="${p.i}"><span class="vd pl">${PIC[p.k]}</span><span><b>${esc(p.n)}</b><small>${PK[p.k]} · ${c.list.length ? `${c.r} 公里内 ${nf0(c.n)} 套房源` : '附近暂时没有房源'}</small></span></button>`; };
 function drawResults() {
   const raw = $('vQ').value.trim(), q = raw.toLowerCase(), box = $('vRes');
