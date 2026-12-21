@@ -32,6 +32,9 @@ function readJson(file) {
 const num = (s) => { const m = /[\d,]+(?:\.\d+)?/.exec(String(s || '')); return m ? Number(m[0].replace(/,/g, '')) : 0; };
 const project = (title) => { const p = String(title || '').split(',').map((t) => t.trim()); return /^(office|retail|shop|soho)( (space|lot|unit|suite))?s?$/i.test(p[0]) && p[1] ? p[1] : p[0]; };   // 'Office, Retail @ KL Trillion' -> the second part
 // condos the geocoder put on the middle of KLCC; positions from OpenStreetMap (SO Sofitel is in Oxley Towers)
+// 使馆区 (Embassy Row): the part of the Ampang area inside Kuala Lumpur (west of the KL / Selangor line). Listings there still count as Ampang, they are only marked.
+const EMB = [[101.73515, 3.16565], [101.73513, 3.16442], [101.73585, 3.1648], [101.73823, 3.16477], [101.73955, 3.16436], [101.73962, 3.16249], [101.73998, 3.16221], [101.74652, 3.16226], [101.74821, 3.1618], [101.74838, 3.16214], [101.74978, 3.1606], [101.75093, 3.16045], [101.74906, 3.15861], [101.74913, 3.15828], [101.75035, 3.15761], [101.74816, 3.15344], [101.74716, 3.15366], [101.74678, 3.14958], [101.74068, 3.15087], [101.7406, 3.14858], [101.74165, 3.1484], [101.7389, 3.14453], [101.7404, 3.14355], [101.73956, 3.14179], [101.73627, 3.13887], [101.73508, 3.13573], [101.73597, 3.13867], [101.73857, 3.14209], [101.73877, 3.14335], [101.73829, 3.1446], [101.7375, 3.14542], [101.73372, 3.14776], [101.73228, 3.15103], [101.73102, 3.15209], [101.72922, 3.15256], [101.72634, 3.15191], [101.72436, 3.1521], [101.72409, 3.15413], [101.72342, 3.15538], [101.7222, 3.15695], [101.72016, 3.15826], [101.71945, 3.15934], [101.71976, 3.16059], [101.72148, 3.1616], [101.72238, 3.16173], [101.72454, 3.16093], [101.72598, 3.16095], [101.72976, 3.16351], [101.73264, 3.16429], [101.73515, 3.16565]];
+const inPoly = (lng, lat, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j]; if ((yi > lat) !== (yj > lat) && lng < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c; } return c; };
 const PLACE = { 'klcc|so sofitel kuala lumpur residences': { lat: 3.158832, lng: 101.7154643 }, 'klcc|quill residence': { lat: 3.1597449, lng: 101.6991965 } };
 const keyOf = (area, proj) => `${area}|${proj.toLowerCase().split(/\s+/).join(' ')}`;
 
@@ -58,6 +61,7 @@ function build() {
       photo: PHOTO.test(r.photo || '') ? r.photo : '',
       photos: (Array.isArray(r.photos) ? r.photos : []).filter((u) => PHOTO.test(u)).slice(0, 5),
       lat: inBox(r.area, g) ? g.lat : null, lng: inBox(r.area, g) ? g.lng : null, exact: !!(inBox(r.area, g) && !g.approx),
+      emb: r.area === 'ampang' && inBox(r.area, g) && inPoly(g.lng, g.lat, EMB),
       seen: r.seen_at || 0,
       posted: Number(r.posted) || r.seen_at || 0,
     });
@@ -103,7 +107,7 @@ function matches(x, f) {
   if (f.pmin && x.price < f.pmin) return false;
   if (f.pmax && x.price > f.pmax) return false;
   if (f.q) {
-    const hay = (x.project + ' ' + AREA[x.area] + ' ' + (AREA_ZH[x.area] || '')).toLowerCase();
+    const hay = (x.project + ' ' + AREA[x.area] + ' ' + (AREA_ZH[x.area] || '') + (x.emb ? ' 使馆区 embassy' : '')).toLowerCase();
     if (!f.q.split(' ').every((w) => hay.includes(w))) return false;
   }
   if (f.price !== 'all') {
@@ -115,7 +119,7 @@ function matches(x, f) {
   return true;
 }
 const pub = (x) => ({ id: x.id, kind: x.kind, area: x.area, project: x.project, price: x.price, beds: x.beds, baths: x.baths, sqft: x.sqft,
-  type: x.type, furnish: x.furnish, photo: x.photo, photos: x.photos.length > 1 ? x.photos : undefined, posted: x.posted, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
+  type: x.type, furnish: x.furnish, photo: x.photo, photos: x.photos.length > 1 ? x.photos : undefined, posted: x.posted, emb: x.emb || undefined, lat: x.exact ? x.lat : null, lng: x.exact ? x.lng : null });
 const num2 = (v, d, max) => Math.max(0, Math.min(max, parseInt(v, 10) || d));
 
 function list(q) {

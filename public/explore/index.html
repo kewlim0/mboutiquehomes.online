@@ -231,6 +231,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .dph .dsh{pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.32) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 46%,rgba(20,14,4,.74) 100%)}
 .dtop{position:absolute;left:14px;right:60px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:3;align-items:center;flex-wrap:nowrap}
 .dtop .tag2{min-width:0;padding:6px 9px;gap:4px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}.dtop .tag2:last-child{flex-shrink:1}
+.embtag{pointer-events:none;z-index:9999!important;font-size:11.5px;font-weight:700;color:#5d4691;background:#fff;border:1px solid #c9bde3;border-radius:99px;padding:3px 9px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .twin{pointer-events:none;width:32px;height:44px;--tw:1}.twin.up{z-index:3}.twin svg{transform:scale(var(--tw));transform-origin:50% 100%}.twin{filter:drop-shadow(0 1px 2px rgba(255,255,255,.9)) drop-shadow(0 1px 3px rgba(0,0,0,.25))}.twin svg{width:100%;height:100%;display:block}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
@@ -738,7 +739,7 @@ function card(x) {
 <span class="ft">${esc(FUR[x.furnish] || '')}</span></div>
 <div class="body"><h3>${esc(x.project)}</h3>
 <div class="price">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="cny">${cny(x.price, rent)}</div>${x.posted ? `<div class="cny">${postedTxt(x.posted)}</div>` : ''}
-<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT[x.area]}</div>
+<div class="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${areaOf(x, AREA_SHORT)}</div>
 <div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</span></div>
 <span class="btn">查看详情 <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div></article>`;
 }
@@ -825,7 +826,7 @@ const HI = {
 function detail(id) {
   const x = byId.get(id); if (!x) return;
   const rent = x.kind === 'rent', m2 = Math.round(x.sqft * 0.0929);
-  const msg = `你好，我想了解这套房源：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
+  const msg = `你好，我想了解这套房源：${x.project}（${areaOf(x, AREA_SHORT)}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
   const psf = x.sqft ? (x.price / x.sqft).toFixed(2) : '—';
   const fav = favs.has(x.id), recent = x.posted && (Date.now() / 1000 - x.posted) < 3 * 86400;
   const pics = x.photos || (x.photo ? [x.photo] : []), pic = (u, i) => `<img${i ? ' loading="lazy"' : ''} referrerpolicy="no-referrer" alt="${esc(x.project)}" src="${esc(u)}" onload="this.classList.add('ok')" onerror="this.remove()">`;
@@ -833,14 +834,14 @@ function detail(id) {
   const dots = pics.length > 1 ? `<div class="ddots" id="dDots">${pics.map((u, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>` : '';
   const IC_PIN = '<svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Z"/><circle cx="12" cy="10" r="2.600"/></svg>';
   const rd = v => (v >= 1e5 ? Math.round(v / 1e3) * 1e3 : Math.round(v / 10) * 10).toLocaleString('en-US'), cnyFull = rd(x.price * RATE), usdFull = rd(x.price * 0.23);
-  const bookMsg = `你好，我想预约看房：${x.project}（${AREA_SHORT[x.area]}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
+  const bookMsg = `你好，我想预约看房：${x.project}（${areaOf(x, AREA_SHORT)}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
   openSheet(`<div class="dwrap"><div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>${dots}
-<div class="dtop"><button class="dround dgl dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 dgl">${rent ? '出租 · For Rent' : '出售 · For Sale'}</span><span class="tag2 dgl">${IC_PIN}${AREA[x.area]}</span></div>
+<div class="dtop"><button class="dround dgl dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 dgl">${rent ? '出租 · For Rent' : '出售 · For Sale'}</span><span class="tag2 dgl">${IC_PIN}${areaOf(x, AREA)}</span></div>
 <div class="dright"><button class="dround dgl" type="button" id="dClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="dround dgl" type="button" id="dShare" aria-label="分享"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button></div>
 <div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' 月租' : ''}</div></div></div>
 <button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button></div>
 <div class="dbody"><h3>${esc(x.project)}</h3>
-<div class="dloc">${IC_PIN}<span>${AREA[x.area]}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}</span>${FUR[x.furnish] ? `<span class="dpill">${FUR[x.furnish]}</span>` : ''}${x.posted ? `<span class="dpill">${postedTxt(x.posted)}</span>` : ''}</div>
+<div class="dloc">${IC_PIN}<span>${areaOf(x, AREA)}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}</span>${FUR[x.furnish] ? `<span class="dpill">${FUR[x.furnish]}</span>` : ''}${x.posted ? `<span class="dpill">${postedTxt(x.posted)}</span>` : ''}</div>
 <div class="facts">
 <div><i>${x.beds || !isCom() ? '<svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M5 21V4h9v17M14 9h5v12M2 21h20M8 8h2m-2 4h2m-2 4h2"/></svg>'}</i><b>${x.beds || !isCom() ? esc(x.beds || '—') + ' 房' + (x.baths ? ' | ' + esc(x.baths) + ' 卫' : '') : TYPE[x.type] || esc(x.type)}</b><span>${x.beds || !isCom() ? '房型' : '类型'}</span></div>
 <div><i><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></i><b>${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '—'}</b><span>${x.sqft ? '约 ' + m2 + ' ㎡' + (/Condominium|Apartment|Service/.test(x.type) ? ' · 建筑面积' : '') : '面积'}</span></div>
@@ -854,7 +855,7 @@ ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
   $('dShare').onclick = async () => {
-    const url = location.origin + '/CH/explore', text = `${x.project}（${AREA_SHORT[x.area]}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
+    const url = location.origin + '/CH/explore', text = `${x.project}（${areaOf(x, AREA_SHORT)}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
     try { if (navigator.share) await navigator.share({ title: x.project, text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
   };
   const sm = $('seeMap'); if (sm) sm.onclick = () => { if (peek) return; peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x }); };
@@ -958,6 +959,10 @@ const AROUND = [
 const NAMES_Z = 12.5;        // closer than this the map's own place names take over from the district names
 let aroundNames = [], aroundT = 0;
 function aroundTick() { if (!aroundT) aroundT = setTimeout(() => { aroundT = 0; aroundShow(); }, 90); }   // after the names have moved to their new places
+/* 使馆区 (Embassy Row): the Ampang area west of the KL / Selangor line. Its listings count as Ampang; on the map and in the text they are marked 使馆区. */
+const EMB_SPOTS = [[[101.7400, 3.1497], 'top'], [[101.7215, 3.1592], 'right'], [[101.7360, 3.1656], 'bottom'], [[101.7488, 3.1560], 'left']];   // just outside each side of the district
+const EMB = [[101.73515, 3.16565], [101.73513, 3.16442], [101.73585, 3.1648], [101.73823, 3.16477], [101.73955, 3.16436], [101.73962, 3.16249], [101.73998, 3.16221], [101.74652, 3.16226], [101.74821, 3.1618], [101.74838, 3.16214], [101.74978, 3.1606], [101.75093, 3.16045], [101.74906, 3.15861], [101.74913, 3.15828], [101.75035, 3.15761], [101.74816, 3.15344], [101.74716, 3.15366], [101.74678, 3.14958], [101.74068, 3.15087], [101.7406, 3.14858], [101.74165, 3.1484], [101.7389, 3.14453], [101.7404, 3.14355], [101.73956, 3.14179], [101.73627, 3.13887], [101.73508, 3.13573], [101.73597, 3.13867], [101.73857, 3.14209], [101.73877, 3.14335], [101.73829, 3.1446], [101.7375, 3.14542], [101.73372, 3.14776], [101.73228, 3.15103], [101.73102, 3.15209], [101.72922, 3.15256], [101.72634, 3.15191], [101.72436, 3.1521], [101.72409, 3.15413], [101.72342, 3.15538], [101.7222, 3.15695], [101.72016, 3.15826], [101.71945, 3.15934], [101.71976, 3.16059], [101.72148, 3.1616], [101.72238, 3.16173], [101.72454, 3.16093], [101.72598, 3.16095], [101.72976, 3.16351], [101.73264, 3.16429], [101.73515, 3.16565]], EMB_C = '#7d62b3';
+const areaOf = (x, names) => names[x.area] + (x.emb ? ' · 使馆区' : '');
 function tintMap(map) {
   const top = (map.getStyle().layers.find(l => l.type === 'symbol') || {}).id, col = ['get', 'c'], fade = (a, b) => ['interpolate', ['linear'], ['zoom'], 12, a, 15, b];   // under the place names
   const src = (id, list) => map.addSource(id, { type: 'geojson', data: { type: 'FeatureCollection', features: list.map(a => ({ type: 'Feature', properties: { k: a.k, c: a.c }, geometry: { type: 'Polygon', coordinates: [a.r] } })) } });
@@ -968,6 +973,32 @@ function tintMap(map) {
   src('areas', Object.keys(SHAPE).map(k => ({ k, c: TINT[k], r: SHAPE[k] })));
   map.addLayer({ id: 'area-fill', type: 'fill', source: 'areas', paint: { 'fill-color': col, 'fill-opacity': fade(.3, .1) } }, top);
   map.addLayer({ id: 'area-line', type: 'line', source: 'areas', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 2.2 } }, top);
+  map.addSource('emb', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [EMB] } } });
+  map.addLayer({ id: 'emb-fill', type: 'fill', source: 'emb', paint: { 'fill-color': EMB_C, 'fill-opacity': fade(.26, .09) } }, top);
+  map.addLayer({ id: 'emb-line', type: 'line', source: 'emb', layout: { 'line-join': 'round' }, paint: { 'line-color': EMB_C, 'line-width': 1.6, 'line-dasharray': [2, 1.5] } }, top);
+}
+let embTag = null, embM = null;
+function addEmbTag() {   // a plain name on the big map, beside the district (its inside is full of condo marks)
+  embTag = document.createElement('div'); embTag.className = 'embtag'; embTag.textContent = '使馆区';
+  const show = () => { embTag.style.display = big.getLayoutProperty('emb-fill', 'visibility') !== 'none' && big.getZoom() >= 11 ? '' : 'none'; };
+  big.on('zoom', show); big.on('moveend', placeEmb); embTag.show = () => { show(); placeEmb(); }; show();
+}
+/* the side that is on screen and covers the fewest condo marks */
+function placeEmb() {
+  if (!embTag || embTag.style.display === 'none') return;
+  const w = embTag.offsetWidth || 60, h = embTag.offsetHeight || 24, low = $('zAll').getBoundingClientRect().top || innerHeight, top = vTop();
+  const pts = tags.map(t => big.project([t.g.lng, t.g.lat]));
+  let best = null;
+  for (const [at, side] of EMB_SPOTS) {
+    const p = big.project(at), x = side === 'right' ? p.x - 6 - w : side === 'left' ? p.x + 6 : p.x - w / 2, y = side === 'bottom' ? p.y - 6 - h : side === 'top' ? p.y + 6 : p.y - h / 2;
+    if (x < 4 || x + w > innerWidth - 4 || y < top + 4 || y + h > low - 4) continue;
+    const n = pts.filter(q => q.x > x - 12 && q.x < x + w + 12 && q.y > y - 12 && q.y < y + h + 12).length;
+    if (!best || n < best.n) best = { n, at, side };
+  }
+  if (!best) { embTag.style.visibility = 'hidden'; return; }
+  embTag.style.visibility = '';
+  if (!embM || embM._side !== best.side) { embM && embM.remove(); embM = new maplibregl.Marker({ element: embTag, anchor: best.side, offset: { right: [-6, 0], left: [6, 0], top: [0, 6], bottom: [0, -6] }[best.side] }); embM._side = best.side; embM.setLngLat(best.at).addTo(big); }
+  else embM.setLngLat(best.at);
 }
 /* name labels; they sit above Mont Kiara and KLCC, so they cover neither the area nor the district names below */
 function namePills(map, tag) {
@@ -1042,7 +1073,9 @@ function placeTags() {
   if (!zone) return;
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], names = [], dots = [], W = innerWidth, top = vTop() + 4, low = $('zAll').getBoundingClientRect(), nav = document.querySelector('#bigMap .maplibregl-ctrl-group').getBoundingClientRect();
   const tw = big.project(TOWERS), twin = [tw.x - 20, tw.y - 48, tw.x + 20, tw.y + 4];   // names keep clear of the twin towers
-  const free = q => !hit(q, twin) && q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
+  placeEmb();
+  const eb = embTag && embTag.style.display !== 'none' && embTag.style.visibility !== 'hidden' ? embTag.getBoundingClientRect() : null, embR = eb ? [eb.left - 4, eb.top - 4, eb.right + 4, eb.bottom + 4] : [0, 0, 0, 0];
+  const free = q => !hit(q, twin) && !hit(q, embR) && q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
   tags.forEach(t => {
     const { x, y } = big.project([t.g.lng, t.g.lat]), w = t.w, dot = [x - 6, y - 6, x + 6, y + 6];
     if (names.some(n => hit(n, dot)) || dots.some(d => Math.abs(d[0] + 6 - x) < 5 && Math.abs(d[1] + 6 - y) < 5)) { t.b.className = 'ctag off'; return; }
@@ -1063,7 +1096,7 @@ function addTowers() {
   big.on('zoom', size); size();
 }
 function addAreas() {
-  tintMap(big); addAround(); addTowers();
+  tintMap(big); addAround(); addTowers(); addEmbTag();
   pills = namePills(big, 'button');
   pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k); }; });
   big.on('moveend', placeTags);
@@ -1075,6 +1108,8 @@ function showAreas() {
   for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' && !zone ? 'visible' : 'none');
   big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayoutProperty(l.id, 'visibility', zone ? 'none' : 'visible'));   // the condo names need the room
   aroundShow();
+  const emb = on.includes('ampang') && (!zone || zone === 'ampang') ? 'visible' : 'none';
+  ['emb-fill', 'emb-line'].forEach(id => big.setLayoutProperty(id, 'visibility', emb)); embTag && embTag.show();
   big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k) ? '' : 'none'; });
 }
 /* The overview has no listing marks; an area up close shows its condos, and "see on map" marks the condo of that listing. */
