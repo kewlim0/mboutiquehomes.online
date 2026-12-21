@@ -960,6 +960,7 @@ const NAMES_Z = 12.5;        // closer than this the map's own place names take 
 let aroundNames = [], aroundT = 0;
 function aroundTick() { if (!aroundT) aroundT = setTimeout(() => { aroundT = 0; aroundShow(); }, 90); }   // after the names have moved to their new places
 /* 使馆区 (Embassy Row): the Ampang area west of the KL / Selangor line. Its listings count as Ampang; on the map and in the text they are marked 使馆区. */
+const AMP_ONLY = [[101.742, 3.1642], [101.74469, 3.16324], [101.74919, 3.16333], [101.75207, 3.16169], [101.75513, 3.16092], [101.75783, 3.1609], [101.76125, 3.16145], [101.76305, 3.15992], [101.76657, 3.1588], [101.76801, 3.15413], [101.76879, 3.15305], [101.76953, 3.15255], [101.7706, 3.15226], [101.77312, 3.15217], [101.77672, 3.15008], [101.7778, 3.14976], [101.77924, 3.1499], [101.78122, 3.15106], [101.78264, 3.14856], [101.78428, 3.14763], [101.78626, 3.14781], [101.78842, 3.1496], [101.7895, 3.14994], [101.79094, 3.14948], [101.79206, 3.14802], [101.79231, 3.14406], [101.79137, 3.14101], [101.79156, 3.13993], [101.793, 3.13652], [101.79239, 3.13382], [101.79265, 3.13149], [101.79235, 3.13041], [101.79076, 3.12872], [101.78842, 3.12823], [101.78714, 3.12754], [101.78482, 3.1243], [101.78389, 3.12232], [101.7832, 3.12158], [101.78176, 3.12095], [101.7796, 3.12057], [101.77762, 3.11989], [101.776, 3.11893], [101.7751, 3.11711], [101.77509, 3.11424], [101.77449, 3.1128], [101.77186, 3.11031], [101.76899, 3.10924], [101.76533, 3.10669], [101.76496, 3.1058], [101.76493, 3.10041], [101.76469, 3.09951], [101.75901, 3.0943], [101.75711, 3.09209], [101.74667, 3.08311], [101.74577, 3.08275], [101.74504, 3.08334], [101.74456, 3.08478], [101.74497, 3.08621], [101.74973, 3.09138], [101.75068, 3.09322], [101.75171, 3.09771], [101.75074, 3.1013], [101.75216, 3.10382], [101.75231, 3.1049], [101.75214, 3.1058], [101.75063, 3.10796], [101.74829, 3.10955], [101.74649, 3.11016], [101.74307, 3.11001], [101.74092, 3.11047], [101.73887, 3.11226], [101.73787, 3.11388], [101.73736, 3.11586], [101.73738, 3.11676], [101.73965, 3.12125], [101.74019, 3.12448], [101.73735, 3.13149], [101.73652, 3.1331], [101.73534, 3.13464], [101.73502, 3.13598], [101.73597, 3.13867], [101.73508, 3.13573], [101.73627, 3.13887], [101.73956, 3.14179], [101.7404, 3.14355], [101.7389, 3.14453], [101.74165, 3.1484], [101.7406, 3.14858], [101.74068, 3.15087], [101.74678, 3.14958], [101.74716, 3.15366], [101.74816, 3.15344], [101.75035, 3.15761], [101.74913, 3.15828], [101.74906, 3.15861], [101.75093, 3.16045], [101.74978, 3.1606], [101.74838, 3.16214], [101.74821, 3.1618], [101.74652, 3.16226], [101.73998, 3.16221], [101.73962, 3.16249], [101.73955, 3.16436], [101.73954, 3.16436], [101.742, 3.1642]];   // Ampang drawn without the 使馆区 part, so the two colours do not lie on top of each other
 const EMB_SPOTS = [[[101.7400, 3.1497], 'top'], [[101.7215, 3.1592], 'right'], [[101.7360, 3.1656], 'bottom'], [[101.7488, 3.1560], 'left']];   // just outside each side of the district
 const EMB = [[101.73515, 3.16565], [101.73513, 3.16442], [101.73585, 3.1648], [101.73823, 3.16477], [101.73955, 3.16436], [101.73962, 3.16249], [101.73998, 3.16221], [101.74652, 3.16226], [101.74821, 3.1618], [101.74838, 3.16214], [101.74978, 3.1606], [101.75093, 3.16045], [101.74906, 3.15861], [101.74913, 3.15828], [101.75035, 3.15761], [101.74816, 3.15344], [101.74716, 3.15366], [101.74678, 3.14958], [101.74068, 3.15087], [101.7406, 3.14858], [101.74165, 3.1484], [101.7389, 3.14453], [101.7404, 3.14355], [101.73956, 3.14179], [101.73627, 3.13887], [101.73508, 3.13573], [101.73597, 3.13867], [101.73857, 3.14209], [101.73877, 3.14335], [101.73829, 3.1446], [101.7375, 3.14542], [101.73372, 3.14776], [101.73228, 3.15103], [101.73102, 3.15209], [101.72922, 3.15256], [101.72634, 3.15191], [101.72436, 3.1521], [101.72409, 3.15413], [101.72342, 3.15538], [101.7222, 3.15695], [101.72016, 3.15826], [101.71945, 3.15934], [101.71976, 3.16059], [101.72148, 3.1616], [101.72238, 3.16173], [101.72454, 3.16093], [101.72598, 3.16095], [101.72976, 3.16351], [101.73264, 3.16429], [101.73515, 3.16565]], EMB_C = '#7d62b3';
 const areaOf = (x, names) => names[x.area] + (x.emb ? ' · 使馆区' : '');
@@ -970,17 +971,17 @@ function tintMap(map) {
   src('around', AROUND.map(a => ({ k: '', c: a.c, r: a.r })));
   map.addLayer({ id: 'around-fill', type: 'fill', source: 'around', paint: { 'fill-color': col, 'fill-opacity': fade(.17, .05) } }, top);
   map.addLayer({ id: 'around-line', type: 'line', source: 'around', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 1.2, 'line-opacity': .75 } }, top);
-  src('areas', Object.keys(SHAPE).map(k => ({ k, c: TINT[k], r: SHAPE[k] })));
+  src('areas', Object.keys(SHAPE).map(k => ({ k, c: TINT[k], r: k === 'ampang' ? AMP_ONLY : SHAPE[k] })));
   map.addLayer({ id: 'area-fill', type: 'fill', source: 'areas', paint: { 'fill-color': col, 'fill-opacity': fade(.3, .1) } }, top);
   map.addLayer({ id: 'area-line', type: 'line', source: 'areas', layout: { 'line-join': 'round' }, paint: { 'line-color': col, 'line-width': 2.2 } }, top);
-  map.addSource('emb', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [EMB] } } });
-  map.addLayer({ id: 'emb-fill', type: 'fill', source: 'emb', paint: { 'fill-color': EMB_C, 'fill-opacity': fade(.26, .09) } }, top);
-  map.addLayer({ id: 'emb-line', type: 'line', source: 'emb', layout: { 'line-join': 'round' }, paint: { 'line-color': EMB_C, 'line-width': 1.6, 'line-dasharray': [2, 1.5] } }, top);
+  map.addSource('emb', { type: 'geojson', data: { type: 'Feature', properties: { k: 'ampang' }, geometry: { type: 'Polygon', coordinates: [EMB] } } });
+  map.addLayer({ id: 'emb-fill', type: 'fill', source: 'emb', paint: { 'fill-color': EMB_C, 'fill-opacity': fade(.3, .1) } }, top);
+  map.addLayer({ id: 'emb-line', type: 'line', source: 'emb', layout: { 'line-join': 'round' }, paint: { 'line-color': EMB_C, 'line-width': 2.2 } }, top);
 }
 let embTag = null, embM = null;
 function addEmbTag() {   // a plain name on the big map, beside the district (its inside is full of condo marks)
   embTag = document.createElement('div'); embTag.className = 'embtag'; embTag.textContent = '使馆区';
-  const show = () => { embTag.style.display = big.getLayoutProperty('emb-fill', 'visibility') !== 'none' && big.getZoom() >= 11 ? '' : 'none'; };
+  const show = () => { embTag.style.display = zone === 'ampang' && big.getLayoutProperty('emb-fill', 'visibility') !== 'none' ? '' : 'none'; };   // further out the 使馆区 name pill shows instead
   big.on('zoom', show); big.on('moveend', placeEmb); embTag.show = () => { show(); placeEmb(); }; show();
 }
 /* the side that is on screen and covers the fewest condo marks */
@@ -1008,7 +1009,12 @@ function namePills(map, tag) {
     const at = k === 'bukittunku' ? [101.6812, 3.1645] : k === 'damansara' ? [101.6575, 3.1455] : k === 'montkiara' ? [b.getWest(), b.getNorth()] : k === 'klcc' ? [c.lng, b.getNorth()] : [c.lng, map === mini ? 3.146 : c.lat];   // on the preview the caption covers the lower half of Ampang
     new maplibregl.Marker({ element: el, anchor: k === 'montkiara' ? 'bottom-left' : k === 'klcc' ? 'bottom' : 'center', offset: [k === 'montkiara' ? -18 : 0, k === 'montkiara' ? -8 : k === 'klcc' ? -4 : 0] }).setLngLat(at).addTo(map);
     return { k, el };
-  });
+  }).concat((() => {   // 使馆区 gets its own name too; tapping it opens Ampang, where its listings are counted
+    const el = document.createElement('div');
+    el.innerHTML = `<${tag} class="apill"${tag === 'button' ? ' type="button"' : ''} style="color:${EMB_C}"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>使馆区</${tag}>`;
+    new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat([101.7262, 3.1580]).addTo(map);   // starts at the district's west side and reaches east, clear of Bukit Tunku
+    return [{ k: 'emb', el }];
+  })());
 }
 function addAround() {
   aroundNames = AROUND.map(a => {
@@ -1029,7 +1035,7 @@ function aroundShow() {
     const rb = b.getBoundingClientRect(), ra = a.getBoundingClientRect(); if (hit(rb, ra)) a.style.transform = `translateY(${Math.ceil(rb.bottom - ra.top) + 3}px)`;
   }
   pills.forEach(p => { p.el.style.visibility = ''; });
-  if (!zone) pills.filter(p => p.k === 'bukittunku' || p.k === 'damansara').forEach(p => {   // these two give way where the names would touch
+  if (!zone) pills.filter(p => p.k === 'emb' || p.k === 'bukittunku' || p.k === 'damansara').sort((a, b) => (b.k === 'emb') - (a.k === 'emb')).forEach(p => {   // these give way where the names would touch
     const r = p.el.firstChild.getBoundingClientRect(); if (pills.some(o => o !== p && o.el.style.display !== 'none' && o.el.style.visibility !== 'hidden' && hit(r, o.el.firstChild.getBoundingClientRect()))) p.el.style.visibility = 'hidden';
   });
   if (!on) return;
@@ -1098,7 +1104,7 @@ function addTowers() {
 function addAreas() {
   tintMap(big); addAround(); addTowers(); addEmbTag();
   pills = namePills(big, 'button');
-  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k); }; });
+  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k === 'emb' ? 'ampang' : k); }; });
   big.on('moveend', placeTags);
   big.on('zoom', () => { if (zone && !tagT) tagT = setTimeout(() => { tagT = 0; placeTags(); }, 90); });
 }
@@ -1110,7 +1116,7 @@ function showAreas() {
   aroundShow();
   const emb = on.includes('ampang') && (!zone || zone === 'ampang') ? 'visible' : 'none';
   ['emb-fill', 'emb-line'].forEach(id => big.setLayoutProperty(id, 'visibility', emb)); embTag && embTag.show();
-  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k) ? '' : 'none'; });
+  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k === 'emb' ? 'ampang' : p.k) ? '' : 'none'; });
 }
 /* The overview has no listing marks; an area up close shows its condos, and "see on map" marks the condo of that listing. */
 function drawPins() {
@@ -1147,7 +1153,7 @@ async function initBig(cb) {
   big.on('click', e => {
     if (peek) return;
     if ($('vSheet').classList.contains('open')) return closeV();
-    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill'] })[0]; if (f) { if (f.properties.k !== zone) setZone(f.properties.k); } else closeV();
+    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill', 'emb-fill'] })[0]; if (f) { if (f.properties.k !== zone) setZone(f.properties.k); } else closeV();
   });
 }
 function fitAll() {
