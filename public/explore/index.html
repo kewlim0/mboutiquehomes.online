@@ -327,7 +327,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vdock:empty{display:none}
 .vdock{overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:8px;-webkit-overflow-scrolling:touch}.vdock::-webkit-scrollbar{display:none}
 .mapview.vopen .vdock,.vbar.searching~.vdock{opacity:0;pointer-events:none;transform:translateY(12px)}
-.vdk{flex:1 0 140px;min-width:0;scroll-snap-align:start;border:1.5px solid transparent;background:var(--vchip);color:var(--ink);font:inherit;text-align:left;border-radius:14px;padding:8px 10px;transition:transform .1s,background .15s,border-color .15s}
+.vdk{flex:1 0 140px;min-width:0;scroll-snap-align:start;border:1.5px solid transparent;background:var(--vchip);color:var(--ink);font:inherit;text-align:left;border-radius:14px;padding:8px 10px;transition:transform .15s,background .45s,border-color .45s}
 .vdk.skd{pointer-events:none}
 .vdk:active{transform:scale(.96);background:var(--vaccbg);border-color:var(--vacc)}
 .vdk.on{border-color:var(--vacc);background:var(--vaccbg)}
@@ -1286,16 +1286,41 @@ function dockSkel() {
   $('vDock').innerHTML = Array.from({ length: 3 }, () => `<div class="vdk skd"><div class="vsk" style="height:11px;width:55%"></div><div class="vsk" style="height:26px;width:62%;margin-top:7px"></div><div class="vsk" style="height:10px;width:78%;margin-top:7px"></div><div class="vsk" style="height:4px;width:100%;margin-top:9px;border-radius:2px"></div></div>`).join('');
   $('vDock').setAttribute('aria-busy', 'true');
 }
+/* the row of area cards glides to the chosen card instead of jumping; a finger on the row stops the glide */
+let dockRun = null;
+function dockStop() { if (!dockRun) return; cancelAnimationFrame(dockRun.id); dockRun = null; $('vDock').style.scrollSnapType = ''; }
+function dockTo(x, glide) {
+  const d = $('vDock'), to = Math.max(0, Math.min(x, d.scrollWidth - d.clientWidth));
+  if (dockRun && Math.abs(dockRun.to - to) < 1) return;   // already on its way there
+  dockStop();
+  const from = d.scrollLeft;
+  if (!glide || Math.abs(to - from) < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) { d.scrollLeft = to; return; }
+  const ms = Math.min(720, 420 + Math.abs(to - from) * .5), run = dockRun = { to, id: 0 }; let last = 0, gone = 0;
+  d.style.scrollSnapType = 'none';
+  const step = t => {
+    if (dockRun !== run) return;
+    gone += last ? Math.min(34, t - last) : 0; last = t;   // a slow frame (the map moves at the same time) delays the glide, it does not skip it
+    const q = Math.min(1, gone / ms), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+    d.scrollLeft = from + (to - from) * e;
+    if (q < 1) run.id = requestAnimationFrame(step); else dockStop();
+  };
+  run.id = requestAnimationFrame(step);
+}
+['touchstart', 'pointerdown', 'wheel'].forEach(n => $('vDock').addEventListener(n, dockStop, { passive: true }));
 function renderDock() {
+  const left = $('vDock').scrollLeft, was = ($('vDock').querySelector('.vdk.on') || { dataset: {} }).dataset.a;
   const wasSkel = $('vDock').getAttribute('aria-busy') === 'true'; $('vDock').removeAttribute('aria-busy');
   const hl = zone || lastArea || (state.area !== 'all' ? state.area : null), nf = n => n.toLocaleString('en-US');
   $('vDock').innerHTML = Object.keys(AREA_SHORT2).filter(k => k === 'klcc' || !isCom()).map(k => {
     const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }, t = a.r + a.s, rp = t ? Math.round(a.r / t * 100) : 0, prev = lastCounts[k];
-    return `<button class="vdk${hl === k ? ' on' : ''}" data-a="${k}" type="button"><div class="nm"><span>${AREA_SHORT2[k]}</span> <span>${DOCKZH[k]}</span></div><div class="n${!wasSkel && prev !== undefined && prev !== t ? ' pop' : ''}">${nf(t)}</div>
+    return `<button class="vdk${(wasSkel ? hl : was) === k ? ' on' : ''}" data-a="${k}" type="button"><div class="nm"><span>${AREA_SHORT2[k]}</span> <span>${DOCKZH[k]}</span></div><div class="n${!wasSkel && prev !== undefined && prev !== t ? ' pop' : ''}">${nf(t)}</div>
 <div class="sp"><span><i class="dg"></i>租 ${nf(a.r)}</span><span><i class="dl"></i>售 ${nf(a.s)}</span></div><div class="bar2"><b style="width:${rp}%"></b></div></button>`;
   }).join('');
   $('vDock').classList.toggle('reveal', wasSkel);
-  const onCard = hl && $('vDock').querySelector('.vdk.on'); if (onCard) $('vDock').scrollLeft = onCard.offsetLeft - 8;
+  $('vDock').scrollLeft = left;   // the cards were just rebuilt: stay where the row was, then glide
+  const cards = [...$('vDock').children], onCard = cards.find(b => b.dataset.a === hl);
+  if (!wasSkel && was !== (hl || undefined)) { void $('vDock').offsetWidth; cards.forEach(b => b.classList.toggle('on', b.dataset.a === hl)); }   // the gold frame fades from the old card to the new one
+  dockTo(onCard ? onCard.offsetLeft - 8 : 0, !wasSkel);
   lastCounts = Object.fromEntries(Object.keys(AREA_SHORT2).map(k => { const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }; return [k, a.r + a.s]; }));
 }
 $('vDock').addEventListener('click', e => { const b = e.target.closest('.vdk[data-a]'); if (!b) return; if (zone === b.dataset.a) openArea(zone); else setZone(b.dataset.a); });
