@@ -570,6 +570,12 @@ admin.get('/video-jobs/:id', (req, res) => {
 app.get('/api/explore/list', (req, res) => explore.send(req, res, explore.list(req.query)));
 app.get('/api/explore/pins', (req, res) => explore.send(req, res, explore.pins(req.query)));
 app.get('/api/explore/group', (req, res) => explore.send(req, res, explore.group(req.query)));
+app.get('/api/explore/places', (req, res) => explore.send(req, res, explore.places()));
+app.get('/api/explore/route', wrap(async (req, res) => {
+  const d = await explore.route(req.query, req.ip);
+  if (d.error) return res.status(d.error === 'not found' ? 404 : 503).set('Cache-Control', 'no-store').json(d);
+  explore.send(req, res, d);
+}));
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: '接口不存在' }));
 

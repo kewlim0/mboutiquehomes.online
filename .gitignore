@@ -12,3 +12,4 @@ uploads/*
 # tenancy agreements uploaded in the admin (private documents)
 private-files/*
 !private-files/.gitkeep
+cache/

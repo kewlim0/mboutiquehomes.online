@@ -312,7 +312,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vsearch:focus-within{border-color:var(--vacc);background:#fff}
 .vsearch svg{flex:none;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2.2;stroke-linecap:round}
 .vsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16px}
-.vsearch input::placeholder{color:var(--mute)}
+.vsearch input::placeholder{color:var(--mute)}.vsearch input::-webkit-search-cancel-button{display:none}
 .vclear{display:none;flex:none;width:28px;height:28px;border-radius:50%;background:var(--vchip);color:var(--mute);font-size:13px}
 .vsearch.has .vclear{display:block}
 .vpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
@@ -339,6 +339,34 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vhit .vd{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(135deg,#d2ae68,#b08b43)}
 .vhit b{display:block;font-size:14px}.vhit small{color:var(--mute);font-size:11.5px}
 .vhit.none{color:var(--mute);font-size:13px}
+.vhit .vd.pl{background:#23272f}.vhit .vd svg,.hot svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vgt{font-size:11.5px;font-weight:700;color:var(--mute);padding:10px 4px 2px}
+.hot{display:flex;flex-wrap:wrap;gap:8px;padding:8px 2px 8px}
+.hot button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px 6px 9px;font-size:12.5px;font-weight:600}.hot svg{width:14px;height:14px;color:var(--gold2)}
+/* the place that was searched, and the condos around it */
+.poi{display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:9998!important}
+.poi b{max-width:240px;overflow:hidden;text-overflow:ellipsis;background:#23272f;color:#fff;font:700 12px "Plus Jakarta Sans","Noto Sans SC",sans-serif;padding:5px 11px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 10px rgba(30,30,20,.35)}
+.poi i{display:grid;place-items:center;width:30px;height:30px;margin-top:4px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#d64545;border:2.5px solid #fff;box-shadow:0 3px 9px rgba(30,30,20,.4)}
+.poi svg{width:15px;height:15px;transform:rotate(45deg);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.peek .poi{display:none}
+.vdk.nr{flex:0 0 172px}.vdk.nr .nm{font-size:13px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vdk.nr .n{font-size:18px;margin-top:4px}.vdk.nr .n small{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:0}
+.km{color:var(--gold3);font-weight:700}
+.vdk.nr.on{border-color:var(--vacc);background:var(--vaccbg)}
+/* the way from a condo to the place */
+.vtrip{position:absolute;z-index:5;left:10px;right:10px;display:none;background:#fff;border-radius:18px;padding:11px 12px 10px;box-shadow:0 8px 28px var(--vsh)}
+.mapview.trip .vtrip{display:block}.mapview.trip .zall{display:none!important}
+.mapview.vopen .vtrip,.vbar.searching~.vtrip,body.peek .vtrip{display:none}
+.vtrip .th{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;padding-right:30px}.vtrip .th span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vtrip .th em{font-style:normal;color:var(--mute);flex:none}
+.vtrip .tx{position:absolute;right:8px;top:6px;width:30px;height:30px;border-radius:50%;color:var(--mute);font-size:14px}
+.vtrip .tm{display:flex;gap:8px;margin-top:8px}
+.vtrip .tm button{flex:1;display:flex;align-items:center;gap:9px;text-align:left;border:1.5px solid transparent;background:var(--vchip);border-radius:13px;padding:7px 10px;transition:background .25s,border-color .25s}
+.vtrip .tm button.on{background:var(--vaccbg);border-color:var(--vacc)}
+.vtrip .tm svg,.vcR svg{flex:none;width:21px;height:21px;fill:none;stroke:var(--gold2);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.vtrip .tm b{display:block;font-size:15px;line-height:1.2}.vtrip .tm small{color:var(--mute);font-size:11.5px}
+.vtrip .tf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--mute)}
+.vtrip .tf button{background:#23272f;color:#fff;border-radius:99px;padding:7px 14px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.vcR{display:none;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:7px;padding:6px 10px;border-radius:10px;background:var(--cream);border:1px solid var(--cream2);font-size:12px;font-weight:600;text-align:left;color:var(--ink)}.vcR.on{display:flex}.vcR svg{width:16px;height:16px}.vcR .to{flex:1 1 60%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vcR u{color:var(--gold3);text-decoration:none;font-weight:700}.vcR hr{flex:0 0 100%;height:0;margin:0;border:0}
+.nrno{padding:16px 10px;font-size:13px;color:var(--mute)}
 /* dock: one card per area */
 .vdock{position:absolute;z-index:5;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;padding:8px;background:var(--vglass);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.9);border-radius:20px;box-shadow:0 8px 28px var(--vsh);transition:opacity .2s,transform .3s cubic-bezier(.16,1,.3,1)}
 .vdock:empty{display:none}
@@ -647,7 +675,7 @@ body.peek .ctag,body.peek .zall{display:none}
     <div class="vsr">
       <button class="vround" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="vsearch" id="vSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="vQ" type="search" placeholder="搜索楼盘或区域…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <input id="vQ" type="search" placeholder="搜索楼盘、学校、地标…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button class="vclear" id="vQx" type="button" aria-label="清除">✕</button></div>
       <button class="vround vtoggle" id="vToggle" type="button" aria-label="筛选" aria-expanded="false"><svg class="fi" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><svg class="dn" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
     </div>
@@ -669,7 +697,7 @@ body.peek .ctag,body.peek .zall{display:none}
       <div class="vcr"><button class="vcsq" id="vcBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <b id="vcT"></b>
         <button class="vcsq" id="vcClose" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-      <div class="vcl" id="vcL"></div><div class="vcp" id="vcP"></div>
+      <div class="vcl" id="vcL"></div><div class="vcp" id="vcP"></div><button class="vcR" id="vcR" type="button"></button>
     </div>
     <div class="vdtools" id="vdTools">
       <div class="vdrow"><div class="vsearch vsq" id="vdBox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="vdq" type="search" placeholder="搜索房数、价格、家具…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" id="vdx" type="button" aria-label="清除">✕</button></div>
@@ -688,6 +716,7 @@ body.peek .ctag,body.peek .zall{display:none}
     <div class="vitems" id="vItems"></div><a class="cfab" id="cFab" aria-label="电话咨询"></a></div>
   <button class="zall" id="zAll" type="button"></button>
   <div class="vdock" id="vDock" role="group" aria-label="各区域房源数量"></div>
+  <div class="vtrip" id="vTrip"></div>
 </div>
 
 <div class="veil" id="veil"></div>
@@ -1043,7 +1072,7 @@ function addAround() {
 }
 /* a district name steps aside when, zoomed out, it would touch one of the three area names or another district name */
 function aroundShow() {
-  const on = !zone && state.area === 'all' && big.getZoom() < NAMES_Z;
+  const on = !zone && !near && state.area === 'all' && big.getZoom() < NAMES_Z;
   aroundNames.forEach(el => { el.style.display = on ? '' : 'none'; el.style.visibility = ''; });
   const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const kl = pills.find(p => p.k === 'klcc'), am = pills.find(p => p.k === 'ampang'), mk = pills.find(p => p.k === 'montkiara');
@@ -1061,11 +1090,12 @@ function aroundShow() {
   aroundNames.forEach((el, i) => { if (taken.some(t => hit(t, box[i]))) el.style.visibility = 'hidden'; else taken.push(box[i]); });
 }
 /* ===== one area up close ===== */
-let zone = null, tags = [], tagT = 0, autoZone = false;
+let zone = null, near = null, tags = [], tagT = 0, autoZone = false;   // near = the place searched for (see PLACES)
 /* commercial is KLCC only: its map opens straight on the marked buildings, without the overview in between */
-function comZone() { if (!isCom() || zone || peek || !$('mapView').classList.contains('on')) return; autoZone = true; setZone('klcc'); }
+function comZone() { if (!isCom() || zone || near || peek || !$('mapView').classList.contains('on')) return; autoZone = true; setZone('klcc'); }
 function setZone(k, fit = true) {
-  if (zone === k) { if (k && fit) fitZone(); return; }
+  const had = near; near = null; trip = null;
+  if (zone === k && !had) { if (k && fit) fitZone(); return; }
   zone = k; $('mapView').classList.toggle('zone', !!k);
   drawPins(); if (cur.areas) renderDock();
   if (fit) { if (k) fitZone(); else fitAll(); }
@@ -1074,19 +1104,24 @@ function fitZone() {
   if (!zone || !big || big === 1) return;
   big.fitBounds(shapeBounds([zone]), { padding: { top: Math.round(vTop() + 34), bottom: Math.round(innerHeight - $('zAll').getBoundingClientRect().top + 12), left: 26, right: 26 }, maxZoom: 15, duration: 800 });
 }
+/* five or more "condos" on one point: only the area was found, not the place; they stay in the area's list but get no mark */
+function placed(groups) {
+  const at = g => g.lat.toFixed(5) + ',' + g.lng.toFixed(5), same = {};
+  groups.forEach(g => { same[at(g)] = (same[at(g)] || 0) + 1; });
+  return groups.filter(g => same[at(g)] < 5);
+}
+const zPos = () => { $('vTrip').style.bottom = Math.round((innerHeight - $('vDock').getBoundingClientRect().top + 8) / ZF()) + 'px'; $('zAll').style.bottom = Math.round(innerHeight - $('vDock').getBoundingClientRect().top + 10) + 'px'; };
 function drawTags() {
   tags.forEach(t => t.m.remove()); tags = [];
-  if (!zone) return;
-  const a = (cur.areas && cur.areas[zone]) || { r: 0, s: 0 };
-  $('zAll').textContent = `查看 ${AREA_SHORT2[zone]} 全部 ${nf0(a.r + a.s)} 套房源 ›`;
-  $('zAll').style.bottom = Math.round(innerHeight - $('vDock').getBoundingClientRect().top + 10) + 'px';
-  const all = cur.groups.filter(g => g.area === zone), at = g => g.lat.toFixed(5) + ',' + g.lng.toFixed(5), same = {};
-  all.forEach(g => { same[at(g)] = (same[at(g)] || 0) + 1; });
-  const list = all.filter(g => same[at(g)] < 5).sort((x, y) => y.n - x.n);   // five or more "condos" on one point: only the area was found, not the place; they stay in the list
+  if (!zone && !near) return;
+  const a = (cur.areas && cur.areas[zone]) || { r: 0, s: 0 }, nr = near && nearOf(near);
+  $('zAll').textContent = near ? (nr.list.length ? `查看附近 ${nf0(nr.n)} 套房源 ›` : '附近暂时没有房源') : `查看 ${AREA_SHORT2[zone]} 全部 ${nf0(a.r + a.s)} 套房源 ›`;
+  zPos(); setTimeout(zPos, 380);   // again once the dock has finished moving back in
+  const list = (trip ? [trip.g] : near ? nr.list.slice() : placed(cur.groups.filter(g => g.area === zone))).sort((x, y) => y.n - x.n);
   tags = list.map((g, i) => {
     const el = document.createElement('div'); el.style.zIndex = list.length - i;
-    el.innerHTML = `<button class="ctag up" type="button" style="--zc:${TINT[zone]}" aria-label="${esc(g.project)} ${g.n} 套"><i></i><span><b>${esc(g.project)}</b>${g.n}套</span></button>`;
-    const b = el.firstChild; b.onclick = e => { e.stopPropagation(); openCondo(g); };
+    el.innerHTML = `<button class="ctag up" type="button" style="--zc:${TINT[g.area]}" aria-label="${esc(g.project)} ${g.n} 套"><i></i><span><b>${esc(g.project)}</b>${g.n}套</span></button>`;
+    const b = el.firstChild; b.onclick = e => { e.stopPropagation(); if (near && !trip) showTrip(g); else openCondo(g); };
     return { g, b, m: new maplibregl.Marker({ element: el }).setLngLat([g.lng, g.lat]).addTo(big) };
   });
   tags.forEach(t => { t.w = t.b.lastChild.offsetWidth; });
@@ -1094,22 +1129,124 @@ function drawTags() {
 }
 /* biggest condos first: a name goes above, below, right or left of its dot where there is room; without room only the dot stays, and a dot under a name waits for a closer zoom */
 function placeTags() {
-  if (!zone) return;
+  if (!zone && !near) return;
   const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3], names = [], dots = [], W = innerWidth, top = vTop() + 4, low = $('zAll').getBoundingClientRect(), nav = document.querySelector('#bigMap .maplibregl-ctrl-group').getBoundingClientRect();
   const tw = big.project(TOWERS), twin = [tw.x - 20, tw.y - 48, tw.x + 20, tw.y + 4];   // names keep clear of the twin towers
   placeEmb();
   const eb = embTag && embTag.style.display !== 'none' && embTag.style.visibility !== 'hidden' ? embTag.getBoundingClientRect() : null, embR = eb ? [eb.left - 4, eb.top - 4, eb.right + 4, eb.bottom + 4] : [0, 0, 0, 0];
-  const free = q => !hit(q, twin) && !hit(q, embR) && q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
+  const pr = near && nearM ? nearM.getElement().getBoundingClientRect() : null, poiR = pr ? [pr.left - 3, pr.top - 3, pr.right + 3, pr.bottom + 3] : [0, 0, 0, 0];
+  const free = q => !hit(q, twin) && !hit(q, embR) && !hit(q, poiR) && q[0] > 4 && q[2] < W - 4 && q[1] > top && q[3] < low.top - 4 && !hit(q, [nav.left, nav.top, nav.right, nav.bottom]);
   tags.forEach(t => {
     const { x, y } = big.project([t.g.lng, t.g.lat]), w = t.w, dot = [x - 6, y - 6, x + 6, y + 6];
     if (names.some(n => hit(n, dot)) || dots.some(d => Math.abs(d[0] + 6 - x) < 5 && Math.abs(d[1] + 6 - y) < 5)) { t.b.className = 'ctag off'; return; }
     const spots = { up: [x - w / 2, y - 36, x + w / 2, y - 14], dn: [x - w / 2, y + 14, x + w / 2, y + 36], rt: [x + 14, y - 11, x + 14 + w, y + 11], lt: [x - 14 - w, y - 11, x - 14, y + 11] };
     const seen = x > 0 && x < W && y > top && y < low.top;   // on screen: the whole name must fit beside the bars and buttons
     const ok = t.g.n >= (tags.length > 40 ? 3 : 1) && !names.some(n => hit(n, [x - 11, y - 11, x + 11, y + 11])) && Object.keys(spots).find(k => { const q = spots[k], r = [q[0] - 3, q[1] - 3, q[2] + 3, q[3] + 3]; return (seen ? free(q) : q[2] < 0 || q[0] > W || q[3] < 0 || q[1] > innerHeight) && !names.some(n => hit(n, r)) && !dots.some(d => hit(d, r)); });
-    t.b.className = 'ctag ' + (ok || ''); dots.push(dot); if (ok) names.push(spots[ok], [x - 11, y - 11, x + 11, y + 11]);   // a named condo has a bigger mark
+    t.b.className = 'ctag ' + (ok || (trip ? 'up' : '')); dots.push(dot); if (ok) names.push(spots[ok], [x - 11, y - 11, x + 11, y + 11]);   // a named condo has a bigger mark
   });
 }
-$('zAll').onclick = () => { if (zone) openArea(zone); };
+$('zAll').onclick = () => { if (near) { if (nearOf(near).list.length) openArea('near'); } else if (zone) openArea(zone); };
+/* ===== places people search for: schools, malls, stations, landmarks =====
+   The list comes from server/places.js; listings around are looked up by distance in a straight line. */
+let PLACES = [], HOT = [];
+const placesP = getJson('/api/explore/places').then(d => {
+  PLACES = d.places.map(([k, n, w, lat, lng], i) => ({ i, k, n, lat, lng, hay: (n + ' ' + w).toLowerCase() }));
+  HOT = ['KLCC 双', 'ISKL', '花园国际', 'Alice', 'Mont Kiara Int', 'Pavilion KL', 'TRX 敦', '中国大使馆'].map(t => PLACES.find(p => p.n.startsWith(t))).filter(Boolean);
+}).catch(() => {});
+/* long two-language names use the Chinese part alone where room is short */
+const shortN = p => { const n = p.n.replace(/（.*）/, ''), zh = /[\u4e00-\u9fff]{5,}/.exec(n); return n.length > 22 && zh ? zh[0] : n; };
+const PK = { mark: '地标', school: '学校', mall: '商场', train: '车站', med: '医院' };
+const PIC = Object.fromEntries(Object.entries({ mark: 'M12 21s-6.500-5.600-6.500-11a6.500 6.500 0 0 1 13 0c0 5.400-6.500 11-6.500 11ZM12 12.300a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600Z', school: 'M2 9.500 12 5l10 4.500L12 14ZM6 11.500V16c1.600 1.500 3.700 2.200 6 2.200s4.400-.7 6-2.200v-4.500M22 9.500V15', mall: 'M5 8h14l1 12H4ZM8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500', train: 'M7 4h10a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2ZM5 11h14M8 21l1.500-4M16 21l-1.500-4M8.500 14h0M15.500 14h0', med: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`]));
+const sq0 = t => t.toLowerCase().replace(/[\s.'’@/（）()-]+/g, '');
+const findPlaces = q => { const w = q.split(/\s+/).map(sq0).filter(Boolean); if (!w.length) return []; return PLACES.filter(p => { const h = sq0(p.hay); return w.every(x => h.includes(x)) || h.includes(sq0(q)); }).sort((a, b) => (sq0(a.n).startsWith(w[0]) ? 0 : 1) - (sq0(b.n).startsWith(w[0]) ? 0 : 1) || a.i - b.i); };
+const kmTo = (p, g) => { const y = (g.lat - p.lat) * 110.57, x = (g.lng - p.lng) * 111.32 * Math.cos(p.lat * Math.PI / 180); return Math.sqrt(x * x + y * y); };
+const kmTxt = d => d < 1 ? Math.max(50, Math.round(d * 20) * 50) + ' 米' : d.toFixed(1) + ' 公里';
+/* the condos around a place, nearest first: 1.5 km; where that finds fewer than five, 3 km, then 5 km */
+function nearOf(p) {
+  const all = placed(cur.groups).map(g => ({ ...g, km: kmTo(p, g) })).sort((a, b) => a.km - b.km);
+  let r = 1.5, list = []; for (r of [1.5, 3, 5]) { list = all.filter(g => g.km <= r); if (list.length >= 5) break; }
+  return { r, list, n: list.reduce((t, g) => t + g.n, 0) };
+}
+let nearM = null;
+function showNear() {      // the circle and the red mark of the place
+  if (nearM) { nearM.remove(); nearM = null; }
+  const c = near && nearOf(near), ring = near ? Array.from({ length: 73 }, (_, i) => { const a = i * Math.PI / 36; return [near.lng + c.r * Math.cos(a) / (111.32 * Math.cos(near.lat * Math.PI / 180)), near.lat + c.r * Math.sin(a) / 110.57]; }) : null;
+  const data = { type: 'FeatureCollection', features: ring ? [{ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } }] : [] };
+  if (big.getSource('near')) big.getSource('near').setData(data);
+  else if (ring) {
+    big.addSource('near', { type: 'geojson', data });
+    big.addLayer({ id: 'near-fill', type: 'fill', source: 'near', paint: { 'fill-color': '#c1953a', 'fill-opacity': .1 } });
+    big.addLayer({ id: 'near-line', type: 'line', source: 'near', paint: { 'line-color': '#b08b43', 'line-width': 2, 'line-dasharray': [2, 2] } });
+  }
+  if (!near) return;
+  const el = document.createElement('div'); el.className = 'poi'; el.innerHTML = `<b>${esc(shortN(near))}</b><i>${PIC[near.k]}</i>`;
+  nearM = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([near.lng, near.lat]).addTo(big);
+}
+function fitNear() {
+  const c = nearOf(near), dx = c.r / 111.3, dy = c.r / 110.57;
+  big.fitBounds([[near.lng - dx, near.lat - dy], [near.lng + dx, near.lat + dy]], { padding: { top: Math.round(vTop() + 16), bottom: Math.round(innerHeight - $('zAll').getBoundingClientRect().top + 10), left: 8, right: 8 }, maxZoom: 15.5, duration: 800 });
+}
+/* ===== the way from a condo to that place: by car and on foot, along real roads (worked out on the server) ===== */
+let trip = null, tripMode = 'car';      // trip = { g: the condo, d: the answer, bad: no route found }
+const TIC = { car: '<svg viewBox="0 0 24 24"><path d="M4 16v-4l2-5.500A2 2 0 0 1 7.900 5h8.200A2 2 0 0 1 18 6.500l2 5.500v4M4 12h16M3 16h18v2.500h-3V17H6v1.500H3ZM7 14.200h0M17 14.200h0"/></svg>', foot: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="1.800"/><path d="m9 21 2.500-6L9.500 12.500 11 8l3 1 1.500 3 3 1M11 8 8 9.500 7 13M12.500 15.500 15 21"/></svg>' };
+const minTxt = t => { const m = Math.max(1, Math.round(t / 60)); return m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + m % 60 + ' 分' : ''); };
+const tripCache = new Map();
+function getTrip(g, p) {
+  const k = g.key + '|' + p.i;
+  if (!tripCache.has(k)) tripCache.set(k, getJson('/api/explore/route?' + new URLSearchParams({ area: g.area, project: g.project, place: p.n })).then(d => { if (!d.car && !d.foot) throw 0; return d; }).catch(e => { tripCache.delete(k); throw e; }));
+  return tripCache.get(k);
+}
+function showTrip(g) {
+  if (!near) return openCondo(g);
+  const my = trip = { g, d: null, bad: false }, p = near;
+  renderDock(); drawPins(); fitTrip();
+  const card = $('vDock').querySelector('.vdk.on'); if (card) dockTo(card.offsetLeft - 8, true);
+  getTrip(g, p).then(d => { my.d = d; }, () => { my.bad = true; }).then(() => { if (trip !== my) return; if (my.d && !my.d[tripMode]) tripMode = my.d.car ? 'car' : 'foot'; drawTrip(); fitTrip(); });
+}
+function endTrip(fit) { if (!trip) return; trip = null; renderDock(); drawPins(); if (fit) fitNear(); }
+function drawTrip() {
+  $('mapView').classList.toggle('trip', !!trip);
+  const leg = trip && trip.d && trip.d[tripMode], src = big.getSource('trip');
+  const data = { type: 'FeatureCollection', features: leg ? [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[trip.g.lng, trip.g.lat], ...leg.line, [near.lng, near.lat]] } }] : [] };
+  if (src) src.setData(data);
+  else if (leg) {
+    big.addSource('trip', { type: 'geojson', data });
+    const lay = { 'line-cap': 'round', 'line-join': 'round' };
+    big.addLayer({ id: 'trip-case', type: 'line', source: 'trip', layout: lay, paint: { 'line-color': '#fff', 'line-width': 9 } });
+    big.addLayer({ id: 'trip-line', type: 'line', source: 'trip', layout: lay, paint: { 'line-color': '#2f6fe0', 'line-width': 5 } });
+  }
+  if (big.getLayer('trip-line')) big.setPaintProperty('trip-line', 'line-color', tripMode === 'car' ? '#2f6fe0' : '#1c9a6c');
+  if (!trip) { $('vTrip').innerHTML = ''; return; }
+  const d = trip.d, one = (m, t) => { const l = d && d[m]; return `<button type="button" data-m="${m}" class="${m === tripMode ? 'on' : ''}"${l ? '' : ' disabled'}>${TIC[m]}<span><b>${l ? t + ' ' + minTxt(l.s) : trip.bad || d ? t + ' —' : '<i class="vsk" style="display:inline-block;width:70px;height:13px"></i>'}</b><small>${l ? kmTxt(l.m / 1000) : trip.bad || d ? '暂时算不到路线' : '正在算路线…'}</small></span></button>`; };
+  $('vTrip').innerHTML = `<div class="th"><span>${esc(trip.g.project)}</span><em>到</em><span>${esc(shortN(near))}</span></div><button class="tx" type="button" aria-label="关闭路线">✕</button>
+<div class="tm">${one('car', '开车')}${one('foot', '走路')}</div><div class="tf"><span>开车时间没有算塞车</span><button type="button" data-go>看这里 ${trip.g.n} 套房源 ›</button></div>`;
+  zPos();
+}
+function fitTrip() {
+  if (!trip) return;
+  const leg = trip.d && trip.d[tripMode], b = bounds([trip.g, near, ...(leg ? leg.line.map(([lng, lat]) => ({ lng, lat })) : [])]);
+  big.fitBounds(b, { padding: { top: Math.round(vTop() + 78), bottom: Math.round(innerHeight - $('vTrip').getBoundingClientRect().top + 34), left: 60, right: 60 }, maxZoom: 16.5, duration: 700 });
+}
+$('vTrip').addEventListener('click', e => {
+  if (!trip) return;
+  const m = e.target.closest('[data-m]'); if (m) { tripMode = m.dataset.m; drawTrip(); return fitTrip(); }
+  if (e.target.closest('[data-go]')) return openCondo(trip.g);
+  if (e.target.closest('.tx')) endTrip(true);
+});
+/* the same answer in one line on the condo's own page */
+function condoTrip(g) {
+  const b = $('vcR'), p = near; b.className = 'vcR'; b.innerHTML = ''; b.onclick = null; if (!p) return;
+  getTrip(g, p).then(d => {
+    if (curG !== g || near !== p) return;
+    b.innerHTML = `<span class="to">到 ${esc(shortN(p))}</span><u>看路线 ›</u><hr>` + ['car', 'foot'].filter(m => d[m]).map(m => `${TIC[m]}<span>${minTxt(d[m].s)} · ${kmTxt(d[m].m / 1000)}</span>`).join('');
+    b.classList.add('on'); b.onclick = () => { closeV(); showTrip(g); };
+  }).catch(() => {});
+}
+function openPlace(p) {
+  if (!bigReady) return;
+  closeV(); zone = null; trip = null; near = p; lastArea = null; $('mapView').classList.add('zone');
+  renderDock(); $('vDock').scrollLeft = 0; drawPins(); fitNear();
+}
 /* the twin towers, drawn where they stand (KLCC park side), as a landmark */
 const TOWERS = [101.71165, 3.15785];
 function addTowers() {
@@ -1124,23 +1261,24 @@ function addAreas() {
   pills = namePills(big, 'button');
   pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k === 'emb' ? 'ampang' : k); }; });
   big.on('moveend', placeTags);
-  big.on('zoom', () => { if (zone && !tagT) tagT = setTimeout(() => { tagT = 0; placeTags(); }, 90); });
+  big.on('zoom', () => { if ((zone || near) && !tagT) tagT = setTimeout(() => { tagT = 0; placeTags(); }, 90); });
 }
 function showAreas() {
   if (!big.getLayer('area-fill')) return;
-  const on = areasOn(), f = zone ? ['==', ['get', 'k'], zone] : ['in', ['get', 'k'], ['literal', on]];   // up close only the chosen area keeps its colour
-  for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' && !zone ? 'visible' : 'none');
-  big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayoutProperty(l.id, 'visibility', zone ? 'none' : 'visible'));   // the condo names need the room
+  const on = areasOn(), f = zone || near ? ['==', ['get', 'k'], zone || '-'] : ['in', ['get', 'k'], ['literal', on]];   // up close only the chosen area keeps its colour
+  for (const id of ['around-fill', 'around-line']) big.setLayoutProperty(id, 'visibility', state.area === 'all' && !zone && !near ? 'visible' : 'none');
+  big.getStyle().layers.filter(l => l.id.startsWith('label_')).forEach(l => big.setLayoutProperty(l.id, 'visibility', zone || near ? 'none' : 'visible'));   // the condo names need the room
   aroundShow();
-  const emb = on.includes('ampang') && (!zone || zone === 'ampang') ? 'visible' : 'none';
+  const emb = on.includes('ampang') && !near && (!zone || zone === 'ampang') ? 'visible' : 'none';
   ['emb-fill', 'emb-line'].forEach(id => big.setLayoutProperty(id, 'visibility', emb)); embTag && embTag.show();
-  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && on.includes(p.k === 'emb' ? 'ampang' : p.k) ? '' : 'none'; });
+  big.setFilter('area-fill', f); big.setFilter('area-line', f); pills.forEach(p => { p.el.style.display = !zone && !near && on.includes(p.k === 'emb' ? 'ampang' : p.k) ? '' : 'none'; });
 }
 /* The overview has no listing marks; an area up close shows its condos, and "see on map" marks the condo of that listing. */
 function drawPins() {
   if (!big || big === 1 || !bigReady) return;
   if (zone && !areasOn().includes(zone)) { zone = null; $('mapView').classList.remove('zone'); }
-  showAreas(); drawTags();
+  if (trip) trip.g = cur.groups.find(g => g.key === trip.g.key) || (trip = null);
+  showAreas(); showNear(); drawTags(); drawTrip();
   if (spot) { spot.remove(); spot = null; }
   const at = peek && peek.at;
   if (at) {
@@ -1171,11 +1309,14 @@ async function initBig(cb) {
   big.on('click', e => {
     if (peek) return;
     if ($('vSheet').classList.contains('open')) return closeV();
+    if (near) return;
     const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill', 'emb-fill'] })[0]; if (f) { if (f.properties.k !== zone) setZone(f.properties.k); } else closeV();
   });
 }
 function fitAll() {
   if (!big || big === 1 || !cur.groups.length) return;
+  if (trip) return fitTrip();
+  if (near) return fitNear();
   if (zone) return fitZone();
   big.fitBounds(shapeBounds(areasOn()), { padding: { top: Math.round(vTop() + 50), bottom: 190, left: 40, right: 28 }, maxZoom: 14.5, duration: 700 });
 }
@@ -1199,16 +1340,18 @@ function dropPeek() { if (!peek) return; const sh = $('vSheet'); closeSheet(); i
 function endPeek() {
   const p = peek; peek = null; drawPins(); document.body.classList.remove('peek');
   if (p.opened) { $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
-  else if (zone) fitZone();
+  else if (trip) fitTrip(); else if (near) fitNear(); else if (zone) fitZone();
 }
 function depth() {
   const v = $('vSheet').classList, map = $('mapView').classList.contains('on') && !(peek && peek.opened);
-  return (map ? 1 : 0) + (map && zone && !isCom() ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
+  return (map ? 1 : 0) + (map && (near || (zone && !isCom())) ? 1 : 0) + (map && trip ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
 }
 function goBack() {
   if (peek) endPeek();
   else if ($('sheet').classList.contains('on')) closeSheet();
   else if ($('vSheet').classList.contains('open')) { if ($('vSheet').classList.contains('cdet')) $('vBack').click(); else closeV(); }
+  else if (trip) endTrip(true);
+  else if (near) { setZone(null); comZone(); }
   else if (zone && !isCom()) setZone(null);
   else if ($('mapView').classList.contains('on')) closeMap();
 }
@@ -1281,26 +1424,40 @@ $('vNo').onclick = () => {   // clears every filter; the panel stays open
 $('vOk').onclick = () => {   // filters already work as they are tapped; this takes a price still being typed and folds the panel away
   priceChanged(true); if (document.activeElement) document.activeElement.blur();
   $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false);
-  if (vFilterActive()) setTimeout(() => { if (!peek && $('mapView').classList.contains('on') && bigReady) { if (zone) fitZone(); else fitAll(); } }, 1000);   // the map has the whole screen again
+  if (vFilterActive()) setTimeout(() => { if (!peek && $('mapView').classList.contains('on') && bigReady) { fitAll(); } }, 1000);   // the map has the whole screen again
 };
 
-/* ---- search: matches the condos on the map right now ---- */
+/* ---- search: well-known places, and the condos on the map right now; an empty box offers popular places ---- */
+let hotOn = false;
+const placeRow = p => { const c = nearOf(p); return `<button class="vhit" type="button" data-p="${p.i}"><span class="vd pl">${PIC[p.k]}</span><span><b>${esc(p.n)}</b><small>${PK[p.k]} · ${c.list.length ? `${c.r} 公里内 ${nf0(c.n)} 套房源` : '附近暂时没有房源'}</small></span></button>`; };
 function renderResults() {
-  const q = $('vQ').value.trim().toLowerCase(), box = $('vRes');
-  $('vSearch').classList.toggle('has', !!q); $('vBar').classList.toggle('searching', !!q);
-  if (!q) { box.classList.remove('show'); box.innerHTML = ''; return; }
+  const raw = $('vQ').value.trim(), q = raw.toLowerCase(), box = $('vRes');
+  $('vSearch').classList.toggle('has', !!q); $('vBar').classList.toggle('searching', !!q || hotOn);
+  if (!q) {
+    box.classList.toggle('show', hotOn);
+    box.innerHTML = hotOn ? `<div class="vgt">热门地点 · 点一下看附近房源</div><div class="hot">${HOT.map(p => `<button type="button" data-p="${p.i}">${PIC[p.k]}${esc(shortN(p))}</button>`).join('')}</div>` : '';
+    return;
+  }
+  const spots = findPlaces(q).slice(0, 6);
   const hit = cur.groups.filter(g => (g.project + ' ' + AREA[g.area] + (g.area === 'damansara' ? ' damansara heights' : '')).toLowerCase().includes(q))
     .sort((a, b) => (a.project.toLowerCase().startsWith(q) ? 0 : 1) - (b.project.toLowerCase().startsWith(q) ? 0 : 1) || b.n - a.n).slice(0, 8);
-  box.innerHTML = hit.length ? hit.map(g => `<button class="vhit" type="button" data-k="${esc(g.key)}"><span class="vd">${g.n}</span><span><b>${esc(g.project)}</b><small>${AREA_SHORT2[g.area]} · ${g.n} 套房源</small></span></button>`).join('')
-    : '<div class="vhit none">当前筛选下没有匹配的楼盘</div>';
-  box.classList.add('show');
+  box.innerHTML = (spots.length ? '<div class="vgt">地点 · 看附近房源</div>' + spots.map(placeRow).join('') : '') + (spots.length && hit.length ? '<div class="vgt">楼盘</div>' : '')
+    + hit.map(g => `<button class="vhit" type="button" data-k="${esc(g.key)}"><span class="vd">${g.n}</span><span><b>${esc(g.project)}</b><small>${AREA_SHORT2[g.area]} · ${g.n} 套房源</small></span></button>`).join('')
+    || '<div class="vhit none">没有找到这个地点，当前筛选下也没有匹配的楼盘</div>';
+  box.classList.add('show'); box.scrollTop = 0;
 }
 $('vQ').addEventListener('input', renderResults);
+$('vQ').addEventListener('focus', () => { hotOn = true; renderResults(); });
+$('vQ').addEventListener('blur', () => { hotOn = false; setTimeout(() => { if (!hotOn && !$('vQ').value.trim()) renderResults(); }, 220); });
+$('vQ').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const b = $('vRes').querySelector('.vhit[data-p],.vhit[data-k]'); if (b && $('vQ').value.trim()) b.click(); else $('vQ').blur(); });
+$('vRes').addEventListener('mousedown', e => e.preventDefault());   // the box keeps the focus until the tap has been handled
 $('vQx').onclick = () => { $('vQ').value = ''; renderResults(); $('vQ').focus(); };
 $('vRes').addEventListener('click', e => {
-  const b = e.target.closest('.vhit[data-k]'); if (!b) return;
-  const g = cur.groups.find(x => x.key === b.dataset.k); if (!g) return;
-  $('vQ').blur(); $('vQ').value = ''; renderResults();
+  const b = e.target.closest('[data-p],.vhit[data-k]'); if (!b) return;
+  const g = b.dataset.k && cur.groups.find(x => x.key === b.dataset.k); if (b.dataset.k && !g) return;
+  hotOn = false; $('vQ').value = ''; $('vQ').blur(); renderResults();
+  $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false);
+  if (b.dataset.p) return openPlace(PLACES[b.dataset.p]);
   setZone(g.area, false);
   big.once('moveend', () => openCondo(g));
   big.flyTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15.5), duration: 700 });
@@ -1334,6 +1491,12 @@ function dockTo(x, glide) {
 }
 ['touchstart', 'pointerdown', 'wheel'].forEach(n => $('vDock').addEventListener(n, dockStop, { passive: true }));
 function renderDock() {
+  if (near) {      // the nearest condos instead of the areas
+    const c = nearOf(near), left = $('vDock').scrollLeft; dockStop(); $('vDock').removeAttribute('aria-busy'); $('vDock').classList.remove('reveal');
+    $('vDock').innerHTML = c.list.slice(0, 20).map(g => `<button class="vdk nr${trip && trip.g.key === g.key ? ' on' : ''}" data-k="${esc(g.key)}" type="button"><div class="nm">${esc(g.project)}</div><div class="n">${g.n} <small>套房源</small></div><div class="sp"><span class="km">距离 ${kmTxt(g.km)}</span></div><div class="sp">${g.r ? `<span><i class="dg"></i>租 ${g.r}</span>` : ''}${g.s ? `<span><i class="dl"></i>售 ${g.s}</span>` : ''}</div></button>`).join('') || '<div class="nrno">附近 5 公里内，当前筛选下没有房源</div>';
+    $('vDock').scrollLeft = left;
+    return;
+  }
   const left = $('vDock').scrollLeft, was = ($('vDock').querySelector('.vdk.on') || { dataset: {} }).dataset.a;
   const wasSkel = $('vDock').getAttribute('aria-busy') === 'true'; $('vDock').removeAttribute('aria-busy');
   const hl = zone || lastArea || (state.area !== 'all' ? state.area : null), nf = n => n.toLocaleString('en-US');
@@ -1349,7 +1512,7 @@ function renderDock() {
   dockTo(onCard ? onCard.offsetLeft - 8 : 0, !wasSkel);
   lastCounts = Object.fromEntries(Object.keys(AREA_SHORT2).map(k => { const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }; return [k, a.r + a.s]; }));
 }
-$('vDock').addEventListener('click', e => { const b = e.target.closest('.vdk[data-a]'); if (!b) return; if (zone === b.dataset.a) openArea(zone); else setZone(b.dataset.a); });
+$('vDock').addEventListener('click', e => { const n = e.target.closest('.vdk[data-k]'), g = n && cur.groups.find(x => x.key === n.dataset.k); if (g) return trip && trip.g.key === g.key ? openCondo(g) : showTrip(g); const b = e.target.closest('.vdk[data-a]'); if (!b) return; if (zone === b.dataset.a) openArea(zone); else setZone(b.dataset.a); });
 
 /* ---- bottom sheet ---- */
 let areaOpen = null, areaDetail = null, areaQ = '', areaView = localStorage.getItem('exploreAreaView') === 'list' ? 'list' : 'grid', gridScroll = 0, vseq = 0, vtimer = 0, curG = null;
@@ -1479,10 +1642,10 @@ async function openCondo(g) {
   const bd = g.bd ? (g.bd[0] === g.bd[1] ? (g.bd[0] ? g.bd[0] : 'Studio') : (g.bd[0] ? g.bd[0] : 'Studio') + '-' + g.bd[1]) + ' 房' : '', sq = g.sq ? (g.sq[0] === g.sq[1] ? nf0(g.sq[0]) : nf0(g.sq[0]) + ' - ' + nf0(g.sq[1])) + ' sqft' : '';
   $('vcL').innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg><span>${AREA_SHORT2[g.area]} · 吉隆坡 | ${g.n} 套房源${bd ? ' · ' + bd : ''}${sq ? ' · ' + sq : ''}</span>`;
   $('vcP').innerHTML = `出租 ${g.r} 套 · 出售 ${g.s} 套` + (g.ps ? ` <em>|</em> 均价 RM ${nf0(g.ps)}/sqft` : '');
-  $('vSub').textContent = '';
+  $('vSub').textContent = ''; condoTrip(g);
   $('cFab').href = 'tel:+' + WA; $('cFab').innerHTML = ICON_PH;
   vShow(fromArea); pageMove(sh, 'in');
-  if (!fromArea && !zone) {   // put the circle in the middle of the part of the map that stays visible
+  if (!fromArea && !zone && !near) {   // put the circle in the middle of the part of the map that stays visible
     const top = vTop(), bottom = innerHeight - sh.getBoundingClientRect().height;
     big.easeTo({ center: [g.lng, g.lat], offset: [0, Math.round((top + bottom) / 2 - innerHeight / 2)], duration: 450 });
   }
@@ -1517,17 +1680,18 @@ $('dReset').onclick = () => { Object.assign(gq, { kind: 'all', beds: 'all', fur:
 $('dFold').onclick = () => { $('vdq').blur(); gOpen(false); };
 function condoCard(g) {
   return `<button class="vgc" type="button" data-k="${esc(g.key)}"><div class="vcv ${g.ph ? 'ld' : ''}">${g.ph ? `<img src="${esc(g.ph)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : IC_BLD}</div>
-<div class="vbd"><div class="vnm ${g.project.length <= 12 ? 'l1' : g.project.length <= 20 ? 'l2' : ''}">${esc(g.project)}</div><div class="vln"><b>${g.n}</b> 套房源</div><div class="vsp">${esc(specTxt(g))}</div><div class="vrs">${g.r ? `<span><i class="dg"></i>租 ${g.r}</span>` : ''}${g.s ? `<span><i class="dl"></i>售 ${g.s}</span>` : ''}</div></div></button>`;
+<div class="vbd"><div class="vnm ${g.project.length <= 12 ? 'l1' : g.project.length <= 20 ? 'l2' : ''}">${esc(g.project)}</div><div class="vln"><b>${g.n}</b> 套房源${g.km != null ? ` · <span class="km">${kmTxt(g.km)}</span>` : ''}</div><div class="vsp">${esc(specTxt(g))}</div><div class="vrs">${g.r ? `<span><i class="dg"></i>租 ${g.r}</span>` : ''}${g.s ? `<span><i class="dl"></i>售 ${g.s}</span>` : ''}</div></div></button>`;
 }
 function condoLine(g) {
-  return `<button class="vrow" type="button" data-k="${esc(g.key)}"><div class="vph">${g.ph ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(g.ph)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div><div class="vri"><div><b>${esc(g.project)}</b></div><div class="vmeta">${g.n} 套房源${g.r ? ' · 租 ' + g.r : ''}${g.s ? ' · 售 ' + g.s : ''}</div>${specTxt(g) ? `<div class="vmeta" style="color:var(--ink);font-weight:600">${esc(specTxt(g))}</div>` : ''}</div><i>›</i></button>`;
+  return `<button class="vrow" type="button" data-k="${esc(g.key)}"><div class="vph">${g.ph ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(g.ph)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div><div class="vri"><div><b>${esc(g.project)}</b></div><div class="vmeta">${g.km != null ? `<span class="km">距离 ${kmTxt(g.km)}</span> · ` : ''}${g.n} 套房源${g.r ? ' · 租 ' + g.r : ''}${g.s ? ' · 售 ' + g.s : ''}</div>${specTxt(g) ? `<div class="vmeta" style="color:var(--ink);font-weight:600">${esc(specTxt(g))}</div>` : ''}</div><i>›</i></button>`;
 }
 function renderArea(anim) {
   const k = areaOpen, box = $('vItems'); if (!k || areaDetail) return;
   const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }, q = areaQ.trim().toLowerCase();
-  const all = cur.groups.filter(g => g.area === k).sort((x, y) => y.n - x.n), pl = q ? all.filter(g => g.project.toLowerCase().includes(q)) : all;
-  $('vTitle').textContent = AREA[k];
-  $('vSub').textContent = `${nf0(a.r + a.s)} 套房源 · 租 ${nf0(a.r)} · 售 ${nf0(a.s)} · ` + (q ? `${pl.length}/${all.length} 个楼盘` : `${all.length} 个楼盘`);
+  const nr = k === 'near' && near ? nearOf(near) : null; if (nr) nr.list.forEach(g => { a.r += g.r; a.s += g.s; });
+  const all = nr ? nr.list : cur.groups.filter(g => g.area === k).sort((x, y) => y.n - x.n), pl = q ? all.filter(g => g.project.toLowerCase().includes(q)) : all;
+  $('vTitle').textContent = nr ? shortN(near) + ' 附近' : AREA[k];
+  $('vSub').textContent = (nr ? `${nr.r} 公里内 ` : '') + `${nf0(a.r + a.s)} 套房源 · 租 ${nf0(a.r)} · 售 ${nf0(a.s)} · ` + (q ? `${pl.length}/${all.length} 个楼盘` : `${all.length} 个楼盘`);
   const keep = box.scrollTop;
   box.innerHTML = !pl.length ? `<div class="vempty">${q ? '没有匹配“' + esc(areaQ.trim()) + '”的楼盘。' : '这个区域在当前筛选下没有房源。'}</div>` : areaView === 'grid' ? `<div class="vgg">${pl.map(condoCard).join('')}</div>` : pl.map(condoLine).join('');
   if (anim) { box.classList.remove('fadein'); void box.offsetWidth; box.classList.add('fadein'); }
@@ -1535,17 +1699,17 @@ function renderArea(anim) {
 }
 function openArea(k) {
   dropPeek();
-  clearTimeout(vtimer); ++vseq; areaOpen = k; areaDetail = null; lastArea = k; areaQ = ''; $('vaq').value = ''; $('vaBox').classList.remove('has');
+  clearTimeout(vtimer); ++vseq; areaOpen = k; areaDetail = null; lastArea = k === 'near' ? null : k; areaQ = ''; $('vaq').value = ''; $('vaBox').classList.remove('has');
   document.querySelectorAll('.vdk[data-a]').forEach(b => b.classList.toggle('on', b.dataset.a === k));
   const sh = $('vSheet'); sh.classList.remove('detail', 'back', 'cdet', 'big'); $('vdTools').classList.remove('open'); viewUI();
   const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 };
-  $('vTitle').textContent = AREA[k]; $('vSub').textContent = `${nf0(a.r + a.s)} 套房源`;
+  $('vTitle').textContent = k === 'near' ? shortN(near) + ' 附近' : AREA[k]; $('vSub').textContent = `${nf0(k === 'near' ? nearOf(near).n : a.r + a.s)} 套房源`;
   $('vItems').classList.remove('fadein'); $('vItems').innerHTML = areaSkel(); $('vItems').scrollTop = 0;
   vShow(true);
   vtimer = setTimeout(() => {
     renderArea(true);
     const pts = cur.groups.filter(g => g.area === k);
-    if (pts.length && !zone) big.fitBounds(bounds(pts), { padding: { top: Math.round(vTop() + 20), bottom: Math.round(innerHeight * .74) + 16, left: 40, right: 40 }, maxZoom: 15, duration: 600 });
+    if (pts.length && !zone && !near) big.fitBounds(bounds(pts), { padding: { top: Math.round(vTop() + 20), bottom: Math.round(innerHeight * .74) + 16, left: 40, right: 40 }, maxZoom: 15, duration: 600 });
   }, 380);
 }
 function viewUI() { $('vGrid').classList.toggle('on', areaView === 'grid'); $('vList').classList.toggle('on', areaView === 'list'); }
@@ -1570,7 +1734,7 @@ $('vItems').addEventListener('click', e => {
   const g = cur.groups.find(x => x.key === c.dataset.k); if (!g) return;
   gridScroll = $('vItems').scrollTop;
   openCondo(g);
-  if (areaOpen && !zone) { big.easeTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15), offset: [0, -Math.round(innerHeight * .2)], duration: 600 }); }
+  if (areaOpen && !zone && !near) { big.easeTo({ center: [g.lng, g.lat], zoom: Math.max(big.getZoom(), 15), offset: [0, -Math.round(innerHeight * .2)], duration: 600 }); }
 });
 $('vaq').addEventListener('input', () => { areaQ = $('vaq').value; $('vaBox').classList.toggle('has', !!areaQ); renderArea(false); });
 $('vaq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('vaq').blur(); } });

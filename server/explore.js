@@ -185,4 +185,65 @@ function send(req, res, body) {
   return res.send(json);
 }
 
-module.exports = { get, build, list, pins, group, send };
+// ---- the way from a condo to a well-known place, by car and on foot ----
+// Asked for by name only (a condo we list, a place in places.js), so this cannot be used as a free routing service.
+// openrouteservice with the key the qdconnect map already uses; without it or when it fails, the OpenStreetMap routing server.
+// Answers are kept on disk: roads hardly change, and the daily allowance is shared with the qdconnect map.
+const PLACES = require('./places');
+const ORS_KEY_FILE = path.join(DATA_DIR, 'ors_key.txt');
+const ROUTE_FILE = process.env.EXPLORE_ROUTE_CACHE || path.join(__dirname, '..', 'cache', 'explore-routes.json');
+const ORS_PER_DAY = 800, ASK_PER_10MIN = 60;
+let routes = null, saveT = 0, orsDay = '', orsN = 0;
+const pending = new Map(), askers = new Map();
+const five = (v) => Number(v.toFixed(5));
+function saveRoutes() {
+  if (saveT) return;
+  saveT = setTimeout(() => {
+    saveT = 0;
+    try { fs.mkdirSync(path.dirname(ROUTE_FILE), { recursive: true }); fs.writeFileSync(ROUTE_FILE + '.tmp', JSON.stringify(routes)); fs.renameSync(ROUTE_FILE + '.tmp', ROUTE_FILE); } catch (e) { console.warn('explore routes not saved:', e.message); }
+  }, 3000);
+  saveT.unref();
+}
+// the road starts a little away from the building: that last stretch is counted too, at walking pace (or a car park's crawl)
+const metres = (a, b) => Math.hypot((a[1] - b[1]) * 110570, (a[0] - b[0]) * 111150);
+function whole(mode, a, b, s, m, line) {
+  const gap = line.length ? metres(a, line[0]) + metres(b, line[line.length - 1]) : 0;
+  return { s: Math.round(s + gap / (mode === 'car' ? 3 : 1.25)), m: Math.round(m + gap), line };
+}
+async function leg(mode, a, b) {      // a, b = [lng, lat] -> { s, m, line }
+  let key = ''; try { key = fs.readFileSync(ORS_KEY_FILE, 'utf8').trim(); } catch (e) { /* no key here */ }
+  const day = new Date().toISOString().slice(0, 10); if (day !== orsDay) { orsDay = day; orsN = 0; }
+  const line = (c) => c.map((p) => [five(p[0]), five(p[1])]);
+  if (key && orsN < ORS_PER_DAY) {
+    orsN++;
+    try {
+      const r = await fetch(`https://api.heigit.org/openrouteservice/v2/directions/${mode === 'car' ? 'driving-car' : 'foot-walking'}/geojson`, { method: 'POST', signal: AbortSignal.timeout(9000), headers: { Authorization: key, 'Content-Type': 'application/json' }, body: JSON.stringify({ coordinates: [a, b], instructions: false }) });
+      if (r.ok) { const f = (await r.json()).features[0]; return whole(mode, a, b, f.properties.summary.duration || 0, f.properties.summary.distance || 0, line(f.geometry.coordinates)); }
+    } catch (e) { /* try the other one */ }
+  }
+  const r = await fetch(`https://routing.openstreetmap.de/routed-${mode}/route/v1/driving/${a.join(',')};${b.join(',')}?overview=full&geometries=geojson`, { signal: AbortSignal.timeout(9000), headers: { 'User-Agent': 'explore-route/1.0' } });
+  if (!r.ok) throw new Error('routing ' + r.status);
+  const o = (await r.json()).routes[0];
+  return whole(mode, a, b, o.duration, o.distance, line(o.geometry.coordinates));
+}
+async function route(q, ip) {
+  const area = String([].concat(q.area || '')[0]), proj = String([].concat(q.project || '')[0]), name = String([].concat(q.place || '')[0]);
+  const x = fresh().items.find((i) => i.area === area && i.project === proj && i.exact), p = PLACES.find((i) => i[1] === name);
+  if (!x || !p) return { error: 'not found' };
+  if (!routes) routes = readJson(ROUTE_FILE);
+  const a = [five(x.lng), five(x.lat)], b = p[5] ? [p[5][1], p[5][0]] : [p[4], p[3]], k = a + '>' + b;
+  if (routes[k]) return routes[k];
+  if (pending.has(k)) return pending.get(k);
+  const now = Date.now(), t = (askers.get(ip) || []).filter((v) => now - v < 600000);
+  if (t.length >= ASK_PER_10MIN) return { error: 'busy' };
+  t.push(now); askers.set(ip, t); if (askers.size > 5000) askers.clear();
+  const job = Promise.all(['car', 'foot'].map((m) => leg(m, a, b).catch(() => null))).then(([car, foot]) => {
+    if (car && foot) { routes[k] = { car, foot }; saveRoutes(); }
+    return car || foot ? { car, foot } : { error: 'no route' };
+  }).finally(() => pending.delete(k));
+  pending.set(k, job);
+  return job;
+}
+const places = () => ({ places: PLACES });
+
+module.exports = { get, build, list, pins, group, send, places, route };
