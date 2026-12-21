@@ -7,7 +7,13 @@
 <meta name="description" content="KLCC、Mont Kiara、Ampang、Bukit Tunku、Damansara Heights 精选租售房源，可在地图上浏览，价格同时显示人民币，中文顾问全程协助。">
 <link rel="canonical" href="https://malaianjiashouji.com/">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon-32x32.png">
+<link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/explore/app/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/explore/app/apple-180.png">
+<link rel="manifest" href="/explore/app/app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="马来安家手记"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="马来安家手记">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css" media="print" onload="this.media='all'">
 <script>/* whole-page skeleton until the first listings are in; never longer than 9 s */
@@ -212,6 +218,10 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .sheet .acts a,.sheet .acts button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:13px 0;font-weight:700;text-decoration:none}
 .sheet .acts svg{width:20px;height:20px;fill:currentColor}
 .a-wa{background:var(--wa);color:#fff}.a-wc{background:#07c160;color:#fff}.a-mp{background:var(--cream2);color:var(--gold3)}.a-mp svg{fill:none!important;stroke:currentColor;stroke-width:2}
+.addapp{display:none;align-items:center;gap:12px;margin:14px 14px 0;padding:11px 12px;border-radius:18px;background:var(--cream);border:1px solid var(--cream2);position:relative}
+.addapp.on{display:flex}.addapp img{width:46px;height:46px;border-radius:11px;flex:none}.addapp div{flex:1;min-width:0}.addapp b{display:block;font-size:14.5px;line-height:1.3}.addapp small{color:var(--mute);font-size:12px}
+.addapp .go{flex:none;background:linear-gradient(135deg,#c5a059,#a87f38);color:#fff;font-weight:700;font-size:13px;border-radius:99px;padding:8px 16px}.addapp .no{flex:none;color:var(--mute);width:26px;height:34px;font-size:13px}
+.ios{padding:4px 2px 6px}.ios ol{list-style:none;padding:0;margin:14px 0 4px;display:grid;gap:12px}.ios li{display:flex;align-items:center;gap:12px;font-size:15px}.ios li i{flex:none;width:36px;height:36px;border-radius:11px;background:var(--cream);border:1px solid var(--cream2);display:grid;place-items:center}.ios li svg{width:19px;height:19px;fill:none;stroke:var(--gold2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#171a1f;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;z-index:90;opacity:0;transition:.3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -594,6 +604,10 @@ body.peek .poi{display:none}
 /* the home page moves a little to the left while the map slides in from the right, and comes back from the left when the map slides out */
 .shell,.tabs{transition:transform .42s cubic-bezier(.22,.8,.2,1),opacity .42s}
 body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
+/* while the map screen slides, only one flat picture moves: no glass blur, no shimmer (Android phones dropped frames) */
+.mapview.sliding{will-change:transform;box-shadow:none}
+.mapview.sliding .vblur{display:none}.mapview.sliding .vbar,.mapview.sliding .vdock{backdrop-filter:none;-webkit-backdrop-filter:none}
+.mapview.sliding .sk,.mapview.sliding .sk:after,.mapview.sliding .sk:before,.mapview.sliding .vsk,.mapview.sliding .vsk:after{animation:none!important}
 #bigMap{position:absolute;inset:0;z-index:0}
 
 .bub{display:grid;place-items:center;border-radius:50%;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;background:linear-gradient(135deg,#d2ae68,#b08b43);border:3px solid #fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 6px 16px rgba(40,30,10,.32),inset 0 -3px 6px rgba(0,0,0,.12);text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;transition:transform .15s;position:relative}
@@ -648,6 +662,7 @@ body.peek .ctag,body.peek .zall{display:none}
   <div id="miniMap" class="mini"></div><div class="sk shim" id="miniSk"></div>
   <div class="ov"><div><b>在地图上找房</b><span id="mapSub">按区域浏览租售房源</span></div><span class="go"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2Zm0 0v14m6-12v14"/></svg>打开地图</span></div>
 </button>
+<div class="addapp" id="addApp"><img src="/explore/app/icon-192.png" alt="" loading="lazy"><div><b>添加到桌面</b><small>像 App 一样，一点就开</small></div><button class="go" id="addGo" type="button">添加</button><button class="no" id="addNo" type="button" aria-label="不用了">✕</button></div>
 
 <section class="sec" id="list">
   <div class="sech"><div><h2>精选房源</h2><p>按区域、租售浏览，价格同时显示人民币</p></div><span class="cnt" id="total"><i class="shim pill-sk" style="width:54px"></i></span></div>
@@ -1328,18 +1343,35 @@ function fitAll() {
   if (zone) return fitZone();
   big.fitBounds(shapeBounds(areasOn()), { padding: { top: Math.round(vTop() + 50), bottom: 190, left: 40, right: 28 }, maxZoom: 14.5, duration: 700 });
 }
+/* the heavy work (building or moving the map, new marks) waits until the screen has stopped sliding */
+let slideT = 0, slideDo = null, slideAt = 0;
+function slideEnd() {
+  clearTimeout(slideT); slideT = 0; $('mapView').classList.remove('sliding'); slideAt = performance.now();
+  const f = slideDo; slideDo = null; if (f) requestAnimationFrame(() => setTimeout(f, 0));
+}
+$('mapView').addEventListener('transitionend', e => { if (slideT && e.target === $('mapView') && e.propertyName === 'transform') slideEnd(); });
+function slide(then) {
+  clearTimeout(slideT); if (slideDo) { const f = slideDo; slideDo = null; f(); }
+  $('mapView').classList.add('sliding'); slideDo = then;
+  slideT = setTimeout(slideEnd, matchMedia('(prefers-reduced-motion:reduce)').matches ? 30 : 1500);   // only if the browser never says the slide has ended
+}
 function openMap(opt = {}) {
+  const go = () => {
+    if (!$('mapView').classList.contains('on')) return;
+    if (big && big !== 1) big.resize();
+    initBig(() => {
+      foldAttr(); setTimeout(foldAttr, 600);
+      if (opt.focus) { if (peek && peek.at !== opt.focus) return; big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); drawPins(); }
+      else if (!zone && !near) { comZone(); fitAll(); }
+    });
+  };
+  if ($('mapView').classList.contains('on')) go(); else slide(go);
   $('mapView').classList.add('on'); document.body.classList.add('mapopen'); $('mapView').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
-  initBig(() => {
-    foldAttr(); setTimeout(foldAttr, 600);
-    if (opt.focus) { big.flyTo({ center: [opt.focus.lng, opt.focus.lat], zoom: 16, duration: 900 }); drawPins(); }
-    else { comZone(); fitAll(); }
-  });
-  setTimeout(() => big && big !== 1 && big.resize(), 450);
 }
 function closeMap() {
   if (!$('mapView').classList.contains('on')) return;
-  closeSheet(); closeV(); setZone(null, false); $('mapView').classList.remove('on'); document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
+  closeSheet(); closeV(); $('mapView').classList.remove('on'); slide(() => setZone(null, false));
+  document.body.classList.remove('mapopen'); $('mapView').setAttribute('aria-hidden', 'true'); document.body.style.overflow = '';
 }
 /* ===== back key: every back (phone key, swipe or the arrow on the page) goes up exactly one screen =====
    The screens on top of the home page are counted from what is open; the browser history is kept at the same depth. */
@@ -1785,6 +1817,26 @@ if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0]
     const next = new Image(); next.onload = () => { img.classList.remove('ok'); setTimeout(() => { img.src = url; }, 400); }; next.src = url;
   };
   const tick = () => { show(); setTimeout(tick, Store.msUntilNextChange()); }; tick();
+})();
+
+/* ===== add to the home screen, to open it like an app ===== */
+(() => {
+  const ua = navigator.userAgent, app = matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), box = $('addApp');
+  if ('serviceWorker' in navigator && location.hostname === 'malaianjiashouji.com') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  let ask = null, no = 0; try { no = +localStorage.getItem('addAppNo') || 0; } catch (e) { /* private mode */ }
+  const show = on => box.classList.toggle('on', on && !app && Date.now() - no > 30 * 864e5);      // "no" is kept for 30 days
+  addEventListener('beforeinstallprompt', e => { if (ios) return; e.preventDefault(); ask = e; show(true); });      // Android and computers: the browser says it can be added
+  addEventListener('appinstalled', () => { ask = null; show(false); toast('已添加到桌面'); });
+  if (ios && !/MicroMessenger|FBA[NV]|Instagram/.test(ua)) show(true);                              // iPhone has no such button: show where to tap
+  $('addNo').onclick = () => { no = Date.now(); try { localStorage.setItem('addAppNo', no); } catch (e) { /* fine */ } show(false); };
+  $('addGo').onclick = async () => {
+    if (ask) { const e = ask; ask = null; e.prompt(); await e.userChoice; show(false); return; }
+    openSheet(`<div class="ios"><h3>添加到 iPhone 桌面</h3><ol>
+<li><i><svg viewBox="0 0 24 24"><path d="M12 15V3M8 6.500 12 3l4 3.500M7 10H5v11h14V10h-2"/></svg></i><span>点浏览器的<b>分享</b>按钮<br><small style="color:var(--mute)">看不到的话，先点 ⋯ 再点分享</small></span></li>
+<li><i><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/></svg></i><span>往下滑，选<b>添加到主屏幕</b></span></li>
+<li><i><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><span>点右上角的<b>添加</b></span></li></ol></div>`);
+  };
 })();
 
 /* ===== start ===== */
