@@ -325,7 +325,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vsearch input::placeholder{color:var(--mute)}.vsearch input::-webkit-search-cancel-button{display:none}
 .vclear{display:none;flex:none;width:28px;height:28px;border-radius:50%;background:var(--vchip);color:var(--mute);font-size:13px}
 .vsearch.has .vclear{display:block}
-.vpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+.vpanel{display:grid;grid-template-rows:0fr}
 .vbar.open .vpanel{grid-template-rows:1fr}
 .vpanel>div{overflow:hidden;min-height:0}.vpanel .vinfo{padding:4px 9px 9px 4px}
 .vbar.searching .vpanel{display:none}
@@ -345,12 +345,21 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vres{display:none;margin:8px 0 2px;max-height:38vh;overflow-y:auto;border-top:1px solid var(--line)}
 .vres.show{display:block}
 /* the search bar unfolds to its new height; what is inside comes in just after, one after the other */
-.vbar.unfold{overflow:hidden}
+.vplate{display:none}
+/* on the way only a flat plate slides (no new layout, no glass blur per frame: Android phones dropped frames) */
+.vbar.unfold{background:none;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.vbar.unfold .vplate{display:block;position:absolute;z-index:-1;inset:-1px;clip-path:inset(0 0 -1000px 0 round 22px 22px 0 0);pointer-events:none}
+.vplate i{position:absolute;left:0;right:0;top:0;background:#fdfdfb;border-radius:22px;box-shadow:0 8px 28px var(--vsh);will-change:transform}
+.vbar.unfold~.vdock,.vbar.unfold~.vtrip{backdrop-filter:none;-webkit-backdrop-filter:none}
+.droid .mapview:has(.vbar.unfold,.vbar.open,.vbar.searching) .vblur{display:none}
+.vbar.unfold.open .vfilters,.vbar.unfold.open .vinfo{animation:vresin .34s cubic-bezier(.2,.8,.2,1) both .07s}
+.vbar.unfold.open .vinfo{animation-duration:.2s;animation-delay:.18s}
+.vbar.unfold.open .vphint{animation:vresin .2s ease both .16s}
 .vres.in>*{animation:vresin .36s cubic-bezier(.2,.8,.2,1) both .06s}
 .vres.in .hot button{animation:vresin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.035s)}
 .vbar.fold .vcat{animation:vresin .34s ease both .08s}
 @keyframes vresin{from{opacity:0;transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){.vres.in>*,.vres.in .hot button,.vbar.fold .vcat{animation:none}}
+@media (prefers-reduced-motion:reduce){.vres.in>*,.vres.in .hot button,.vbar.fold .vcat,.vbar.unfold.open .vfilters,.vbar.unfold.open .vinfo{animation:none}}
 .vhit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line)}
 .vhit:last-child{border-bottom:0}
 .vhit .vd{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(135deg,#d2ae68,#b08b43)}
@@ -694,7 +703,7 @@ body.peek .ctag,body.peek .zall{display:none}
 <div class="mapview" id="mapView" aria-hidden="true">
   <div id="bigMap"></div><div class="sk shim" id="bigSk"></div>
   <div class="vblur" id="vBlur"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="vbar" id="vBar">
+  <div class="vbar" id="vBar"><div class="vplate"><i id="vPlate"></i></div>
     <div class="vsr">
       <button class="vround" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="vsearch" id="vSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1443,7 +1452,7 @@ $('vBar').addEventListener('click', e => {
   state[b.dataset.n] = b.dataset.v; if (b.dataset.n === 'kind') state.price = 'all';
   lastArea = null; vApply(true);
 });
-$('vToggle').onclick = () => { const o = $('vBar').classList.toggle('open'); $('vToggle').setAttribute('aria-expanded', o); };
+$('vToggle').onclick = () => unfold(() => { const o = $('vBar').classList.toggle('open'); $('vToggle').setAttribute('aria-expanded', o); });
 let pt = 0;
 function priceChanged(now) {
   clearTimeout(pt);
@@ -1463,22 +1472,24 @@ $('vNo').onclick = () => {   // clears every filter; the panel stays open
 };
 $('vOk').onclick = () => {   // filters already work as they are tapped; this takes a price still being typed and folds the panel away
   priceChanged(true); if (document.activeElement) document.activeElement.blur();
-  $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false);
+  unfold(() => { $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false); });
   if (vFilterActive()) setTimeout(() => { if (!peek && $('mapView').classList.contains('on') && bigReady) { fitAll(); } }, 1000);   // the map has the whole screen again
 };
 
 /* ---- search: well-known places, and the condos on the map right now; an empty box offers popular places ---- */
-let hotOn = false, barH = 0, barRun = null;      // barH = the height the bar is on its way to
-function unfold(change) {      // makes the change, then lets the bar glide from its old height to the new one
-  const b = $('vBar'), from = parseFloat(getComputedStyle(b).height), was = $('vRes').classList.contains('show');
-  if (barRun) { barRun.onfinish = null; barRun.cancel(); barRun = null; } b.classList.remove('unfold', 'fold'); barH = 0;
-  change();
+if (/Android/.test(navigator.userAgent)) document.documentElement.classList.add('droid');
+let hotOn = false, barRun = null;
+function unfold(change) {      // makes the change at once, then lets the plate behind it glide from the old height to the new one
+  const b = $('vBar'), pl = $('vPlate'), was = $('vRes').classList.contains('show'), wasOpen = b.classList.contains('open');
+  const from = barRun ? pl.offsetHeight + new DOMMatrix(getComputedStyle(pl).transform).m42 : b.offsetHeight;      // where it is right now, also half way
+  if (barRun) { barRun.onfinish = null; barRun.cancel(); barRun = null; }
+  b.classList.remove('fold'); change();
   const now = $('vRes').classList.contains('show'); $('vRes').classList.toggle('in', now && !was); if (was && !now) b.classList.add('fold');
-  const to = parseFloat(getComputedStyle(b).height);
-  if (Math.abs(to - from) < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  barH = b.offsetHeight; b.classList.add('unfold');
-  barRun = b.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: now && !was ? 380 : 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  barRun.onfinish = () => { barRun = null; barH = 0; b.classList.remove('unfold'); };
+  const to = b.offsetHeight, h = Math.max(from, to);
+  if (Math.abs(to - from) < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return b.classList.remove('unfold');
+  pl.style.height = h + 'px'; b.classList.add('unfold');
+  barRun = pl.animate([{ transform: `translateY(${from - h}px)` }, { transform: `translateY(${to - h}px)` }], { duration: (now && !was) || (b.classList.contains('open') && !wasOpen) ? 380 : 280, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
+  barRun.onfinish = () => { b.classList.remove('unfold'); barRun.cancel(); barRun = null; };
 }
 const renderResults = () => unfold(drawResults);
 const placeRow = p => { const c = nearOf(p); return `<button class="vhit" type="button" data-p="${p.i}"><span class="vd pl">${PIC[p.k]}</span><span><b>${esc(p.n)}</b><small>${PK[p.k]} · ${c.list.length ? `${c.r} 公里内 ${nf0(c.n)} 套房源` : '附近暂时没有房源'}</small></span></button>`; };
@@ -1507,8 +1518,8 @@ $('vQx').onclick = () => { $('vQ').value = ''; renderResults(); $('vQ').focus();
 $('vRes').addEventListener('click', e => {
   const b = e.target.closest('[data-p],.vhit[data-k]'); if (!b) return;
   const g = b.dataset.k && cur.groups.find(x => x.key === b.dataset.k); if (b.dataset.k && !g) return;
-  hotOn = false; $('vQ').value = ''; $('vQ').blur(); renderResults();
-  $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false);
+  hotOn = false; $('vQ').value = ''; $('vQ').blur();
+  unfold(() => { drawResults(); $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false); });
   if (b.dataset.p) return openPlace(PLACES[b.dataset.p]);
   setZone(g.area, false);
   big.once('moveend', () => openCondo(g));
@@ -1800,7 +1811,7 @@ document.querySelectorAll('.vseg button').forEach(b => b.onclick = () => { areaV
   sh.addEventListener('touchend', () => { if (y0 === null) return; sh.classList.remove('dragging'); sh.style.transform = ''; if (dy > 80) closeV(dy); y0 = null; dy = 0; });
 })();
 const ZF = () => matchMedia('(max-width:380px)').matches ? .88 : 1;
-const vTop = () => { const b = $('vBar'); return (b.offsetTop + (barH || b.offsetHeight)) * ZF(); };
+const vTop = () => { const b = $('vBar'); return (b.offsetTop + b.offsetHeight) * ZF(); };
 function topPadFix() { document.documentElement.style.setProperty('--blurH', (vTop() + 50) + 'px'); }
 new ResizeObserver(topPadFix).observe($('vBar')); addEventListener('resize', topPadFix);
 
