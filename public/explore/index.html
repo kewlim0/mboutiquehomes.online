@@ -93,9 +93,16 @@ header{display:flex;align-items:center;justify-content:space-between;padding:7px
 .seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:#f1f2f5;border-radius:14px;padding:4px;margin:16px 0 12px}
 .seg button{text-align:center;padding:9px 0;border-radius:11px;font-weight:600;color:var(--mute);font-size:14.5px;transition:background .2s,color .2s}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
-.seg.cat{grid-template-columns:1fr 1fr;margin:16px 0 0;background:var(--cream)}.seg.cat button.on{background:#171a1f;color:#fff}
+.seg.cat{grid-template-columns:1fr 1fr;margin:16px 0 0;background:var(--cream)}.seg.cat button.on{background:none;box-shadow:none;color:#fff}
 .vcat{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:8px;padding:3px;border-radius:99px;background:var(--vchip)}
-.vcat button{height:28px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--mute);transition:background .18s,color .18s}.vcat button.on{background:#23272f;color:#fff}
+.vcat button{height:28px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--mute);transition:background .18s,color .18s}.vcat button.on{color:#fff}
+/* homes / commercial: one dark pill that slides from side to side */
+[data-cat]{position:relative;--cp:3px;--cg:3px}.seg.cat{--cp:4px;--cg:4px;padding:var(--cp);gap:var(--cg)}
+[data-cat]:before{content:"";position:absolute;top:var(--cp);bottom:var(--cp);left:var(--cp);width:calc((100% - 2*var(--cp) - var(--cg))/2);background:#23272f;border-radius:99px;transition:transform .34s cubic-bezier(.3,.9,.3,1);will-change:transform}
+.seg.cat:before{background:#171a1f;border-radius:12px}
+body.com [data-cat]:before{transform:translateX(calc(100% + var(--cg)))}
+[data-cat] button{position:relative;z-index:1;transition:color .28s}
+@media (prefers-reduced-motion:reduce){[data-cat]:before{transition:none}}
 .vbar.searching .vcat{display:none}
 body.com .nocom,body.com .card .bd{display:none!important}
 .chips{display:flex;gap:8px;overflow:auto;padding:2px 0 8px;scrollbar-width:none}
@@ -166,7 +173,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .boot .hero h1,.boot .hero em,.boot .hero p,.boot .two b,.boot .two span,.boot .mapcard .ov b,.boot .sech h2,.boot .sech p{width:fit-content;max-width:100%}
 .boot .hero img,.boot .hero svg,.boot .brand svg,.boot .wa-top svg,.boot .two svg,.boot .mapcard .go svg,.boot .bar .mp svg,.boot .mid svg,.boot .tabs a>svg *,.boot .note,.boot .sel:after{visibility:hidden}
 .boot .shell *,.boot .tabs *{color:transparent!important;transition:none!important}
-.boot .seg button.on{background:none;box-shadow:none}
+.boot .seg button.on{background:none;box-shadow:none}.boot .seg.cat:before{opacity:0}
 .boot .two a.g,.boot .two a.e{background:#fff;border-color:var(--line)}
 .boot .brand i,.boot .wa-top,.boot .tabs .mid i{border-radius:50%}
 .boot .lang,.boot .hero .t1,.boot .mapcard .go,.boot .cnt,.boot .chips button,.boot .bar .mp{border-radius:99px}
@@ -364,14 +371,14 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vplate i{position:absolute;left:0;right:0;top:0;background:#fdfdfb;border-radius:22px;box-shadow:0 8px 28px var(--vsh);will-change:transform}
 .vbar.unfold~.vdock,.vbar.unfold~.vtrip{backdrop-filter:none;-webkit-backdrop-filter:none}
 .droid .mapview:has(.vbar.unfold,.vbar.open,.vbar.searching) .vblur{display:none}
-.vbar.unfold.open .vfilters,.vbar.unfold.open .vinfo{animation:vresin .34s cubic-bezier(.2,.8,.2,1) both .07s}
-.vbar.unfold.open .vinfo{animation-duration:.2s;animation-delay:.18s}
-.vbar.unfold.open .vphint{animation:vresin .2s ease both .16s}
+.vbar.unfold.fresh .vfilters,.vbar.unfold.fresh .vinfo{animation:vresin .34s cubic-bezier(.2,.8,.2,1) both .07s}
+.vbar.unfold.fresh .vinfo{animation-duration:.2s;animation-delay:.18s}
+.vbar.unfold.fresh .vphint{animation:vresin .2s ease both .16s}
 .vres.in>*{animation:vresin .36s cubic-bezier(.2,.8,.2,1) both .06s}
 .vres.in .hot button{animation:vresin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.035s)}
 .vbar.fold .vcat{animation:vresin .34s ease both .08s}
 @keyframes vresin{from{opacity:0;transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){.vres.in>*,.vres.in .hot button,.vbar.fold .vcat,.vbar.unfold.open .vfilters,.vbar.unfold.open .vinfo{animation:none}}
+@media (prefers-reduced-motion:reduce){.vres.in>*,.vres.in .hot button,.vbar.fold .vcat,.vbar.unfold.fresh .vfilters,.vbar.unfold.fresh .vinfo{animation:none}}
 .vhit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line)}
 .vhit:last-child{border-bottom:0}
 .vhit .vd{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(135deg,#d2ae68,#b08b43)}
@@ -969,6 +976,7 @@ const FURS = { all: [['all', '不限家具'], ['Fully Furnished', '全家具'], 
 function fillFur() { $('fFurT').textContent = isCom() ? '装修' : '家具'; $('fFur').innerHTML = FURS[state.cat].map(([v, t]) => `<option value="${v}">${v === 'all' ? '不限' : t}</option>`).join(''); $('fFur').value = state.fur; OPTS.fur = FURS[state.cat]; }
 function setCat(v) {
   if (v === state.cat) return;
+  unfold(() => {      // open filters have fewer rows for commercial: the panel glides to its new height
   Object.assign(state, { cat: v, price: 'all', beds: 'all', baths: 'all', fur: 'all', pmin: '', pmax: '' });
   if (isCom() && state.area !== 'klcc') state.area = 'all';
   document.body.classList.toggle('com', isCom());
@@ -976,6 +984,7 @@ function setCat(v) {
   $('vdq').placeholder = isCom() ? '搜索面积、价格、类型…' : '搜索房数、价格、家具…';
   if (!isCom() && autoZone) setZone(null, false);
   autoZone = false; fillFur(); lastArea = null; lastCounts = {}; vApply(true);
+  });
 }
 document.querySelectorAll('[data-cat]').forEach(s => { s.onclick = e => { const b = e.target.closest('button'); if (b) setCat(b.dataset.v); }; });
 /* filters */
@@ -1137,7 +1146,16 @@ function aroundShow() {
 /* ===== one area up close ===== */
 let zone = null, near = null, tags = [], tagT = 0, autoZone = false;   // near = the place searched for (see PLACES)
 /* commercial is KLCC only: its map opens straight on the marked buildings, without the overview in between */
-function comZone() { if (!isCom() || zone || near || peek || !$('mapView').classList.contains('on')) return; autoZone = true; setZone('klcc'); }
+function comZone() {      // commercial has one area only, and an area chosen in the filters is an area to go into: the map opens it by itself
+  if (zone || near || peek || !$('mapView').classList.contains('on')) return;
+  if (isCom()) { autoZone = true; setZone('klcc'); } else if (state.area !== 'all') setZone(state.area);
+}
+/* a card, a name or the area itself was tapped: when the filters hold another area, they move along */
+function pickZone(k) {
+  if (state.area === 'all' || state.area === k) return setZone(k);
+  state.area = k; lastArea = null; vChips(); setZone(k); refresh();
+}
+const leaveFiltered = () => { if (zone && !isCom() && zone === state.area) setZone(null, false); };      // before the area filter is taken off
 function setZone(k, fit = true) {
   const had = near; near = null; trip = null;
   if (zone === k && !had) { if (k && fit) fitZone(); return; }
@@ -1304,7 +1322,7 @@ function addTowers() {
 function addAreas() {
   tintMap(big); addAround(); addTowers(); addEmbTag();
   pills = namePills(big, 'button');
-  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); setZone(k === 'emb' ? 'ampang' : k); }; });
+  pills.forEach(({ k, el }) => { el.firstChild.onclick = e => { e.stopPropagation(); pickZone(k === 'emb' ? 'ampang' : k); }; });
   big.on('moveend', placeTags);
   big.on('zoom', () => { if ((zone || near) && !tagT) tagT = setTimeout(() => { tagT = 0; placeTags(); }, 90); });
 }
@@ -1355,7 +1373,7 @@ async function initBig(cb) {
     if (peek) return;
     if ($('vSheet').classList.contains('open')) return closeV();
     if (near) return;
-    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill', 'emb-fill'] })[0]; if (f) { if (f.properties.k !== zone) setZone(f.properties.k); } else closeV();
+    const f = big.queryRenderedFeatures(e.point, { layers: ['area-fill', 'emb-fill'] })[0]; if (f) { if (f.properties.k !== zone) pickZone(f.properties.k); } else closeV();
   });
 }
 function fitAll() {
@@ -1407,7 +1425,7 @@ function endPeek() {
 const barDown = () => $('vBar').classList.contains('searching') || $('vBar').classList.contains('open');      // the search results or the filters hang open
 function depth() {
   const v = $('vSheet').classList, map = $('mapView').classList.contains('on') && !(peek && peek.opened);
-  return (map ? 1 : 0) + (map && barDown() ? 1 : 0) + (map && (near || (zone && !isCom())) ? 1 : 0) + (map && trip ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
+  return (map ? 1 : 0) + (map && barDown() ? 1 : 0) + (map && (near || (zone && !isCom() && zone !== state.area)) ? 1 : 0) + (map && trip ? 1 : 0) + (v.contains('open') ? (v.contains('cdet') && v.contains('back') ? 2 : 1) : 0) + ($('sheet').classList.contains('on') ? 1 : 0) + (peek ? 1 : 0);
 }
 function goBack() {
   if (peek) endPeek();
@@ -1417,7 +1435,7 @@ function goBack() {
   else if ($('mapView').classList.contains('on') && barDown()) foldBar();
   else if (trip) endTrip(true);
   else if (near) { setZone(null); comZone(); }
-  else if (zone && !isCom()) setZone(null);
+  else if (zone && !isCom() && zone !== state.area) setZone(null);
   else if ($('mapView').classList.contains('on')) closeMap();
 }
 const histD = () => (history.state && history.state.d) || 0;
@@ -1470,10 +1488,11 @@ function vChips() {
   bedSel(); $('fFur').value = state.fur; fillPrice();
 }
 let mt = 0;
-function vApply(fit) { dropPeek(); vChips(); closeV(); if (zone && !areasOn().includes(zone)) setZone(null, false); clearTimeout(mt); mt = setTimeout(() => { refresh(); if (fit) setTimeout(fitAll, 700); }, 250); }
+function vApply(fit) { dropPeek(); vChips(); closeV(); if (zone && !areasOn().includes(zone)) setZone(null, false); histSync(); clearTimeout(mt); mt = setTimeout(() => { refresh(); if (fit) setTimeout(fitAll, 700); }, 250); }
 function syncMapChips() { vChips(); }
 $('vBar').addEventListener('click', e => {
   const b = e.target.closest('.vchip'); if (!b) return;
+  if (b.dataset.n === 'area' && b.dataset.v === 'all') leaveFiltered();
   state[b.dataset.n] = b.dataset.n === 'beds' ? bedTog(state.beds, b.dataset.v) : b.dataset.v; if (b.dataset.n === 'kind') state.price = 'all';
   lastArea = null; vApply(true);
 });
@@ -1493,6 +1512,7 @@ for (const id of ['vMin', 'vMax']) { $(id).addEventListener('input', () => price
 $('vPclr').onclick = () => { $('vMin').value = ''; $('vMax').value = ''; priceChanged(true); };
 $('vNo').onclick = () => {   // clears every filter; the panel stays open
   clearTimeout(pt); if (!vFilterActive()) { $('vMin').value = $('vMax').value = ''; return; }
+  leaveFiltered();
   Object.assign(state, { kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', baths: 'all', days: 'all', pmin: '', pmax: '' }); lastArea = null; vApply(true);
 };
 $('vOk').onclick = () => {   // filters already work as they are tapped; this takes a price still being typed and folds the panel away
@@ -1512,7 +1532,7 @@ function unfold(change) {      // makes the change at once, then lets the plate 
   const now = $('vRes').classList.contains('show'); $('vRes').classList.toggle('in', now && !was); if (was && !now) b.classList.add('fold');
   const to = b.offsetHeight, h = Math.max(from, to);
   if (Math.abs(to - from) < 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return b.classList.remove('unfold');
-  pl.style.height = h + 'px'; b.classList.add('unfold');
+  pl.style.height = h + 'px'; b.classList.add('unfold'); b.classList.toggle('fresh', b.classList.contains('open') && !wasOpen);      // the filters fade in only when the panel opens
   barRun = pl.animate([{ transform: `translateY(${from - h}px)` }, { transform: `translateY(${to - h}px)` }], { duration: (now && !was) || (b.classList.contains('open') && !wasOpen) ? 380 : 280, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' });
   barRun.onfinish = () => { b.classList.remove('unfold'); barRun.cancel(); barRun = null; };
 }
@@ -1616,7 +1636,7 @@ function renderDock() {
   dockTo(onCard ? onCard.offsetLeft - 8 : 0, !wasSkel);
   lastCounts = Object.fromEntries(Object.keys(AREA_SHORT2).map(k => { const a = (cur.areas && cur.areas[k]) || { r: 0, s: 0 }; return [k, a.r + a.s]; }));
 }
-$('vDock').addEventListener('click', e => { const n = e.target.closest('.vdk[data-k]'), g = n && cur.groups.find(x => x.key === n.dataset.k); if (g) return trip && trip.g.key === g.key ? openCondo(g) : showTrip(g); const b = e.target.closest('.vdk[data-a]'); if (!b) return; if (zone === b.dataset.a) openArea(zone); else setZone(b.dataset.a); });
+$('vDock').addEventListener('click', e => { const n = e.target.closest('.vdk[data-k]'), g = n && cur.groups.find(x => x.key === n.dataset.k); if (g) return trip && trip.g.key === g.key ? openCondo(g) : showTrip(g); const b = e.target.closest('.vdk[data-a]'); if (!b) return; if (zone === b.dataset.a) openArea(zone); else pickZone(b.dataset.a); });
 
 /* ---- bottom sheet ---- */
 let areaOpen = null, areaDetail = null, areaQ = '', areaView = localStorage.getItem('exploreAreaView') === 'list' ? 'list' : 'grid', gridScroll = 0, vseq = 0, vtimer = 0, curG = null;
