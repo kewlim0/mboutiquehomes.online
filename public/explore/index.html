@@ -289,6 +289,17 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vround{flex:none;width:44px;height:44px;border-radius:50%;background:var(--vchip);display:grid;place-items:center;position:relative;transition:background .15s,transform .1s}
 .vround:active{transform:scale(.94)}
 .vround svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* open: the filter icon turns into a down arrow; tapping it folds the panel away */
+.vtoggle svg{transition:opacity .25s,transform .3s}.vtoggle .dn{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px;width:20px;height:20px;stroke-width:2.4;opacity:0;transform:rotate(-90deg) scale(.6)}
+.vbar.open .vtoggle .fi{opacity:0;transform:rotate(90deg) scale(.6)}.vbar.open .vtoggle .dn{opacity:1;transform:none}.vbar.open .vtoggle.hasf:after{opacity:0}
+/* 确定: plain until a filter is set, then gold with a short flash every 3 seconds */
+.vok{position:relative;overflow:hidden;border:0;border-radius:99px;padding:9px 24px;font:inherit;font-size:13.5px;font-weight:700;background:var(--vchip);color:var(--mute);cursor:pointer;transition:background .3s,color .3s,transform .1s}
+.vok:active{transform:scale(.95)}
+.vok.lit{background:#b08b43;color:#fff;animation:okglow 3s ease-out infinite}
+.vok.lit:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-110%);animation:okflash 3s ease-out infinite}
+@keyframes okglow{0%,24%,100%{box-shadow:0 0 0 0 rgba(176,139,67,0);filter:none}8%{box-shadow:0 0 0 5px rgba(176,139,67,.3);filter:brightness(1.18)}}
+@keyframes okflash{0%{transform:translateX(-110%)}24%,100%{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.vok.lit,.vok.lit:after{animation:none}}
 .vbar.open .vtoggle{background:var(--vaccbg)}.vbar.open .vtoggle svg{stroke:var(--vacc)}
 .vtoggle.hasf:after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--vacc);border:2px solid #fff}
 .vsearch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;background:var(--vchip);border-radius:99px;border:1.5px solid transparent;transition:border-color .15s,background .15s}
@@ -313,7 +324,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vprow .pclr{flex:none;width:28px;height:28px;border-radius:50%;background:var(--vchip);color:var(--mute);font-size:13px;visibility:hidden}
 .vprow.has .pclr{visibility:visible}
 .vphint{font-size:11px;color:var(--mute);padding:0 4px 8px}
-.vinfo{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);padding:0 4px;line-height:1.3}
+.vinfo{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--mute);padding:0 4px;line-height:1.3}
 .vinfo b{font-weight:600;color:var(--ink);white-space:nowrap}.vinfo u{cursor:pointer}
 .vres{display:none;margin:8px 0 2px;max-height:38vh;overflow-y:auto;border-top:1px solid var(--line)}
 .vres.show{display:block}
@@ -632,7 +643,7 @@ body.peek .ctag,body.peek .zall{display:none}
       <div class="vsearch" id="vSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="vQ" type="search" placeholder="搜索楼盘或区域…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button class="vclear" id="vQx" type="button" aria-label="清除">✕</button></div>
-      <button class="vround vtoggle" id="vToggle" type="button" aria-label="筛选" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+      <button class="vround vtoggle" id="vToggle" type="button" aria-label="筛选" aria-expanded="false"><svg class="fi" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><svg class="dn" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
     </div>
     <div class="vcat" data-cat><button data-v="all" class="on" type="button">住宅</button><button data-v="com" type="button">商业</button></div>
     <div class="vres" id="vRes"></div>
@@ -643,7 +654,7 @@ body.peek .ctag,body.peek .zall{display:none}
         <div class="vprow" id="vProw"><span>价格 RM</span><input id="vMin" inputmode="numeric" placeholder="最低" aria-label="最低价"><span>–</span><input id="vMax" inputmode="numeric" placeholder="最高" aria-label="最高价"><button class="pclr" id="vPclr" type="button" aria-label="清除价格">✕</button></div>
         <div class="vphint">出租按每月，出售按总价<span class="nocom"> · 3+1 房算 3 房</span></div>
       </div>
-      <div class="vinfo"><b id="vSum"><i class="vsk" style="display:inline-block;width:90px;height:11px;vertical-align:-1px"></i></b><u id="vReset">重置筛选</u></div>
+      <div class="vinfo"><b id="vSum"><i class="vsk" style="display:inline-block;width:90px;height:11px;vertical-align:-1px"></i></b><button class="vok" id="vOk" type="button">确定</button></div>
     </div></div>
   </div>
   <div class="vsheet" id="vSheet"><div class="vgrab"></div>
@@ -1228,7 +1239,7 @@ const vFilterActive = () => ROWS.some(([k]) => state[k] !== 'all') || state.pmin
 function vChips() {
   for (const [k, id] of ROWS) $(id).innerHTML = OPTS[k].filter(([v]) => k !== 'area' || !isCom() || v === 'all' || v === 'klcc').map(([v, t]) => `<button class="vchip${state[k] === v ? ' on' : ''}" data-n="${k}" data-v="${v}" type="button">${t}</button>`).join('');
   $('vMin').value = state.pmin; $('vMax').value = state.pmax; $('vProw').classList.toggle('has', !!(state.pmin || state.pmax));
-  $('vToggle').classList.toggle('hasf', vFilterActive());
+  $('vToggle').classList.toggle('hasf', vFilterActive()); $('vOk').classList.toggle('lit', vFilterActive());
   // the home page list uses the same filters
   [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.kind));
   [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area));
@@ -1256,7 +1267,11 @@ function priceChanged(now) {
 }
 for (const id of ['vMin', 'vMax']) { $(id).addEventListener('input', () => priceChanged(false)); $(id).addEventListener('change', () => priceChanged(true)); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $(id).blur(); priceChanged(true); } }); }
 $('vPclr').onclick = () => { $('vMin').value = ''; $('vMax').value = ''; priceChanged(true); };
-$('vReset').onclick = () => { Object.assign(state, { kind: 'all', area: 'all', price: 'all', beds: 'all', fur: 'all', baths: 'all', days: 'all', pmin: '', pmax: '' }); lastArea = null; vApply(true); };
+$('vOk').onclick = () => {   // filters already work as they are tapped; this takes a price still being typed and folds the panel away
+  priceChanged(true); if (document.activeElement) document.activeElement.blur();
+  $('vBar').classList.remove('open'); $('vToggle').setAttribute('aria-expanded', false);
+  if (vFilterActive()) setTimeout(() => { if (!peek && $('mapView').classList.contains('on') && bigReady) { if (zone) fitZone(); else fitAll(); } }, 1000);   // the map has the whole screen again
+};
 
 /* ---- search: matches the condos on the map right now ---- */
 function renderResults() {
