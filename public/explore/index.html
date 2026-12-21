@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>马来安家手记 · 地图找房</title>
 <meta name="description" content="KLCC、Mont Kiara、Ampang、Bukit Tunku、Damansara Heights 精选租售房源，可在地图上浏览，价格同时显示人民币，中文顾问全程协助。">
+<link rel="canonical" href="https://malaianjiashouji.com/">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon-32x32.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -590,8 +591,8 @@ body.peek .ctag,body.peek .zall{display:none}
 <body>
 <div class="shell">
 <header>
-  <a class="brand" href="/CH/explore"><span class="lsk" aria-hidden="true"><i></i><u></u></span><img class="logo" src="explore/logo.png" width="136" height="36" alt="马来安家手记" onload="this.classList.add('ok')"></a><script>(function(l){if(l.complete&&l.naturalWidth)l.classList.add('ok')})(document.querySelector('.brand .logo'))</script>
-  <div class="hr"><a class="lang" href="/CH"><b>中</b> / EN</a><a class="wa-top" id="waTop" aria-label="WhatsApp 咨询"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg></a></div>
+  <a class="brand" href="https://malaianjiashouji.com/"><span class="lsk" aria-hidden="true"><i></i><u></u></span><img class="logo" src="explore/logo.png" width="136" height="36" alt="马来安家手记" onload="this.classList.add('ok')"></a><script>(function(l){if(l.complete&&l.naturalWidth)l.classList.add('ok')})(document.querySelector('.brand .logo'))</script>
+  <div class="hr"><a class="lang" href="https://mboutiquehomes.online/CH"><b>中</b> / EN</a><a class="wa-top" id="waTop" aria-label="WhatsApp 咨询"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg></a></div>
 </header>
 
 <section class="hero" id="top">
@@ -872,7 +873,7 @@ ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
   $('dShare').onclick = async () => {
-    const url = location.origin + '/CH/explore', text = `${x.project}（${areaOf(x, AREA_SHORT)}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
+    const url = 'https://malaianjiashouji.com/', text = `${x.project}（${areaOf(x, AREA_SHORT)}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
     try { if (navigator.share) await navigator.share({ title: x.project, text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
   };
   const sm = $('seeMap'); if (sm) sm.onclick = () => { if (peek) return; peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x }); };
