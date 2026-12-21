@@ -334,6 +334,16 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vfilters{margin-top:10px}
 .vrow2{display:flex;gap:6px;overflow-x:auto;padding:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .vrow2::-webkit-scrollbar{display:none}
+/* the filter panel: a name on the left, every choice in full on the right (nothing to swipe) */
+.vfilters{max-height:calc(100dvh - 240px);overflow-y:auto;scrollbar-width:none}.vfilters::-webkit-scrollbar{display:none}
+.frow{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:start;padding:0 0 9px}
+.fl{font-size:12.5px;font-weight:700;color:var(--ink);line-height:32px;padding-left:2px}.fl small{display:block;font-size:9px;font-weight:600;line-height:10px;margin-top:-6px;color:var(--vacc);white-space:nowrap}
+.fg{display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fg.days{grid-template-columns:1.1fr 1.1fr repeat(4,1fr)}.fg.beds{grid-template-columns:1.25fr 1.55fr repeat(5,1fr)}.fg.baths{grid-template-columns:repeat(5,1fr)}.fg.fur{grid-template-columns:.8fr 1fr 1.2fr 1fr}
+.fg .vchip{width:100%;height:32px;padding:0;text-align:center;white-space:nowrap;border-radius:11px;font-size:12px;color:#4d535f;background:rgba(255,255,255,.55)}
+.fg.area .vchip{font-size:11.5px;letter-spacing:-.1px}
+.fg .vchip.on{color:var(--ink);background:var(--vaccbg)}
+#dBeds,#dFur{flex-wrap:wrap}
 .vchip{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;border-radius:99px;padding:6px 13px;font-size:12.5px;transition:transform .1s,background .15s}
 .vchip.on{color:var(--ink);font-weight:600;border-color:var(--vacc);background:var(--vaccbg)}
 .vprow{display:flex;align-items:center;gap:8px;padding:2px 0 8px;font-size:12.5px;color:var(--mute)}
@@ -718,8 +728,8 @@ body.peek .ctag,body.peek .zall{display:none}
     <div class="vres" id="vRes"></div>
     <div class="vpanel"><div>
       <div class="vfilters">
-        <div class="vrow2" id="rKind"></div><div class="vrow2" id="rDays"></div><div class="vrow2" id="rArea"></div>
-        <div class="vrow2 nocom" id="rBeds"></div><div class="vrow2 nocom" id="rBaths"></div><div class="vrow2" id="rFur"></div>
+        <div class="frow" id="rKind"></div><div class="frow" id="rDays"></div><div class="frow" id="rArea"></div>
+        <div class="frow nocom" id="rBeds"></div><div class="frow nocom" id="rBaths"></div><div class="frow" id="rFur"></div>
         <div class="vprow" id="vProw"><span>价格 RM</span><input id="vMin" inputmode="numeric" placeholder="最低" aria-label="最低价"><span>–</span><input id="vMax" inputmode="numeric" placeholder="最高" aria-label="最高价"><button class="pclr" id="vPclr" type="button" aria-label="清除价格">✕</button></div>
         <div class="vphint">出租按每月，出售按总价<span class="nocom"> · 3+1 房算 3 房</span></div>
       </div>
@@ -1440,22 +1450,31 @@ const OPTS = {
   fur: [['all', '不限家具'], ['Fully Furnished', '全家具'], ['Partially Furnished', '部分家具'], ['Unfurnished', '无家具']],
 };
 const ROWS = [['kind', 'rKind'], ['days', 'rDays'], ['area', 'rArea'], ['beds', 'rBeds'], ['baths', 'rBaths'], ['fur', 'rFur']];
+const ROWN = { kind: '类型', days: '时间', area: '区域', beds: '房间<small>可多选</small>', baths: '卫浴', fur: '家具' };
+/* bedrooms: several can be on at once, kept as "1,3,5"; "3+" is the quick button of the condo page */
+const bedOn = (cur, v) => cur === v || (cur !== 'all' && cur.split(',').includes(v));
+const bedTog = (cur, v) => { if (v === 'all') return 'all'; const s = new Set(cur === 'all' || cur.includes('+') ? [] : cur.split(',')); if (!s.delete(v)) s.add(v); return [...s].sort().join(',') || 'all'; };
+function bedSel() {      // the home page has a simple list: a choice of several gets a line of its own there
+  const e = $('fBeds'); e.querySelectorAll('[data-many]').forEach(o => o.remove());
+  if (state.beds.includes(',')) e.insertAdjacentHTML('beforeend', `<option data-many value="${state.beds}">${state.beds.split(',').map(b => b === '0' ? 'Studio' : b === '5' ? '5+' : b).join('、')} 房</option>`);
+  e.value = state.beds;
+}
 const vFilterActive = () => ROWS.some(([k]) => state[k] !== 'all') || state.pmin !== '' || state.pmax !== '' || state.price !== 'all';
 function vChips() {
-  for (const [k, id] of ROWS) $(id).innerHTML = OPTS[k].filter(([v]) => k !== 'area' || !isCom() || v === 'all' || v === 'klcc').map(([v, t]) => `<button class="vchip${state[k] === v ? ' on' : ''}" data-n="${k}" data-v="${v}" type="button">${t}</button>`).join('');
+  for (const [k, id] of ROWS) $(id).innerHTML = `<span class="fl">${k === 'fur' && isCom() ? '装修' : ROWN[k]}</span><div class="fg ${k}">` + OPTS[k].filter(([v]) => k !== 'area' || !isCom() || v === 'all' || v === 'klcc').map(([v, t]) => { const on = k === 'beds' ? bedOn(state.beds, v) : state[k] === v; return `<button class="vchip${on ? ' on' : ''}" aria-pressed="${on}" data-n="${k}" data-v="${v}" type="button">${v === 'all' ? '不限' : t}</button>`; }).join('') + '</div>';
   $('vMin').value = state.pmin; $('vMax').value = state.pmax; $('vProw').classList.toggle('has', !!(state.pmin || state.pmax));
   $('vToggle').classList.toggle('hasf', vFilterActive()); ['vOk', 'vNo'].forEach(id => $(id).classList.toggle('lit', vFilterActive()));
   // the home page list uses the same filters
   [...$('kindSeg').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.kind));
   [...$('areaChips').children].forEach(x => x.classList.toggle('on', x.dataset.v === state.area));
-  $('fBeds').value = state.beds; $('fFur').value = state.fur; fillPrice();
+  bedSel(); $('fFur').value = state.fur; fillPrice();
 }
 let mt = 0;
 function vApply(fit) { dropPeek(); vChips(); closeV(); if (zone && !areasOn().includes(zone)) setZone(null, false); clearTimeout(mt); mt = setTimeout(() => { refresh(); if (fit) setTimeout(fitAll, 700); }, 250); }
 function syncMapChips() { vChips(); }
 $('vBar').addEventListener('click', e => {
   const b = e.target.closest('.vchip'); if (!b) return;
-  state[b.dataset.n] = b.dataset.v; if (b.dataset.n === 'kind') state.price = 'all';
+  state[b.dataset.n] = b.dataset.n === 'beds' ? bedTog(state.beds, b.dataset.v) : b.dataset.v; if (b.dataset.n === 'kind') state.price = 'all';
   lastArea = null; vApply(true);
 });
 $('vToggle').onclick = () => unfold(() => { const o = $('vBar').classList.toggle('open'); $('vToggle').setAttribute('aria-expanded', o); });
@@ -1682,7 +1701,7 @@ function gParams(g, off) {
 }
 let gCounts = null;
 function gUI() {
-  $('dBeds').innerHTML = OPTS.beds.map(([v, t]) => `<button class="vchip${gq.beds === v ? ' on' : ''}" data-n="beds" data-v="${v}" type="button">${t}</button>`).join('');
+  $('dBeds').innerHTML = OPTS.beds.map(([v, t]) => `<button class="vchip${bedOn(gq.beds, v) ? ' on' : ''}" data-n="beds" data-v="${v}" type="button">${t}</button>`).join('');
   $('dFur').innerHTML = OPTS.fur.map(([v, t]) => `<button class="vchip${gq.fur === v ? ' on' : ''}" data-n="fur" data-v="${v}" type="button">${t}</button>`).join('');
   $('dMin').value = gq.pmin; $('dMax').value = gq.pmax; $('dProw').classList.toggle('has', !!(gq.pmin || gq.pmax));
   const c = gCounts || { all: curG ? curG.n : 0, rent: curG ? curG.r : 0, sale: curG ? curG.s : 0 };
@@ -1756,7 +1775,7 @@ $('vQc').addEventListener('click', e => {
 let gqt = 0;
 $('vdq').addEventListener('input', () => { $('vdBox').classList.toggle('has', !!$('vdq').value); clearTimeout(gqt); gqt = setTimeout(() => { gq.q = $('vdq').value.trim().slice(0, 40); gApply(); }, 350); });
 $('vdx').onclick = () => { $('vdq').value = ''; gq.q = ''; gApply(); };
-$('vdTools').addEventListener('click', e => { const b = e.target.closest('#dBeds .vchip, #dFur .vchip'); if (!b) return; gq[b.dataset.n] = b.dataset.v; gApply(); });
+$('vdTools').addEventListener('click', e => { const b = e.target.closest('#dBeds .vchip, #dFur .vchip'); if (!b) return; gq[b.dataset.n] = b.dataset.n === 'beds' ? bedTog(gq.beds, b.dataset.v) : b.dataset.v; gApply(); });
 let gpt = 0;
 const gPrice = now => { clearTimeout(gpt); const go = () => { const c = v => String(v).replace(/\D/g, '').slice(0, 9); const a = c($('dMin').value), b = c($('dMax').value); if (a === gq.pmin && b === gq.pmax) return; gq.pmin = a; gq.pmax = b; gApply(); }; if (now) go(); else gpt = setTimeout(go, 600); };
 for (const id of ['dMin', 'dMax']) { $(id).addEventListener('input', () => gPrice(false)); $(id).addEventListener('change', () => gPrice(true)); $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $(id).blur(); gPrice(true); } }); }

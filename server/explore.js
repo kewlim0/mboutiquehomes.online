@@ -86,7 +86,7 @@ function parseFilter(q) {
     kind: one(q.kind, ['rent', 'sale'], 'all'),
     area: one(q.area, Object.keys(AREA), 'all'),
     price: /^[rs]?\d+-\d+$/.test(q.price || '') ? q.price : 'all',
-    beds: one(q.beds, ['0', '1', '2', '3', '4', '5'], 'all'),
+    beds: ((b) => (b.length ? b : 'all'))(['0', '1', '2', '3', '4', '5'].filter((v) => String(q.beds || '').split(',').includes(v))),      // "1,3" = 1 or 3 bedrooms, 5 = five or more
     fur: one(q.fur, FURS, 'all'),
     sort: one(q.sort, ['low', 'high'], 'new'),
     q: String(q.q || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 40),
@@ -100,7 +100,7 @@ function matches(x, f) {
   if (x.com !== f.com) return false;
   if (f.kind !== 'all' && x.kind !== f.kind) return false;
   if (f.area !== 'all' && x.area !== f.area) return false;
-  if (f.beds !== 'all') { const n = bedsN(x.beds); if (f.beds === '5' ? n < 5 : n !== Number(f.beds)) return false; }
+  if (f.beds !== 'all') { const n = bedsN(x.beds); if (!f.beds.includes(String(Math.min(n, 5)))) return false; }
   if (f.fur !== 'all' && x.furnish !== f.fur) return false;
   if (f.baths !== 'all') { const n = bedsN(x.baths); if (f.baths === '4' ? n < 4 : n !== Number(f.baths)) return false; }
   if (f.days !== 'all' && x.seen < Date.now() / 1000 - Number(f.days) * 86400) return false;
