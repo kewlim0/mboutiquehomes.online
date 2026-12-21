@@ -299,10 +299,12 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vblur i:nth-child(4){backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(to bottom,#000 20%,transparent 55%);mask-image:linear-gradient(to bottom,#000 20%,transparent 55%)}
 .vblur i:nth-child(5){backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,#000 10%,transparent 40%);mask-image:linear-gradient(to bottom,#000 10%,transparent 40%)}
 .vblur:after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.75) 0,rgba(255,255,255,.25) 35%,transparent 100%)}
-.vbar{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:10px;padding:10px 10px 8px;background:var(--vglass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 8px 28px var(--vsh)}
+.vbar{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 10px);left:70px;right:10px;padding:7px 8px 8px;background:var(--vglass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 8px 28px var(--vsh)}
 .vsr{display:flex;gap:8px;align-items:center}
 .vround{flex:none;width:44px;height:44px;border-radius:50%;background:var(--vchip);display:grid;place-items:center;position:relative;transition:background .15s,transform .1s}
 .vround:active{transform:scale(.94)}
+.mapview .vback0{position:absolute;z-index:6;left:10px;top:calc(env(safe-area-inset-top,0px) + 14px);width:52px;height:52px;background:var(--vglass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 28px var(--vsh)}
+.mapview .vback0:before{content:"";position:absolute;inset:-6px;border-radius:50%}
 .vround svg{width:21px;height:21px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* open: the filter icon turns into a down arrow; tapping it folds the panel away */
 .vtoggle svg{transition:opacity .25s,transform .3s}.vtoggle .dn{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px;width:20px;height:20px;stroke-width:2.4;opacity:0;transform:rotate(-90deg) scale(.6)}
@@ -367,8 +369,9 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .vhit.none{color:var(--mute);font-size:13px}
 .vhit .vd.pl{background:#23272f}.vhit .vd svg,.hot svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vgt{font-size:11.5px;font-weight:700;color:var(--mute);padding:10px 4px 2px}
-.hot{display:flex;flex-wrap:wrap;gap:8px;padding:8px 2px 8px}
-.hot button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px 6px 9px;font-size:12.5px;font-weight:600}.hot svg{width:14px;height:14px;color:var(--gold2)}
+.vgt.fire{display:flex;align-items:center;gap:5px}.vgt.fire svg{width:16px;height:16px;flex:none;margin-top:-2px}
+.hot{display:flex;flex-wrap:wrap;gap:7px 6px;padding:8px 0 6px}
+.hot button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px 6px 8px;font-size:12.5px;font-weight:600;white-space:nowrap}.hot svg{width:14px;height:14px;color:var(--gold2)}
 /* the place that was searched, and the condos around it */
 .poi{display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:9998!important}
 .poi b{max-width:240px;overflow:hidden;text-overflow:ellipsis;background:#23272f;color:#fff;font:700 12px "Plus Jakarta Sans","Noto Sans SC",sans-serif;padding:5px 11px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 10px rgba(30,30,20,.35)}
@@ -421,7 +424,7 @@ body.peek .poi{display:none}
 @keyframes skm{to{transform:translateX(100%)}}
 /* condo list (laid out after the design picture) */
 .vsheet.cdet,.vsheet.cdet.tall{height:88vh;max-height:88vh}
-.mapview:has(.vsheet.cdet.open) .vbar{opacity:0;pointer-events:none;transition:opacity .25s}
+.mapview:has(.vsheet.cdet.open) .vback0,.mapview:has(.vsheet.cdet.open) .vbar{opacity:0;pointer-events:none;transition:opacity .25s}
 .vsheet.cdet .vhead,.vsheet.cdet .vtools{display:none!important}
 .vch{display:none;flex:none;padding:6px 14px 12px;background:linear-gradient(#f7efdc,#fff)}
 .vsheet.cdet .vch{display:block}
@@ -540,7 +543,7 @@ body.peek .poi{display:none}
 .vsheet.vghost{pointer-events:none;transition:none}
 /* a listing looked at on the map: its sheets step aside and come back with the back key */
 .peek .vsheet,.peek .sheet,.peek .veil{transform:translateY(105%)!important;visibility:hidden!important}
-.peek .mapview .vbar{opacity:1!important;pointer-events:auto!important}
+.peek .mapview .vback0,.peek .mapview .vbar{opacity:1!important;pointer-events:auto!important}
 .vsheet.tall{height:74vh;max-height:74vh}
 .vgrab{width:40px;height:5px;border-radius:3px;background:#ddd5c2;margin:8px auto 0;flex:none}
 .vhead{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
@@ -615,7 +618,7 @@ body.peek .poi{display:none}
 body.mapopen .shell,body.mapopen .tabs{transform:translateX(-28%);opacity:.55}
 /* while the map screen slides, only one flat picture moves: no glass blur, no shimmer (Android phones dropped frames) */
 .mapview.sliding{will-change:transform;box-shadow:none}
-.mapview.sliding .vblur{display:none}.mapview.sliding .vbar,.mapview.sliding .vdock{backdrop-filter:none;-webkit-backdrop-filter:none}
+.mapview.sliding .vblur{display:none}.mapview.sliding .vback0,.mapview.sliding .vbar,.mapview.sliding .vdock{backdrop-filter:none;-webkit-backdrop-filter:none}
 .mapview.sliding .sk,.mapview.sliding .sk:after,.mapview.sliding .sk:before,.mapview.sliding .vsk,.mapview.sliding .vsk:after{animation:none!important}
 #bigMap{position:absolute;inset:0;z-index:0}
 
@@ -644,7 +647,7 @@ body.peek .ctag,body.peek .zall{display:none}
 @media(min-width:1060px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* narrow viewports (big phones with a large display-size setting render the page at ~360 css px): scale the home page down so it is not cramped */
-@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vbar,.vdock,.vsheet{zoom:.88}.hero{zoom:1.1364}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.cdet,.vsheet.cdet.tall{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
+@media (max-width:380px){.shell,.tabs,.sheet,.toast,.vback0,.vbar,.vdock,.vsheet{zoom:.88}.hero{zoom:1.1364}.sheet.det{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet.cdet,.vsheet.cdet.tall{height:calc(100dvh/.88);max-height:calc(100dvh/.88)}.vsheet{max-height:calc(58vh/.88)}.vsheet.tall{height:calc(74vh/.88);max-height:calc(74vh/.88)}}
 </style>
 </head>
 <body>
@@ -703,9 +706,9 @@ body.peek .ctag,body.peek .zall{display:none}
 <div class="mapview" id="mapView" aria-hidden="true">
   <div id="bigMap"></div><div class="sk shim" id="bigSk"></div>
   <div class="vblur" id="vBlur"><i></i><i></i><i></i><i></i><i></i></div>
+  <button class="vround vback0" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
   <div class="vbar" id="vBar"><div class="vplate"><i id="vPlate"></i></div>
     <div class="vsr">
-      <button class="vround" id="mapBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="vsearch" id="vSearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="vQ" type="search" placeholder="搜索楼盘、学校、地标…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <button class="vclear" id="vQx" type="button" aria-label="清除">✕</button></div>
@@ -1183,7 +1186,7 @@ $('zAll').onclick = () => { if (near) { if (nearOf(near).list.length) openArea('
 let PLACES = [], HOT = [];
 const placesP = getJson('/api/explore/places').then(d => {
   PLACES = d.places.map(([k, n, w, lat, lng], i) => ({ i, k, n, lat, lng, hay: (n + ' ' + w).toLowerCase() }));
-  HOT = ['KLCC 双', 'ISKL', '花园国际', 'Alice', 'Mont Kiara Int', 'Pavilion KL', 'TRX 敦', '中国大使馆'].map(t => PLACES.find(p => p.n.startsWith(t))).filter(Boolean);
+  HOT = ['KLCC 双', 'ISKL', '花园国际', 'Mont Kiara Int', 'Pavilion KL', '中国大使馆', 'Alice', 'TRX 敦'].map(t => PLACES.find(p => p.n.startsWith(t))).filter(Boolean);
 }).catch(() => {});
 /* long two-language names use the Chinese part alone where room is short */
 const shortN = p => { const n = p.n.replace(/（.*）/, ''), zh = /[\u4e00-\u9fff]{5,}/.exec(n); return n.length > 22 && zh ? zh[0] : n; };
@@ -1517,7 +1520,7 @@ function drawResults() {
   $('vSearch').classList.toggle('has', !!q); $('vBar').classList.toggle('searching', !!q || hotOn);
   if (!q) {
     box.classList.toggle('show', hotOn);
-    box.innerHTML = hotOn ? `<div class="vgt">热门地点 · 点一下看附近房源</div><div class="hot">${HOT.map((p, i) => `<button type="button" style="--i:${i}" data-p="${p.i}">${PIC[p.k]}${esc(shortN(p))}</button>`).join('')}</div>` : '';
+    box.innerHTML = hotOn ? `<div class="vgt fire"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f0622d" d="M12.6 1.8c.5 3.3-1 5.300-2.800 7.300-.6-1-.8-1.900-.8-3C5.900 8.300 4 11.300 4 14.600 4 19 7.500 22.300 12 22.300s8-3.300 8-7.700c0-5.200-3.200-9.800-7.400-12.800z"/><path fill="#ffc24b" d="M12.300 11.300c.2 1.900-.8 2.800-1.700 3.900-.6.8-1.100 1.600-1.100 2.700 0 1.800 1.200 3 2.700 3s2.800-1.200 2.800-3.100c0-2.700-1.100-4.900-2.700-6.500z"/></svg>热门地点 · 点一下看附近房源</div><div class="hot">${HOT.map((p, i) => `<button type="button" style="--i:${i}" data-p="${p.i}">${PIC[p.k]}${esc(shortN(p))}</button>`).join('')}</div>` : '';
     return;
   }
   const spots = findPlaces(q).slice(0, 6);
