@@ -659,7 +659,7 @@ app.get(/^\/(?:(CH|EN)\/)?listing\/([A-Za-z0-9]+)\/?$/i, wrap(async (req, res) =
 
 // /CH/explore: Chinese listing browser with a map
 app.get(/^\/(?:CH\/)?explore\/?$/i, wrap((req, res) => sendSitePage(res, 'explore/index.html')));
-// /<area>/<number>: a shared listing (e.g. /mont-kiara/61f5166e05); the page opens it by itself. Old /p/<number> links move to it. The link preview names the listing (no photo, no agent).
+// /<area>/<number>: a shared listing (e.g. /mont-kiara/61f5166e05); the page opens it by itself. Old /p/<number> links move to it. The link preview names the listing and shows its first photo, linked straight to the photo site as on the page (no copy is served, no agent).
 app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights)\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
   const id = req.params[1], d = explore.item(id).item, at = d && explore.SLUG[d.area];
   if (at && at !== req.params[0]) return res.redirect(301, `/${at}/${id}`);      // the right area, also for old /p/ links
@@ -670,7 +670,7 @@ app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights)\/([0-9a-f]{
     const rm = 'RM ' + Number(d.price).toLocaleString('en-US') + (d.kind === 'rent' ? ' /月' : '');
     const t = `${d.project} · ${d.kind === 'rent' ? '出租' : '出售'} ${rm}`, sub = [d.beds ? d.beds + ' 房' : '', d.baths ? d.baths + ' 卫' : '', d.sqft ? Number(d.sqft).toLocaleString('en-US') + ' 平方尺' : ''].filter(Boolean).join(' · ');
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(t)} · 马来安家手记</title>`)
-      .replace('</head>', `<meta property="og:title" content="${esc(t)}">\n<meta property="og:description" content="${esc((sub ? sub + ' · ' : '') + '马来安家手记 · 吉隆坡租售房源')}">\n<meta property="og:url" content="https://malaianjiashouji.com/${at}/${id}">\n<meta property="og:image" content="https://malaianjiashouji.com/explore/app/icon-512.png">\n</head>`);
+      .replace('</head>', `<meta property="og:title" content="${esc(t)}">\n<meta property="og:description" content="${esc((sub ? sub + ' · ' : '') + '马来安家手记 · 吉隆坡租售房源')}">\n<meta property="og:url" content="https://malaianjiashouji.com/${at}/${id}">\n<meta property="og:image" content="${esc(d.photo || (d.photos || [])[0] || 'https://malaianjiashouji.com/explore/app/icon-512.png')}">\n</head>`);
   }
   res.set('Cache-Control', 'no-cache').type('html').send(html);
 }));
