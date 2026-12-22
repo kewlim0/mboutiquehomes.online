@@ -909,7 +909,7 @@ function openSheet(html, cls) {
   void s.offsetWidth; s.style.transition = '';   // put it at its starting side first (right or below), then let it slide
   $('veil').classList.add('on'); requestAnimationFrame(() => s.classList.add('on'));
 }
-function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); }
+function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); if (/^\/p\//.test(location.pathname)) history.replaceState(history.state, '', '/'); }   // a shared listing closed: the address is the home page again
 $('veil').onclick = closeSheet;
 addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
 
@@ -954,7 +954,7 @@ ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
   $('dShare').onclick = async () => {
-    const url = 'https://malaianjiashouji.com/', text = `${x.project}（${areaOf(x, AREA_SHORT)}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
+    const url = 'https://malaianjiashouji.com/p/' + x.id, text = `${x.project}（${areaOf(x, AREA_SHORT)}）${rent ? '出租' : '出售'} ${rm(x.price)}${rent ? ' 月租' : ''}`;
     try { if (navigator.share) await navigator.share({ title: x.project, text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
   };
   const sm = $('seeMap'); if (sm) sm.onclick = () => { if (peek) return; peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x }); };
@@ -1910,6 +1910,13 @@ if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0]
 <li><i><svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><span>点右上角的<b>添加</b></span></li></ol></div>`);
   };
 })();
+
+/* ===== a shared link (/p/<number>) opens that listing on top of the home page ===== */
+const sharedId = (/^\/p\/([0-9a-f]{10})\/?$/.exec(location.pathname) || [])[1];
+if (sharedId) getJson('/api/explore/item?id=' + sharedId).then(d => {
+  if (!d || !d.item) { history.replaceState(history.state, '', '/'); return toast('这套房源已下架，看看其他房源吧'); }
+  byId.set(d.item.id, d.item); detail(d.item.id);
+}).catch(() => toast('房源暂时打不开，请稍后再试'));
 
 /* ===== start ===== */
 setupContact(); fillFur(); fillPrice(); vChips(); viewUI();

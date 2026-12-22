@@ -570,6 +570,7 @@ admin.get('/video-jobs/:id', (req, res) => {
 app.get('/api/explore/list', (req, res) => explore.send(req, res, explore.list(req.query)));
 app.get('/api/explore/pins', (req, res) => explore.send(req, res, explore.pins(req.query)));
 app.get('/api/explore/group', (req, res) => explore.send(req, res, explore.group(req.query)));
+app.get('/api/explore/item', (req, res) => explore.send(req, res, explore.item(req.query.id)));
 app.get('/api/explore/places', (req, res) => explore.send(req, res, explore.places()));
 app.get('/api/explore/route', wrap(async (req, res) => {
   const d = await explore.route(req.query, req.ip);
@@ -658,6 +659,19 @@ app.get(/^\/(?:(CH|EN)\/)?listing\/([A-Za-z0-9]+)\/?$/i, wrap(async (req, res) =
 
 // /CH/explore: Chinese listing browser with a map
 app.get(/^\/(?:CH\/)?explore\/?$/i, wrap((req, res) => sendSitePage(res, 'explore/index.html')));
+// /p/<number>: a shared listing; the page opens it by itself. The link preview names the listing (no photo, no agent).
+app.get(/^\/p\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
+  const d = explore.item(req.params[0]).item, esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let html = await fs.promises.readFile(path.join(__dirname, '..', 'public', 'explore/index.html'), 'utf8');
+  html = html.replace('<head>', '<head>\n    <base href="/">');
+  if (d) {
+    const rm = 'RM ' + Number(d.price).toLocaleString('en-US') + (d.kind === 'rent' ? ' /月' : '');
+    const t = `${d.project} · ${d.kind === 'rent' ? '出租' : '出售'} ${rm}`, sub = [d.beds ? d.beds + ' 房' : '', d.baths ? d.baths + ' 卫' : '', d.sqft ? Number(d.sqft).toLocaleString('en-US') + ' 平方尺' : ''].filter(Boolean).join(' · ');
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(t)} · 马来安家手记</title>`)
+      .replace('</head>', `<meta property="og:title" content="${esc(t)}">\n<meta property="og:description" content="${esc((sub ? sub + ' · ' : '') + '马来安家手记 · 吉隆坡租售房源')}">\n<meta property="og:url" content="https://malaianjiashouji.com/p/${req.params[0]}">\n<meta property="og:image" content="https://malaianjiashouji.com/explore/app/icon-512.png">\n</head>`);
+  }
+  res.set('Cache-Control', 'no-cache').type('html').send(html);
+}));
 
 // ---------- admin pages ----------
 // /admin           the login page (public). A signed-in admin is sent straight to the dashboard.

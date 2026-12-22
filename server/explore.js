@@ -246,4 +246,9 @@ async function route(q, ip) {
 }
 const places = () => ({ places: PLACES });
 
-module.exports = { get, build, list, pins, group, send, places, route };
+// one listing by its public number (the hash above, never the original id): for a shared link
+function item(id) {
+  const x = /^[0-9a-f]{10}$/.test(String(id || '')) && fresh().items.find((i) => i.id === id);
+  return x ? { item: { ...pub(x), com: x.com || undefined } } : { gone: true };
+}
+module.exports = { get, build, list, pins, group, send, places, route, item };
