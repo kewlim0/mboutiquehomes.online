@@ -251,4 +251,6 @@ function item(id) {
   const x = /^[0-9a-f]{10}$/.test(String(id || '')) && fresh().items.find((i) => i.id === id);
   return x ? { item: { ...pub(x), com: x.com || undefined } } : { gone: true };
 }
-module.exports = { get, build, list, pins, group, send, places, route, item };
+// the area in a listing's link: malaianjiashouji.com/<area>/<number>
+const SLUG = { klcc: 'klcc', montkiara: 'mont-kiara', ampang: 'ampang', bukittunku: 'bukit-tunku', damansara: 'damansara-heights' };
+module.exports = { get, build, list, pins, group, send, places, route, item, SLUG };
