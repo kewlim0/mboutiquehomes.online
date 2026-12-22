@@ -258,6 +258,11 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .dgl{background:rgba(24,22,18,.42);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .dround{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;z-index:5}
 .dround svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* share: the icon fades into a tick once the link has gone out, then back */
+#dShare{display:grid}#dShare svg{grid-area:1/1;transition:opacity .28s ease,transform .38s cubic-bezier(.3,1.5,.5,1)}
+#dShare .sh2{opacity:0;transform:scale(.4);stroke-width:2.8;stroke-dasharray:22;stroke-dashoffset:22;transition:opacity .28s ease,transform .38s cubic-bezier(.3,1.5,.5,1),stroke-dashoffset .4s ease .1s}
+#dShare.done .sh1{opacity:0;transform:scale(.4)}#dShare.done .sh2{opacity:1;transform:none;stroke-dashoffset:0}
+#dShare.done{background:rgba(16,163,113,.75)}
 .dback{flex:none}
 .dright{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:grid;gap:8px;z-index:5}
 .tag2{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:6px 12px;white-space:nowrap}
@@ -936,7 +941,7 @@ function detail(id) {
   const bookMsg = `你好，我想预约看房：${x.project}（${areaOf(x, AREA_SHORT)}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
   openSheet(`<div class="dwrap"><div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>${dots}
 <div class="dtop"><button class="dround dgl dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 dgl">${rent ? '出租 · For Rent' : '出售 · For Sale'}</span><span class="tag2 dgl">${IC_PIN}${areaOf(x, AREA)}</span></div>
-<div class="dright"><button class="dround dgl" type="button" id="dClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="dround dgl" type="button" id="dShare" aria-label="分享"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button></div>
+<div class="dright"><button class="dround dgl" type="button" id="dClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="dround dgl" type="button" id="dShare" aria-label="分享"><svg class="sh1" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg><svg class="sh2" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button></div>
 <div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' 月租' : ''}</div></div></div>
 <button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button></div>
 <div class="dbody"><h3>${esc(x.project)}</h3>
@@ -954,8 +959,9 @@ ${x.lat != null ? `<button class="dmaplink" type="button" id="seeMap">${ICON_MAP
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
   $('dShare').onclick = async () => {      // only the link: the page behind it shows the rest
-    const url = `https://malaianjiashouji.com/${SLUG[x.area]}/${x.id}`;
-    try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
+    const url = `https://malaianjiashouji.com/${SLUG[x.area]}/${x.id}`, b = $('dShare');
+    const tick = () => { b.classList.add('done'); b.setAttribute('aria-label', '已分享'); clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('done'); b.setAttribute('aria-label', '分享'); }, 1800); };
+    try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } tick(); } catch (e) { /* cancelled: no tick */ }
   };
   const sm = $('seeMap'); if (sm) sm.onclick = () => { if (peek) return; peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x }); };
   $('dFav').onclick = () => { favs.has(x.id) ? favs.delete(x.id) : favs.add(x.id); localStorage.setItem('exploreFavs', JSON.stringify([...favs])); $('dFav').classList.toggle('on', favs.has(x.id)); const c = document.querySelector(`[data-fav="${x.id}"]`); if (c) c.classList.toggle('on', favs.has(x.id)); };
