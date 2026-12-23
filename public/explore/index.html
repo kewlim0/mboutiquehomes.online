@@ -599,6 +599,9 @@ body.peek .poi{display:none}
 .vsheet.vghost{pointer-events:none;transition:none}
 /* a listing looked at on the map: its sheets step aside and come back with the back key */
 .peek .vsheet,.peek .sheet,.peek .veil{transform:translateY(105%)!important;visibility:hidden!important}
+/* a full listing page steps aside to the left while the map comes in, and comes back from the left on back (like leaving a page and returning) */
+.peek .sheet.det{transform:translateX(-100%)!important;transition:transform .42s cubic-bezier(.22,.8,.2,1),visibility 0s .42s!important}
+@media (prefers-reduced-motion:reduce){.peek .sheet.det{transition:none!important}}
 .peek .mapview .vback0,.peek .mapview .vbar{opacity:1!important;pointer-events:auto!important}
 .vsheet.tall{height:74vh;max-height:74vh}
 .vgrab{width:40px;height:5px;border-radius:3px;background:#ddd5c2;margin:8px auto 0;flex:none}
