@@ -308,7 +308,7 @@ body.com .nocom,body.com .card .bd{display:none!important}
 @media (max-width:370px){.dgeo .gc .gm{width:66px}.dgeo .gc .gb{padding:0 10px;font-size:13px}}
 /* the small map window that opens from the card; its map takes you to the big map */
 .mpveil{position:fixed;inset:0;z-index:70;display:none}body.popon .mpveil{display:block}
-.mpop{position:fixed;right:10px;z-index:71;width:min(300px,calc(100vw - 20px));background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(20,20,30,.22),0 0 0 1px rgba(20,20,30,.05);overflow:hidden;opacity:0;transform:translateY(8px) scale(.94);transform-origin:85% 100%;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.9,.3,1.15)}
+.mpop{cursor:pointer;-webkit-tap-highlight-color:transparent;position:fixed;right:10px;z-index:71;width:min(300px,calc(100vw - 20px));background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(20,20,30,.22),0 0 0 1px rgba(20,20,30,.05);overflow:hidden;opacity:0;transform:translateY(8px) scale(.94);transform-origin:85% 100%;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.9,.3,1.15)}
 body.popon .mpop{opacity:1;transform:none;pointer-events:auto}
 .mpop .mph{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:13.5px;font-weight:700;color:#1f2329}.mpop .mph svg{width:18px;height:18px;fill:none;stroke:#1f2329;stroke-width:1.9;stroke-linejoin:round}.mpop .mph i{width:1px;height:13px;background:#c9ccd3}
 .mpop .pm{position:relative;display:block;width:100%;height:146px;background:#eceee9;overflow:hidden;cursor:pointer}
@@ -1029,7 +1029,7 @@ async function mapPop(x, card) {
 <div class="pb"><div class="pn"><span>${esc(x.project)}</span><i></i></div>${l1 ? `<div class="pl">${ICON_WALK}${l1}</div>` : ''}${l2 ? `<div class="pl">${ICON_BLDG}${l2}</div>` : ''}
 <button class="go" type="button" id="mpGo">进入地图看房</button><button class="all" type="button" id="mpAll">查看全景地图</button></div>`;
   const go = zoom => { closePop(); peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x, zoom }); };
-  $('mpMap').onclick = () => go(); $('mpGo').onclick = () => go(); $('mpAll').onclick = () => go(13);
+  w.onclick = e => go(e.target.closest('#mpAll') ? 13 : undefined);      // any part of the window opens the big map
   // just above the card; where the room is short the page first moves down a little, so the card stays in sight
   const sh = $('sheet'), need = w.offsetHeight + 18 - card.getBoundingClientRect().top;
   if (need > 0) { sh._quiet = 1; sh.scrollTop -= need; setTimeout(() => { sh._quiet = 0; }, 200); }
