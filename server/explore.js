@@ -253,4 +253,13 @@ function item(id) {
 }
 // the area in a listing's link: malaianjiashouji.com/<area>/<number>
 const SLUG = { klcc: 'klcc', montkiara: 'mont-kiara', ampang: 'ampang', bukittunku: 'bukit-tunku', damansara: 'damansara-heights' };
-module.exports = { get, build, list, pins, group, send, places, route, item, SLUG };
+// ---- for search engines: the home page and every listing page, newest first (one file, well under the 50,000 limit) ----
+function sitemap() {
+  const day = (t) => new Date((t || Date.now() / 1000) * 1000).toISOString().slice(0, 10);
+  const items = get().items.filter((x) => SLUG[x.area]);
+  const urls = [`<url><loc>https://malaianjiashouji.com/</loc><lastmod>${day(items[0] && items[0].seen)}</lastmod></url>`]
+    .concat(items.map((x) => `<url><loc>https://malaianjiashouji.com/${SLUG[x.area]}/${x.id}</loc><lastmod>${day(x.seen)}</lastmod></url>`));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+}
+
+module.exports = { get, build, list, pins, group, send, places, route, item, SLUG, sitemap };
