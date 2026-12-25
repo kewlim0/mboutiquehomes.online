@@ -13,3 +13,6 @@ uploads/*
 private-files/*
 !private-files/.gitkeep
 cache/
+
+# visit statistics of malaianjiashouji.com (one file a day, on the server only)
+stats-data/

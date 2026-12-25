@@ -16,6 +16,7 @@ const upcoming = require('./upcoming');
 const v = require('./validate');
 const leads = require('./leads');
 const explore = require('./explore');
+const stats = require('./stats');
 
 const isProd = process.env.NODE_ENV === 'production';
 const PORT = Number(process.env.PORT) || 3000;
@@ -577,6 +578,22 @@ app.get('/api/explore/route', wrap(async (req, res) => {
   if (d.error) return res.status(d.error === 'not found' ? 404 : 503).set('Cache-Control', 'no-store').json(d);
   explore.send(req, res, d);
 }));
+// visit statistics for malaianjiashouji.com (stats.js): the page reports what is opened and tapped; a signed-in admin's
+// own visits are left out. The report is read by malaianjiashouji.com/admin.
+const statLimiter = rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: false, legacyHeaders: false, message: '' });
+const STAT_ORIGIN = /^https:\/\/(?:www\.)?(?:malaianjiashouji\.com|mboutiquehomes\.online)$|^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+app.post('/api/explore/t', statLimiter, express.text({ type: 'text/plain', limit: '20kb' }), (req, res) => {   // sendBeacon can only send text
+  const origin = req.get('origin');
+  if (typeof req.body === 'string') { try { req.body = JSON.parse(req.body); } catch { req.body = null; } }
+  let admin = false;
+  try { admin = !!jwt.verify(req.cookies[COOKIE], process.env.JWT_SECRET); } catch { admin = false; }
+  if ((!origin || STAT_ORIGIN.test(origin)) && !admin) stats.record(req, req.body);
+  res.status(204).end();
+});
+app.get('/api/explore/admin/stats', sameOrigin, requireAdmin, wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store').json(await stats.report(req.query));
+}));
+app.get('/explore/admin', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'admin.html')));
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: '接口不存在' }));
 

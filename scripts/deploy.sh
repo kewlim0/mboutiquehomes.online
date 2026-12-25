@@ -26,6 +26,7 @@ EXCLUDES=(
   --exclude '.db-*.json'
   --exclude 'uploads/*'
   --exclude 'private-files/*'
+  --exclude stats-data
   --exclude .git
   --exclude .DS_Store
 )
