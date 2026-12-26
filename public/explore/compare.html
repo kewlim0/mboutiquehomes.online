@@ -41,7 +41,7 @@ a{color:inherit}
 .cd .tag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .cd .tag b{color:var(--gold)}
 .cd .cnt{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-variant-numeric:tabular-nums}
-.cd .dots{position:absolute;left:0;right:0;top:6px;display:flex;gap:3px;padding:0 70px 0 110px}
+.cd .dots{position:absolute;left:14px;right:14px;bottom:5px;display:flex;gap:3px}
 .cd .dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}.cd .dots i.on{background:#fff}
 .cd .info{position:absolute;left:14px;right:104px;bottom:12px;color:#fff;pointer-events:none}
 .cd .pj{font-size:13px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -141,7 +141,7 @@ a{color:inherit}
     <div class="vs" id="vs">VS</div>
     <div class="half" id="hBot"><div class="cd sk"></div></div>
   </div>
-  <div class="hint">右滑 = 选这套 · 左滑 = 换一套 · 点照片右边 / 左边 = 下一张 / 上一张</div>
+  <div class="hint">右滑 = 选这套 · 左滑 = 换一套 · 点照片左右 = 翻照片</div>
 </div>
 
 <div class="match" id="match" aria-live="polite">
@@ -228,8 +228,8 @@ ${ph.length > 1 ? `<div class="dots">${ph.map((_, k) => `<i class="${k ? '' : 'o
 <div class="acts"><button class="n" type="button" aria-label="换一套">${IC_X}</button><button class="y" type="button" aria-label="要对比">${IC_OK}</button></div>`;
 }
 function endHtml(kind) {
-  return kind === 'h' ? `<div class="endc">今天这个价位的地屋都看完了<button type="button" data-act="restart">从头再看一次</button></div>`
-    : `<div class="endc">这套地屋没有更多价位相近的大平层<button type="button" data-act="nexth">换一套地屋</button></div>`;
+  const t = kind === 'h' ? '地屋' : '大平层';
+  return `<div class="endc">${area ? '这个区域' : ''}这个价位的${t}都看完了<button type="button" data-act="restart-${kind}">从头再看一次</button></div>`;
 }
 function half(el, list, idx, kind, liked) {
   el.innerHTML = '';
@@ -244,17 +244,19 @@ function half(el, list, idx, kind, liked) {
   }
 }
 function draw() {
-  $('vs').hidden = !D.deck.length || st.h >= D.deck.length;
-  if (!D.deck.length) { $('hTop').innerHTML = `<div class="endc">${area ? '这个区域在' : ''}这个价位没有可以配对的地屋和大平层<br>换一个价位或区域试试</div>`; $('hBot').innerHTML = ''; return; }
-  if (st.h >= D.deck.length) { half($('hTop'), [], 0, 'h'); $('hBot').innerHTML = ''; return; }
-  const g = D.deck[st.h];
-  half($('hTop'), D.deck.map(x => x.house), st.h, 'h', st.lh);
-  half($('hBot'), g.condos, st.c, 'c', st.lc);
+  // two decks on their own: the houses on top, the condos below
+  if (!D.houses.length || !D.condos.length) {
+    $('vs').hidden = true;
+    $('hTop').innerHTML = `<div class="endc">${area ? '这个区域在' : ''}这个价位没有${!D.houses.length ? '地屋' : '大平层'}<br>换一个价位或区域试试</div>`; $('hBot').innerHTML = ''; return;
+  }
+  $('vs').hidden = false;
+  half($('hTop'), D.houses, st.h, 'h', st.lh);
+  half($('hBot'), D.condos, st.c, 'c', st.lc);
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (b.dataset.act === 'restart') { st.h = 0; st.c = 0; st.lh = st.lc = false; }
-  if (b.dataset.act === 'nexth') { st.h++; st.c = 0; st.lh = st.lc = false; }
+  if (b.dataset.act === 'restart-h') { st.h = 0; st.lh = false; }
+  if (b.dataset.act === 'restart-c') { st.c = 0; st.lc = false; }
   save(); draw();
 });
 
@@ -278,7 +280,7 @@ function drag(c, kind) {
   c.querySelector('.acts .n').onclick = () => decide(c, kind, false);
 }
 function photo(c, kind, dir) {          // a tap on the right half: the next photo, on the left half: the one before
-  const x = kind === 'h' ? D.deck[st.h].house : D.deck[st.h].condos[st.c], ph = x.photos || [];
+  const x = kind === 'h' ? D.houses[st.h] : D.condos[st.c], ph = x.photos || [];
   if (ph.length < 2) return;
   const p = (Number(c.dataset.p) + dir + ph.length) % ph.length; c.dataset.p = p;
   c.querySelector('img').src = ph[p];
@@ -297,7 +299,7 @@ function decide(c, kind, yes) {
   }
   c.classList.add('fly'); c.style.transform = `translateX(${-innerWidth * 1.2}px) rotate(-24deg)`; c.style.opacity = 0;
   setTimeout(() => {
-    if (kind === 'h') { st.h++; st.c = 0; st.lh = false; st.lc = false; } else { st.c++; st.lc = false; }
+    if (kind === 'h') { st.h++; st.lh = false; } else { st.c++; st.lc = false; }
     save(); draw();
   }, 260);
 }
@@ -305,7 +307,7 @@ function decide(c, kind, yes) {
 /* ---- a pair: both swiped right ---- */
 let cur = null;
 async function matched() {
-  const g = D.deck[st.h], h = g.house, c = g.condos[st.c];
+  const h = D.houses[st.h], c = D.condos[st.c];
   cur = { house: h, condo: c };
   $('mA').src = h.photo; $('mB').src = c.photo;
   $('mTxt').textContent = `${typ(h.type)} ${rmS(h.price)}　vs　${c.project} ${rmS(c.price)}`;
@@ -315,7 +317,7 @@ async function matched() {
 }
 $('mGo').onclick = () => { $('match').classList.remove('on'); compare(cur.house, cur.condo); nextPair(); };
 $('mLater').onclick = () => { $('match').classList.remove('on'); nextPair(); };
-function nextPair() { st.h++; st.c = 0; st.lh = st.lc = false; save(); draw(); }
+function nextPair() { st.h++; st.c++; st.lh = st.lc = false; save(); draw(); }
 
 /* ---- the comparison ---- */
 const PL = { school: '最近的国际学校', mall: '最近的商场', train: '最近的地铁 / 轻轨站', med: '最近的医院' };

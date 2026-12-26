@@ -11,12 +11,10 @@ const FILE = path.join(DIR, 'duel-matches.json');
 const HIGH = /condominium|service residence|apartment|serviced|duplex|penthouse|soho|flat/i;
 const LANDED = /house|villa|bungalow|terrace|semi-d|link|cluster|townhouse|detached/i;
 const BIG = 1800;            // 大平层: 1,800 sqft and up
-const BAND = 0.25;           // condos within ±25% of the house's price
 const myDay = (t) => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
 const bedsN = (b) => (String(b || '').match(/\d+/g) || []).reduce((s, n) => s + Number(n), 0);
 // the same order all day, a new order tomorrow
 const seeded = (day, id) => { let h = 2166136261; for (const c of day + id) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-const km = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lng - a.lng) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
 const card = (x) => ({ id: x.id, area: x.area, project: x.project, price: x.price, beds: x.beds, baths: x.baths, sqft: x.sqft, type: x.type, furnish: x.furnish,
   photo: x.photo, photos: x.photos && x.photos.length ? x.photos : (x.photo ? [x.photo] : []), posted: x.posted, emb: x.emb || undefined,
@@ -29,20 +27,17 @@ function deck(q) {
   // a chosen area: both the house and the condo are in it
   const all = explore.get().items.filter((x) => x.kind === 'sale' && !x.com && x.photo && x.price > 0 && (!area || x.area === area));
   const houses = all.filter((x) => LANDED.test(x.type) && !/land/i.test(x.type) && bedsN(x.beds) >= 2 && x.price >= Math.max(800000, lo) && x.price <= Math.min(12e6, hi));
-  const condos = all.filter((x) => HIGH.test(x.type) && x.sqft >= BIG);
-  const out = [];
-  for (const h of houses) {
-    const near = condos.filter((c) => Math.abs(c.price - h.price) <= h.price * BAND).map((c) => {
-      const d = h.lat != null && c.lat != null ? km(h, c) : null;
-      // closest price first; a condo nearby (same side of town) is a fairer match
-      return { c, score: Math.abs(c.price - h.price) / h.price + (d == null ? 0.15 : Math.min(d, 20) / 100) + (c.area === h.area ? -0.05 : 0) };
-    }).sort((a, b) => a.score - b.score);
-    const seen = new Set(), pick = [];
-    for (const { c } of near) { const k = c.project + '|' + c.price; if (seen.has(k)) continue; seen.add(k); pick.push(card(c)); if (pick.length >= 10) break; }
-    if (pick.length) out.push({ house: card(h), condos: pick, r: seeded(day, h.id) });
-  }
-  out.sort((a, b) => a.r - b.r);
-  return { day, area, deck: out.slice(0, 40).map(({ house, condos }) => ({ house, condos })) };
+  const condos = all.filter((x) => HIGH.test(x.type) && x.sqft >= BIG && x.price >= lo && x.price <= hi);
+  // two decks, each on its own: a swipe on one never changes the other. The same order all day, a new order tomorrow.
+  const deal = (list, n) => {
+    const seen = new Set(), out = [];
+    for (const x of list.map((x) => ({ x, r: seeded(day, x.id) })).sort((a, b) => a.r - b.r).map((o) => o.x)) {
+      const k = x.project + '|' + x.price + '|' + x.sqft; if (seen.has(k)) continue; seen.add(k);
+      out.push(card(x)); if (out.length >= n) break;
+    }
+    return out;
+  };
+  return { day, area, houses: deal(houses, 60), condos: deal(condos, 60) };
 }
 
 function readMatches() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return []; } }
