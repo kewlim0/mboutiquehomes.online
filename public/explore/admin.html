@@ -7,6 +7,7 @@
 <title>访客统计 · 马来安家手记</title>
 <link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/explore/app/apple-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f3ec;--card:#fff;--ink:#22201b;--mute:#8a8273;--line:#ebe5d7;--gold:#b08b43;--gold2:#c9a35a;--soft:#f5efe2;--wa:#1f9d55;--wab:#e6f5ec}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -85,13 +86,31 @@ button{font:inherit;cursor:pointer;color:inherit}
 .note{font-size:11.5px;color:var(--mute);margin:18px 2px 0;line-height:1.6}
 .note a{color:inherit}
 /* sign in */
-.login{max-width:360px;margin:12vh auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center}
-.login h2{margin:8px 0 4px;font-size:19px}.login p{margin:0 0 16px;color:var(--mute);font-size:13px}
-.login input[type=password]{width:100%;font-size:24px;letter-spacing:10px;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#faf8f3;outline:none}
-.login input:focus{border-color:var(--gold)}
-.login label{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);margin:12px 0}
-.login .go{width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;padding:12px}
-.login .err{color:#b3261e;font-size:13px;min-height:18px;margin-top:10px}
+/* sign in: the same layout as the mboutiquehomes admin login (public/admin), in this page's colours */
+body.signin{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding-left:16px;padding-right:16px}
+body.signin .wrap{width:100%;max-width:384px;padding:0}
+body.signin header{display:none}
+.login{width:100%;max-width:384px;margin:0 auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 25px 50px -12px rgba(34,32,27,.18);border:1px solid var(--line)}
+.login>*+*{margin-top:20px}
+.login .hd{text-align:center}
+.login .hd img{display:block;width:48px;height:48px;margin:0 auto;border-radius:50%;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.login h2{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:18px;line-height:28px;margin:12px 0 0}
+.login .hd p{font-size:12px;line-height:16px;color:#6b7280;margin:0}
+.pboxes{display:flex;justify-content:center;gap:8px}
+.passcode-box{width:2.75rem;height:3.4rem;text-align:center;font:700 1.5rem/1 inherit;color:var(--ink);background:#fff;border:1px solid #e5e7eb;border-radius:.75rem;caret-color:var(--gold2);transition:border-color .15s,box-shadow .15s,background-color .15s;-webkit-user-select:text;user-select:text;padding:0;-webkit-appearance:none;appearance:none}
+.passcode-box:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px rgba(197,160,89,.22)}
+.passcode-box:disabled{opacity:.6}
+.passcode-box.is-ok,.passcode-box.is-ok:disabled{opacity:1;color:#15803d;border:2px solid #16a34a;background-color:#fff;box-shadow:0 0 0 3px rgba(22,163,74,.18);animation:passcode-ok .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes passcode-ok{0%{transform:scale(1)}45%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes passcode-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.shake{animation:passcode-shake .4s ease-in-out}
+@media (max-width:380px){.passcode-box{width:2.4rem;height:3rem;font-size:1.3rem}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.passcode-box.is-ok{animation:none}}
+.login label{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;line-height:16px;color:#4b5563;font-weight:600;cursor:pointer}
+.login label input{width:16px;height:16px;margin:0;accent-color:#16a34a}
+.login .err{font-size:12px;line-height:16px;color:#dc2626;text-align:center;min-height:16px;margin-top:20px}
+.login .go{display:flex;align-items:center;justify-content:center;width:100%;border:0;padding:.55rem 1rem;border-radius:.75rem;font-size:.8rem;font-weight:700;color:#fff;background:var(--ink);cursor:pointer;transition:filter .2s,transform .1s}
+.login .go:active{transform:scale(.98)}
 .sk{background:linear-gradient(100deg,#eee8da 30%,#f8f5ee 50%,#eee8da 70%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:16px}
 @keyframes sk{to{background-position:-200% 0}}
 [hidden]{display:none!important}
@@ -103,13 +122,23 @@ input{-webkit-user-select:text;user-select:text}
 <div class="wrap">
   <header><img src="/explore/app/apple-180.png" alt=""><h1>访客统计<small>马来安家手记 · malaianjiashouji.com</small></h1><button class="ghost" id="out" hidden>退出</button></header>
 
-  <form class="login" id="login" hidden>
-    <img src="/explore/app/apple-180.png" alt="" width="52" height="52" style="border-radius:13px">
-    <h2>登录后台</h2><p>用 mboutiquehomes 后台的 6 位数密码</p>
-    <input type="password" id="pc" inputmode="numeric" autocomplete="current-password" maxlength="6" pattern="\d{6}" aria-label="6 位数密码">
-    <label><input type="checkbox" id="rem" checked>记住这台设备 30 天</label>
-    <button class="go" type="submit">登录</button>
-    <div class="err" id="err" role="alert"></div>
+  <form class="login" id="login" autocomplete="off" hidden>
+    <div class="hd">
+      <img src="/explore/app/apple-180.png" alt="马来安家手记">
+      <h2>后台登录</h2>
+      <p>访客统计 · 请输入 6 位数字密码</p>
+    </div>
+    <div class="pboxes" id="passcodeBoxes" role="group" aria-label="6 位数字密码">
+      <input class="passcode-box" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第 1 位数字">
+      <input class="passcode-box" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第 2 位数字">
+      <input class="passcode-box" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第 3 位数字">
+      <input class="passcode-box" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第 4 位数字">
+      <input class="passcode-box" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第 5 位数字">
+      <input class="passcode-box" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="第 6 位数字">
+    </div>
+    <label><input type="checkbox" id="rem" checked>记住这台设备 30 天，不用每次输密码</label>
+    <p class="err" id="err" role="alert"></p>
+    <button type="submit" class="go" id="loginBtn">登录</button>
   </form>
 
   <main id="main" hidden>
@@ -131,22 +160,68 @@ const addDays = (d, n) => day(Date.parse(d + 'T00:00:00Z') - 8 * 3600e3 + n * 86
 const secTxt = s => s < 60 ? s + ' 秒' : s < 3600 ? Math.floor(s / 60) + ' 分' + (s % 60 ? ' ' + (s % 60) + ' 秒' : '') : Math.floor(s / 3600) + ' 小时 ' + Math.round(s % 3600 / 60) + ' 分';
 const api = (p, o) => fetch(p, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, o));
 
-/* ---- sign in: the same passcodes as the mboutiquehomes admin ---- */
+/* ---- sign in: the same passcodes and the same 6 boxes as the mboutiquehomes admin (public/admin/login.js) ---- */
+const passBoxes = [...document.querySelectorAll('.passcode-box')];
+let loggingIn = false;
+const getPasscode = () => passBoxes.map(b => b.value).join('');
+function clearPasscode() { passBoxes.forEach(b => { b.value = ''; b.dataset.prev = ''; b.classList.remove('is-ok'); }); passBoxes[0].focus(); }
 async function start() {
   const r = await api('/api/admin/me').catch(() => null);
-  if (r && r.ok) { $('login').hidden = true; $('main').hidden = false; $('out').hidden = false; load(); }
-  else { $('login').hidden = false; $('main').hidden = true; $('out').hidden = true; setTimeout(() => $('pc').focus(), 50); }
+  const ok = !!(r && r.ok);
+  document.body.classList.toggle('signin', !ok);
+  $('login').hidden = ok; $('main').hidden = !ok; $('out').hidden = !ok;
+  if (ok) load(); else setTimeout(clearPasscode, 50);
 }
-$('login').onsubmit = async e => {
-  e.preventDefault(); $('err').textContent = '';
-  const passcode = $('pc').value.trim();
-  if (!/^\d{6}$/.test(passcode)) { $('err').textContent = '请输入 6 位数字密码'; return; }
-  const r = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ passcode, remember: $('rem').checked }) }).catch(() => null);
-  if (r && r.ok) { $('pc').value = ''; return start(); }
-  const d = r ? await r.json().catch(() => ({})) : {};
-  $('err').textContent = d.error || '连接不上，请稍后再试'; $('pc').select();
-};
-$('pc').addEventListener('input', () => { if (/^\d{6}$/.test($('pc').value)) $('login').requestSubmit(); });
+function showSuccess() {          // right passcode: the boxes turn green from left to right
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, step = calm ? 0 : 110;
+  passBoxes.forEach((b, i) => setTimeout(() => b.classList.add('is-ok'), i * step));
+  return new Promise(res => setTimeout(res, (passBoxes.length - 1) * step + (calm ? 250 : 520)));
+}
+async function submitPasscode() {
+  const passcode = getPasscode();
+  if (loggingIn) return;
+  if (passcode.length !== 6) { $('err').textContent = '请输入 6 位数字'; return; }
+  loggingIn = true; $('err').textContent = ''; $('loginBtn').disabled = true; passBoxes.forEach(b => { b.disabled = true; });
+  let signedIn = false;
+  try {
+    const r = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ passcode, remember: $('rem').checked }) });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) { signedIn = true; await showSuccess(); return start(); }
+    $('err').textContent = d.error || '登录失败，请稍后再试';
+  } catch (e) { $('err').textContent = '连接不上，请稍后再试'; }
+  finally {
+    loggingIn = false; $('loginBtn').disabled = false; passBoxes.forEach(b => { b.disabled = false; });
+    if (!signedIn) { const bx = $('passcodeBoxes'); bx.classList.remove('shake'); void bx.offsetWidth; bx.classList.add('shake'); clearPasscode(); }
+  }
+}
+passBoxes.forEach((box, i) => {
+  box.addEventListener('input', () => {
+    const digits = box.value.replace(/\D/g, ''), had = box.dataset.prev || '';
+    if (digits.length > 1 && !had) {          // several digits at once (autofill, fast typing): spread them over the boxes
+      [...digits.slice(0, 6 - i)].forEach((d, k) => { passBoxes[i + k].value = d; passBoxes[i + k].dataset.prev = d; });
+      passBoxes[Math.min(i + digits.length, 5)].focus();
+    } else {
+      box.value = digits.slice(-1); box.dataset.prev = box.value;
+      if (box.value && i < passBoxes.length - 1) passBoxes[i + 1].focus();
+    }
+    if (getPasscode().length === 6) submitPasscode();
+  });
+  box.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !box.value && i > 0) { e.preventDefault(); passBoxes[i - 1].value = ''; passBoxes[i - 1].dataset.prev = ''; passBoxes[i - 1].focus(); }
+    else if (e.key === 'ArrowLeft' && i > 0) passBoxes[i - 1].focus();
+    else if (e.key === 'ArrowRight' && i < passBoxes.length - 1) passBoxes[i + 1].focus();
+  });
+  box.addEventListener('focus', () => box.select());
+  box.addEventListener('paste', e => {
+    const digits = ((e.clipboardData && e.clipboardData.getData('text')) || '').replace(/\D/g, '').slice(0, 6);
+    if (!digits) return;
+    e.preventDefault();
+    [...digits].forEach((d, k) => { passBoxes[k].value = d; passBoxes[k].dataset.prev = d; });
+    passBoxes[Math.min(digits.length, 5)].focus();
+    if (digits.length === 6) submitPasscode();
+  });
+});
+$('login').onsubmit = e => { e.preventDefault(); submitPasscode(); };
 $('out').onclick = async () => { await api('/api/admin/logout', { method: 'POST', body: '{}' }).catch(() => {}); start(); };
 
 /* ---- the report ---- */
