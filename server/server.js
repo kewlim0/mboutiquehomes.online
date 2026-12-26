@@ -593,6 +593,12 @@ app.post('/api/explore/t', statLimiter, express.text({ type: 'text/plain', limit
 app.get('/api/explore/admin/stats', sameOrigin, requireAdmin, wrap(async (req, res) => {
   res.set('Cache-Control', 'no-store').json(await stats.report(req.query));
 }));
+const duel = require('./duel');
+app.get('/api/explore/admin/duel', sameOrigin, requireAdmin, (req, res) => res.set('Cache-Control', 'no-store').json(duel.deck(req.query)));
+app.get('/api/explore/admin/duel/matches', sameOrigin, requireAdmin, (req, res) => res.set('Cache-Control', 'no-store').json(duel.matches()));
+app.post('/api/explore/admin/duel/matches', sameOrigin, requireAdmin, express.json({ limit: '2kb' }), (req, res) => { const r = duel.save(req.body); res.status(r.error ? 400 : 200).json(r); });
+app.post('/api/explore/admin/duel/remove', sameOrigin, requireAdmin, express.json({ limit: '2kb' }), (req, res) => res.json(duel.remove(req.body)));
+app.get('/explore/admin/compare', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'compare.html')));
 app.get('/explore/admin', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'admin.html')));
 app.use('/api/admin', admin);
 app.use('/api', (req, res) => res.status(404).json({ error: '接口不存在' }));

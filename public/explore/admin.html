@@ -16,7 +16,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system
 header{display:flex;align-items:center;gap:10px;padding:14px 2px 6px}
 header img{width:32px;height:32px;border-radius:8px}
 header h1{font-size:17px;margin:0;line-height:1.2}header h1 small{display:block;font-size:11px;color:var(--mute);font-weight:500}
-header button{margin-left:auto}
+header .duel{margin-left:auto;text-decoration:none;color:var(--ink);font-weight:600}header .duel+button{margin-left:6px}header .duel[hidden]+button{margin-left:auto}
 button{font:inherit;cursor:pointer;color:inherit}
 .ghost{border:1px solid var(--line);background:#fff;color:var(--mute);border-radius:10px;padding:5px 11px;font-size:13px}
 .bar0{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 -14px;padding-left:14px;padding-right:14px}
@@ -120,7 +120,7 @@ input{-webkit-user-select:text;user-select:text}
 </head>
 <body>
 <div class="wrap">
-  <header><img src="/explore/app/apple-180.png" alt=""><h1>访客统计<small>马来安家手记 · malaianjiashouji.com</small></h1><button class="ghost" id="out" hidden>退出</button></header>
+  <header><img src="/explore/app/apple-180.png" alt=""><h1>访客统计<small>马来安家手记 · malaianjiashouji.com</small></h1><a class="ghost duel" id="duel" href="/admin/compare" hidden>每日对比 ›</a><button class="ghost" id="out" hidden>退出</button></header>
 
   <form class="login" id="login" autocomplete="off" hidden>
     <div class="hd">
@@ -169,7 +169,7 @@ async function start() {
   const r = await api('/api/admin/me').catch(() => null);
   const ok = !!(r && r.ok);
   document.body.classList.toggle('signin', !ok);
-  $('login').hidden = ok; $('main').hidden = !ok; $('out').hidden = !ok;
+  $('login').hidden = ok; $('main').hidden = !ok; $('out').hidden = !ok; $('duel').hidden = !ok;
   if (ok) load(); else setTimeout(clearPasscode, 50);
 }
 function showSuccess() {          // right passcode: the boxes turn green from left to right

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>每日对比 · 马来安家手记</title>
+<link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/explore/app/apple-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ec;--card:#fff;--ink:#22201b;--mute:#8a8273;--line:#ebe5d7;--gold:#b08b43;--gold2:#c9a35a;--soft:#f5efe2;--ok:#1f9d55;--okb:#e6f5ec;--no:#d6453d}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 12px calc(10px + env(safe-area-inset-bottom))}
+/* top */
+.top{display:flex;align-items:center;gap:8px;padding:10px 0 8px}
+.back{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}
+.top h1{margin:0;font-size:17px;line-height:1.15;flex:1;min-width:0}.top h1 small{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.mbtn{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.mbtn i{font-style:normal;background:var(--gold2);color:#fff;border-radius:999px;padding:0 6px;margin-left:5px;font-size:12px}
+.bands{display:flex;gap:4px;background:#ebe5d7;border-radius:12px;padding:3px;margin-bottom:10px}
+.bands button{flex:1 1 0;border:0;background:transparent;border-radius:9px;padding:6px 0;font-size:12.5px;color:#5d574b;white-space:nowrap}
+.bands button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* the two decks */
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.half{flex:1 1 0;min-height:0;position:relative}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font:700 15px/1 "Playfair Display",Georgia,serif;border:3px solid var(--bg);pointer-events:none}
+.cd{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:#ddd5c4;box-shadow:0 8px 24px rgba(34,32,27,.14);touch-action:none;will-change:transform;transform-origin:50% 120%}
+.cd.under{transform:scale(.95) translateY(8px);filter:brightness(.92);box-shadow:none}
+.cd.fly{transition:transform .32s cubic-bezier(.2,.7,.3,1),opacity .32s}
+.cd.back{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.cd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cd .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28) 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 42%,rgba(0,0,0,.78) 100%);pointer-events:none}
+.cd .tag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.94);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.cd .tag b{color:var(--gold)}
+.cd .cnt{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.45);color:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;font-variant-numeric:tabular-nums}
+.cd .dots{position:absolute;left:0;right:0;top:6px;display:flex;gap:3px;padding:0 70px 0 110px}
+.cd .dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.4)}.cd .dots i.on{background:#fff}
+.cd .info{position:absolute;left:14px;right:104px;bottom:12px;color:#fff;pointer-events:none}
+.cd .pj{font-size:13px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .pr{font-size:24px;font-weight:800;letter-spacing:-.3px;line-height:1.15;font-variant-numeric:tabular-nums}
+.cd .pr small{font-size:12px;font-weight:500;opacity:.85;margin-left:6px}
+.cd .sp{font-size:12.5px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .acts{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+.cd .acts button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.cd .acts svg{width:22px;height:22px;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cd .acts .n svg{stroke:var(--no)}.cd .acts .y svg{stroke:var(--ok)}
+.stamp{position:absolute;top:44px;padding:4px 12px;border:3px solid;border-radius:10px;font-size:22px;font-weight:800;letter-spacing:2px;opacity:0;pointer-events:none;background:rgba(255,255,255,.12)}
+.stamp.y{left:18px;color:#3ddc84;border-color:#3ddc84;transform:rotate(-12deg)}
+.stamp.n{right:18px;color:#ff6b62;border-color:#ff6b62;transform:rotate(12deg)}
+.cd.liked{box-shadow:0 0 0 3px var(--ok),0 8px 24px rgba(31,157,85,.3)}
+.cd .ok{position:absolute;left:12px;top:40px;background:var(--ok);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;display:none}
+.cd.liked .ok{display:block}
+.cd.liked .acts .y{background:var(--ok)}.cd.liked .acts .y svg{stroke:#fff}
+.endc{position:absolute;inset:0;border-radius:20px;border:2px dashed #d8cfbb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--mute);font-size:14px;text-align:center;padding:16px}
+.endc button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink)}
+.hint{text-align:center;font-size:11.5px;color:var(--mute);padding:8px 0 0}
+.sk{background:linear-gradient(100deg,#eee8da 30%,#f8f5ee 50%,#eee8da 70%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* match */
+.match{position:fixed;inset:0;z-index:80;background:rgba(20,18,14,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;padding:24px;opacity:0;pointer-events:none;transition:opacity .25s}
+.match.on{opacity:1;pointer-events:auto}
+.match h2{margin:0;font:700 34px/1.1 "Playfair Display",Georgia,serif;color:#e6c77f;transform:scale(.6);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.match.on h2{transform:scale(1)}
+.match p{margin:-8px 0 0;font-size:14px;opacity:.8;text-align:center}
+.pics{display:flex;align-items:center}
+.pics img{width:116px;height:116px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pics img:first-child{transform:translateX(-60px) rotate(-8deg)}.pics img:last-child{margin-left:-18px;transform:translateX(60px) rotate(8deg)}
+.match.on .pics img:first-child{transform:rotate(-6deg)}.match.on .pics img:last-child{transform:rotate(6deg)}
+.match .go{border:0;background:linear-gradient(135deg,#C5A059 0%,#D4AF37 50%,#9B7A38 100%);color:#fff;font-size:16px;font-weight:700;border-radius:999px;padding:13px 40px}
+.match .later{border:0;background:none;color:#fff;opacity:.75;font-size:14px}
+/* panels: the comparison and the list of pairs */
+.panel{position:fixed;inset:0;z-index:90;background:var(--bg);transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.panel.on{transform:none}
+#cmp{z-index:95}
+.phd{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;max-width:560px;width:100%;margin:0 auto}
+.phd h2{margin:0;font-size:17px;flex:1}
+.pbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pin{max-width:560px;margin:0 auto;padding:0 12px calc(30px + env(safe-area-inset-bottom))}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.duo .h{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.duo .h img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#ddd5c4}
+.duo .h div{padding:8px 10px 10px}
+.duo .h small{display:block;font-size:11px;color:var(--gold);font-weight:700}
+.duo .h b{display:block;font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duo .h span{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.duo .h a{display:inline-block;margin-top:6px;font-size:12px;color:var(--gold);text-decoration:none}
+.score{display:flex;align-items:center;justify-content:center;gap:14px;background:var(--ink);color:#fff;border-radius:16px;padding:12px;margin-top:10px}
+.score b{font-size:28px;font-variant-numeric:tabular-nums;font-weight:800}.score span{font-size:12px;opacity:.75;text-align:center;line-height:1.3}
+.score em{font-style:normal;font:700 15px "Playfair Display",Georgia,serif;color:#e6c77f}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.card h3{margin:0 0 8px;font-size:14.5px;display:flex;align-items:baseline;gap:8px}.card h3 small{font-weight:500;color:var(--mute);font-size:11.5px}
+.sum{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.sum li{padding-left:16px;position:relative}.sum li:before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--gold2)}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px;table-layout:fixed}
+.tb td:not(:first-child),.tb th:not(:first-child){width:36%;padding-left:10px}
+.tb th{font-size:11.5px;color:var(--mute);font-weight:600;text-align:left;padding:0 0 6px}
+.tb th:not(:first-child),.tb td:not(:first-child){text-align:right}
+.tb td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top;font-variant-numeric:tabular-nums}
+.tb td:first-child{color:var(--mute);font-size:12.5px;width:28%;padding-right:6px}
+.tb td small{display:block;color:var(--mute);font-size:11px;line-height:1.3}
+.tb td.w{color:var(--ok);font-weight:700}
+.tb td.w:before{content:"✓ ";font-size:11px}
+.tb td.w small{color:var(--mute);font-weight:400}
+.gen{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px}
+.gen div{background:var(--soft);border-radius:12px;padding:9px 10px}.gen b{display:block;font-size:12.5px;margin-bottom:4px}
+.gen ul{margin:0;padding-left:16px;display:grid;gap:3px}
+.chk{margin:0;padding-left:18px;font-size:13.5px;display:grid;gap:4px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btns button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 0;font-size:14px;font-weight:600}
+.btns button.pri{background:var(--ink);border-color:var(--ink);color:#fff}
+.mrow{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;margin-top:8px;width:100%;text-align:left}
+.mrow .ph{display:flex;flex:0 0 auto}.mrow .ph img{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#ddd5c4;border:2px solid #fff}.mrow .ph img+img{margin-left:-14px}
+.mrow .tx{flex:1;min-width:0;font-size:13px;line-height:1.35}.mrow .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}.mrow .tx span{color:var(--mute);font-size:12px}
+.mrow i{font-style:normal;color:var(--mute)}
+.empty{color:var(--mute);font-size:13px;padding:30px 0;text-align:center}
+.note{font-size:11.5px;color:var(--mute);margin:12px 2px 0;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;opacity:0;transition:.25s;z-index:120;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top">
+    <a class="back" href="/admin">‹ 统计</a>
+    <h1>每日对比<small id="sub">地屋 vs 大平层 · 价钱相近</small></h1>
+    <button class="mbtn" id="openM" type="button">已配对<i id="nM">0</i></button>
+  </div>
+  <div class="bands" id="bands"></div>
+  <div class="stage" id="stage">
+    <div class="half" id="hTop"><div class="cd sk"></div></div>
+    <div class="vs">VS</div>
+    <div class="half" id="hBot"><div class="cd sk"></div></div>
+  </div>
+  <div class="hint">往右滑 = 要拿来对比，往左滑 = 换一套。上下两套都往右滑就配对。点照片看下一张。</div>
+</div>
+
+<div class="match" id="match" aria-live="polite">
+  <h2>配对成功</h2>
+  <div class="pics"><img id="mA" alt=""><img id="mB" alt=""></div>
+  <p id="mTxt"></p>
+  <button class="go" id="mGo" type="button">开始对比</button>
+  <button class="later" id="mLater" type="button">继续滑</button>
+</div>
+
+<section class="panel" id="cmp" aria-label="对比">
+  <div class="phd"><button class="back" id="cmpBack" type="button">‹ 返回</button><h2>地屋 vs 大平层</h2></div>
+  <div class="pbody"><div class="pin" id="cmpBody"></div></div>
+</section>
+
+<section class="panel" id="lst" aria-label="已配对">
+  <div class="phd"><button class="back" id="lstBack" type="button">‹ 返回</button><h2>已配对</h2></div>
+  <div class="pbody"><div class="pin" id="lstBody"></div></div>
+</section>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const api = (p, o) => fetch(p, Object.assign({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } }, o));
+const RATE = 1.6;                  // 1 RM ≈ 1.6 RMB (estimate), same as the public page
+const nf = n => Math.round(n).toLocaleString('en-US');
+const rmS = p => p >= 1e6 ? 'RM ' + (p / 1e6).toFixed(p % 1e5 ? 2 : 1).replace(/\.?0+$/, '') + 'M' : 'RM ' + nf(p / 1e3) + 'K';
+const wan = p => Math.round(p / 1e4) + ' 万';
+const cnyW = p => '≈ ¥' + Math.round(p * RATE / 1e4) + ' 万';
+const AREA = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原' };
+const TYPE = { 'Semi-Detached House': '半独立屋', 'Bungalow House': '独立洋房', 'Terraced House': '排屋', '1-storey Terraced House': '单层排屋', '2-storey Terraced House': '双层排屋', '2.5-storey Terraced House': '两层半排屋', '3-storey Terraced House': '三层排屋', '3.5-storey Terraced House': '三层半排屋', '4-storey Terraced House': '四层排屋', 'Twin Villas': '双拼别墅', 'Cluster House': '联排别墅', 'Townhouse': '联排屋', 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Duplex': '复式公寓', 'Penthouse': '顶层公寓' };
+const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '没家具', 'Fully Fitted': '全装修', 'Partially Fitted': '部分装修', 'Bare': '毛坯' };
+const FURN = { 'Fully Furnished': 3, 'Fully Fitted': 3, 'Partially Furnished': 2, 'Partially Fitted': 2, 'Unfurnished': 1, 'Bare': 0 };
+const AREA_S = { klcc: 'KLCC', montkiara: '满家乐', ampang: '安邦', bukittunku: '东姑山', damansara: '白沙罗高原' };
+const typ = t => TYPE[t] || t || '房子';
+const beds = b => (String(b || '').match(/\d+/g) || []).reduce((s, n) => s + Number(n), 0);
+const day = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
+const psf = x => x.sqft ? x.price / x.sqft : 0;
+let toastT = 0;
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1800); };
+
+/* ---- only for the signed-in admin: otherwise to the login on /admin ---- */
+const BANDS = [['all', '全部', 0, 0], ['lo', '200万以下', 0, 2e6], ['mid', '200–400万', 2e6, 4e6], ['hi', '400万以上', 4e6, 0]];
+let band = localStorage.getItem('duelBand') || 'mid', D = null, st = null, places = [], matches = [];
+$('bands').innerHTML = BANDS.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
+$('bands').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.k === band) return; band = b.dataset.k; localStorage.setItem('duelBand', band); load(); };
+
+async function load() {
+  [...$('bands').children].forEach(b => b.classList.toggle('on', b.dataset.k === band));
+  $('hTop').innerHTML = $('hBot').innerHTML = '<div class="cd sk"></div>';
+  const [, , lo, hi] = BANDS.find(b => b[0] === band);
+  const r = await api('/api/explore/admin/duel?min=' + lo + (hi ? '&max=' + hi : '')).catch(() => null);
+  if (r && r.status === 401) { location.href = '/admin'; return; }
+  if (!r || !r.ok) { $('hTop').innerHTML = '<div class="endc">读取失败，请刷新再试</div>'; $('hBot').innerHTML = ''; return; }
+  D = await r.json();
+  const d = new Date(D.day + 'T00:00:00Z');
+  $('sub').textContent = (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日 · 地屋 vs 大平层 · 价钱相近';
+  // where you got to today stays when the page is opened again
+  const key = 'duel:' + D.day + ':' + band;
+  try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { st = null; }
+  if (!st || typeof st.h !== 'number') st = { h: 0, c: 0, lh: false, lc: false };
+  st.key = key;
+  draw();
+}
+const save = () => { try { localStorage.setItem(st.key, JSON.stringify({ h: st.h, c: st.c, lh: st.lh, lc: st.lc })); } catch (e) {} };
+
+/* ---- the cards ---- */
+const IC_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const IC_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function cardHtml(x, kind, i, n) {
+  const ph = x.photos && x.photos.length ? x.photos : [x.photo];
+  const spec = [x.beds ? x.beds + ' 房' : '', x.baths ? x.baths + ' 卫' : '', x.sqft ? nf(x.sqft) + ' 尺²' : '', x.sqft ? 'RM ' + nf(psf(x)) + '/尺' : ''].filter(Boolean).join(' · ');
+  return `<img src="${esc(ph[0])}" alt="" referrerpolicy="no-referrer" draggable="false"><div class="shade"></div>
+${ph.length > 1 ? `<div class="dots">${ph.map((_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}</div>` : ''}
+<span class="tag">${kind === 'h' ? '地屋' : '大平层'} · <b>${esc(typ(x.type))}</b></span><span class="cnt">${i + 1} / ${n}</span><span class="ok">✓ 选这套</span>
+<span class="stamp y">要对比</span><span class="stamp n">换一套</span>
+<div class="info"><div class="pj">${esc(x.project)} · ${esc(AREA_S[x.area] || '')}</div><div class="pr">${rmS(x.price)}<small>${cnyW(x.price)}</small></div><div class="sp">${esc(spec)}</div></div>
+<div class="acts"><button class="n" type="button" aria-label="换一套">${IC_X}</button><button class="y" type="button" aria-label="要对比">${IC_OK}</button></div>`;
+}
+function endHtml(kind) {
+  return kind === 'h' ? `<div class="endc">今天这个价位的地屋都看完了<button type="button" data-act="restart">从头再看一次</button></div>`
+    : `<div class="endc">这套地屋没有更多价位相近的大平层<button type="button" data-act="nexth">换一套地屋</button></div>`;
+}
+function half(el, list, idx, kind, liked) {
+  el.innerHTML = '';
+  if (idx >= list.length) { el.innerHTML = endHtml(kind); return; }
+  for (let k = Math.min(idx + 1, list.length - 1); k >= idx; k--) {       // the next card waits underneath
+    const c = document.createElement('div');
+    c.className = 'cd' + (k > idx ? ' under' : '') + (k === idx && liked ? ' liked' : '');
+    c.innerHTML = cardHtml(list[k], kind, k, list.length);
+    c.dataset.p = 0;
+    el.appendChild(c);
+    if (k === idx) drag(c, kind);
+  }
+}
+function draw() {
+  if (!D.deck.length) { $('hTop').innerHTML = '<div class="endc">这个价位今天没有可以配对的房源</div>'; $('hBot').innerHTML = ''; return; }
+  if (st.h >= D.deck.length) { half($('hTop'), [], 0, 'h'); $('hBot').innerHTML = ''; return; }
+  const g = D.deck[st.h];
+  half($('hTop'), D.deck.map(x => x.house), st.h, 'h', st.lh);
+  half($('hBot'), g.condos, st.c, 'c', st.lc);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'restart') { st.h = 0; st.c = 0; st.lh = st.lc = false; }
+  if (b.dataset.act === 'nexth') { st.h++; st.c = 0; st.lh = st.lc = false; }
+  save(); draw();
+});
+
+/* swipe: right = this one, left = the next one */
+function drag(c, kind) {
+  let x0 = 0, y0 = 0, dx = 0, t0 = 0, on = false, moved = false;
+  const sy = c.querySelector('.stamp.y'), sn = c.querySelector('.stamp.n');
+  const set = () => { c.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; sy.style.opacity = Math.max(0, Math.min(1, dx / 80)); sn.style.opacity = Math.max(0, Math.min(1, -dx / 80)); };
+  c.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; on = true; moved = false; x0 = e.clientX; y0 = e.clientY; dx = 0; t0 = Date.now(); c.classList.remove('back'); c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => { if (!on) return; dx = e.clientX - x0; if (Math.abs(dx) > 6 || Math.abs(e.clientY - y0) > 6) moved = true; set(); });
+  const up = e => {
+    if (!on) return; on = false;
+    const v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+    if (!moved) { photo(c, kind); return; }
+    if (dx > 90 || (dx > 30 && v > .5)) return decide(c, kind, true);
+    if (dx < -90 || (dx < -30 && v > .5)) return decide(c, kind, false);
+    c.classList.add('back'); dx = 0; set();
+  };
+  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  c.querySelector('.acts .y').onclick = () => decide(c, kind, true);
+  c.querySelector('.acts .n').onclick = () => decide(c, kind, false);
+}
+function photo(c, kind) {          // a tap shows the next photo
+  const x = kind === 'h' ? D.deck[st.h].house : D.deck[st.h].condos[st.c], ph = x.photos || [];
+  if (ph.length < 2) return;
+  const p = (Number(c.dataset.p) + 1) % ph.length; c.dataset.p = p;
+  c.querySelector('img').src = ph[p];
+  c.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === p));
+}
+function decide(c, kind, yes) {
+  if (yes) {
+    // liked: the card springs back and stays, with a green frame
+    c.classList.add('back'); c.style.transform = ''; c.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0);
+    c.classList.add('liked');
+    if (kind === 'h') st.lh = true; else st.lc = true;
+    save();
+    if (st.lh && st.lc) setTimeout(matched, 260);
+    else toast(kind === 'h' ? '选了这套地屋，下面也选一套大平层' : '选了这套大平层，上面也选一套地屋');
+    return;
+  }
+  c.classList.add('fly'); c.style.transform = `translateX(${-innerWidth * 1.2}px) rotate(-24deg)`; c.style.opacity = 0;
+  setTimeout(() => {
+    if (kind === 'h') { st.h++; st.c = 0; st.lh = false; st.lc = false; } else { st.c++; st.lc = false; }
+    save(); draw();
+  }, 260);
+}
+
+/* ---- a pair: both swiped right ---- */
+let cur = null;
+async function matched() {
+  const g = D.deck[st.h], h = g.house, c = g.condos[st.c];
+  cur = { house: h, condo: c };
+  $('mA').src = h.photo; $('mB').src = c.photo;
+  $('mTxt').textContent = `${typ(h.type)} ${rmS(h.price)}　vs　${c.project} ${rmS(c.price)}`;
+  $('match').classList.add('on');
+  const r = await api('/api/explore/admin/duel/matches', { method: 'POST', body: JSON.stringify({ a: h.id, b: c.id }) }).catch(() => null);
+  if (r && r.ok) loadMatches();
+}
+$('mGo').onclick = () => { $('match').classList.remove('on'); compare(cur.house, cur.condo); nextPair(); };
+$('mLater').onclick = () => { $('match').classList.remove('on'); nextPair(); };
+function nextPair() { st.h++; st.c = 0; st.lh = st.lc = false; save(); draw(); }
+
+/* ---- the comparison ---- */
+const PL = { school: '最近的国际学校', mall: '最近的商场', train: '最近的地铁 / 轻轨站', med: '最近的医院' };
+const km = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b[0] - a.lat) * r, dn = (b[1] - a.lng) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const nearest = (x, cat) => { if (x.lat == null) return null; let best = null; for (const p of places) if (p[0] === cat) { const d = km(x, [p[3], p[4]]); if (!best || d < best.d) best = { n: p[1], d }; } return best; };
+const kmTxt = (d, x) => (x.exact ? '' : '约 ') + (d < 10 ? d.toFixed(1) : Math.round(d)) + ' 公里';
+function rowsFor(h, c) {
+  const R = [];
+  // [label, house text, condo text, which is better: 'h' | 'c' | '']
+  const cmpN = (a, b, lowWins) => a === b || !a || !b ? '' : (a < b) === lowWins ? 'h' : 'c';
+  R.push(['价钱', `${rmS(h.price)}<small>${cnyW(h.price)}</small>`, `${rmS(c.price)}<small>${cnyW(c.price)}</small>`, cmpN(h.price, c.price, true)]);
+  R.push(['面积', h.sqft ? nf(h.sqft) + ' 尺²' : '—', c.sqft ? nf(c.sqft) + ' 尺²' : '—', cmpN(h.sqft, c.sqft, false)]);
+  R.push(['每平方尺', h.sqft ? 'RM ' + nf(psf(h)) : '—', c.sqft ? 'RM ' + nf(psf(c)) : '—', cmpN(psf(h), psf(c), true)]);
+  R.push(['房间', h.beds || '—', c.beds || '—', cmpN(beds(h.beds), beds(c.beds), false)]);
+  R.push(['浴室', h.baths || '—', c.baths || '—', cmpN(beds(h.baths), beds(c.baths), false)]);
+  const per = x => x.sqft && beds(x.beds) ? x.sqft / beds(x.beds) : 0;
+  R.push(['每间房平均', per(h) ? nf(per(h)) + ' 尺²' : '—', per(c) ? nf(per(c)) + ' 尺²' : '—', cmpN(per(h), per(c), false)]);
+  R.push(['家具', FUR[h.furnish] || '—', FUR[c.furnish] || '—', cmpN(FURN[h.furnish] || 0, FURN[c.furnish] || 0, false)]);
+  R.push(['区域', esc(AREA_S[h.area] || h.area) + (h.emb ? '<small>使馆区</small>' : ''), esc(AREA_S[c.area] || c.area) + (c.emb ? '<small>使馆区</small>' : ''), '']);
+  const twin = places.find(p => p[0] === 'mark');
+  const dk = x => x.lat != null && twin ? km(x, [twin[3], twin[4]]) : null;
+  const ha = dk(h), ca = dk(c);
+  R.push(['离 KLCC 双子塔', ha == null ? '位置不明' : kmTxt(ha, h), ca == null ? '位置不明' : kmTxt(ca, c), ha == null || ca == null ? '' : cmpN(ha, ca, true)]);
+  for (const cat of ['school', 'mall', 'train', 'med']) {
+    const a = nearest(h, cat), b = nearest(c, cat);
+    R.push([PL[cat], a ? kmTxt(a.d, h) + `<small>${esc(a.n)}</small>` : '位置不明', b ? kmTxt(b.d, c) + `<small>${esc(b.n)}</small>` : '位置不明', a && b ? cmpN(a.d, b.d, true) : '']);
+  }
+  const pd = t => { const d = new Date(t * 1000 + 8 * 3600e3); return (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; };
+  R.push(['发布', h.posted ? pd(h.posted) : '—', c.posted ? pd(c.posted) : '—', '']);
+  return R;
+}
+function summary(h, c) {
+  const S = [], dp = c.price - h.price, pct = v => Math.round(Math.abs(v) * 100) + '%';
+  if (dp) S.push(`地屋比大平层${dp > 0 ? '便宜' : '贵'} RM ${wan(Math.abs(dp))}（${pct(dp / c.price)}）`);
+  else S.push('两套价钱一样');
+  if (h.sqft && c.sqft) {
+    const a = h.sqft - c.sqft;
+    if (a) S.push(`${a > 0 ? '地屋' : '大平层'}大 ${nf(Math.abs(a))} 平方尺`);
+    const p = psf(h) - psf(c);
+    if (Math.abs(p) >= 1) S.push(`按每平方尺算，${p < 0 ? '地屋' : '大平层'}便宜 ${pct(p / Math.max(psf(h), psf(c)))}`);
+  }
+  const db = beds(h.beds) - beds(c.beds);
+  if (db) S.push(`${db > 0 ? '地屋' : '大平层'}多 ${Math.abs(db)} 间房`);
+  const twin = places.find(p => p[0] === 'mark');
+  if (twin && h.lat != null && c.lat != null) {
+    const a = km(h, [twin[3], twin[4]]), b = km(c, [twin[3], twin[4]]);
+    if (Math.abs(a - b) >= .5) S.push(`${a < b ? '地屋' : '大平层'}离 KLCC 近 ${Math.abs(a - b).toFixed(1)} 公里（直线）`);
+  }
+  return S;
+}
+function compare(h, c) {
+  cur = { house: h, condo: c };
+  const R = rowsFor(h, c), wh = R.filter(r => r[3] === 'h').length, wc = R.filter(r => r[3] === 'c').length;
+  const box = (x, k) => `<div class="h"><img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer"><div><small>${k} · ${esc(typ(x.type))}</small><b>${esc(x.project)}</b><span>${rmS(x.price)}</span><br><a href="/p/${esc(x.id)}" target="_blank" rel="noopener">打开房源 ›</a></div></div>`;
+  $('cmpBody').innerHTML = `<div class="duo">${box(h, '地屋')}${box(c, '大平层')}</div>
+<div class="score"><div><b>${wh}</b><br><span>地屋胜</span></div><em>VS</em><div><b>${wc}</b><br><span>大平层胜</span></div></div>
+<div class="card"><h3>重点</h3><ul class="sum">${summary(h, c).map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>
+<div class="card"><h3>逐项对比 <small>绿色 ✓ = 这一项比较好</small></h3><table class="tb"><tr><th></th><th>地屋</th><th>大平层</th></tr>
+${R.map(r => `<tr><td>${r[0]}</td><td class="${r[3] === 'h' ? 'w' : ''}">${r[1]}</td><td class="${r[3] === 'c' ? 'w' : ''}">${r[2]}</td></tr>`).join('')}</table>
+<p class="note">距离是直线距离，"约"表示房源只知道大概位置。地屋的面积可能是土地面积，不一定是建筑面积。</p></div>
+<div class="card"><h3>一般来说 <small>不是这两套的资料</small></h3><div class="gen">
+<div><b>地屋</b><ul><li>有自己的地和院子</li><li>隐私高，可以装修扩建</li><li>没有大楼管理费</li><li>保安、维修、清洁要自己处理</li><li>长期升值多靠土地</li></ul></div>
+<div><b>大平层</b><ul><li>有保安、泳池、健身房</li><li>每月要付管理费</li><li>锁门就能出国</li><li>视野好，出租比较容易</li><li>不能自己扩建</li></ul></div></div></div>
+<div class="card"><h3>还要跟中介确认</h3><ol class="chk"><li>地契：永久（Freehold）还是租赁（Leasehold），剩多少年</li><li>地屋的面积是建筑面积还是土地面积</li><li>大平层每月管理费多少</li><li>外国人能不能买，最低价门槛（吉隆坡和雪兰莪不同）</li><li>房子现在有没有人住或出租</li></ol></div>
+<div class="btns"><button type="button" id="copyTx">复制对比文字</button><button type="button" class="pri" id="cmpDone">继续滑</button></div>`;
+  $('copyTx').onclick = () => copyText(h, c, R);
+  $('cmpDone').onclick = closePanels;
+  $('cmp').querySelector('.pbody').scrollTop = 0;
+  $('cmp').classList.add('on');
+}
+function copyText(h, c, R) {
+  const strip = t => String(t).replace(/<small>/g, '（').replace(/<\/small>/g, '）').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+  const t = [`同样差不多 ${wan(h.price)}，买地屋还是大平层？`, '',
+    `🏡 地屋：${h.project}（${typ(h.type)}）`, `🏢 大平层：${c.project}（${typ(c.type)}）`, '',
+    ...summary(h, c).map(s => '· ' + s), '',
+    ...R.map(r => `${r[0]}：地屋 ${strip(r[1])} ｜ 大平层 ${strip(r[2])}`),
+    '', `地屋 https://malaianjiashouji.com/p/${h.id}`, `大平层 https://malaianjiashouji.com/p/${c.id}`].join('\n');
+  const done = () => toast('已复制，可以贴到小红书或微信');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback(t, done)); else fallback(t, done);
+}
+function fallback(t, done) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) {} a.remove(); }
+
+/* ---- pairs kept so far ---- */
+async function loadMatches() {
+  const r = await api('/api/explore/admin/duel/matches').catch(() => null);
+  if (!r || !r.ok) return;
+  matches = (await r.json()).matches || [];
+  $('nM').textContent = matches.length;
+  if ($('lst').classList.contains('on')) listMatches();
+}
+function listMatches() {
+  $('lstBody').innerHTML = matches.length ? matches.map((m, i) => {
+    const d = new Date(m.t + 8 * 3600e3);
+    return `<button class="mrow" type="button" data-i="${i}"><span class="ph"><img src="${esc(m.house.photo)}" alt="" referrerpolicy="no-referrer"><img src="${esc(m.condo.photo)}" alt="" referrerpolicy="no-referrer"></span>
+<span class="tx"><b>${esc(typ(m.house.type))} ${rmS(m.house.price)} vs ${esc(m.condo.project)} ${rmS(m.condo.price)}</b><span>${d.getUTCMonth() + 1}月${d.getUTCDate()}日 ${d.toISOString().slice(11, 16)}${m.gone ? ' · 有房源已下架' : ''}</span></span><i>›</i></button>`;
+  }).join('') : '<div class="empty">还没有配对。上下两套都往右滑就会出现在这里。</div>';
+}
+$('lstBody').onclick = e => { const b = e.target.closest('.mrow'); if (!b) return; const m = matches[b.dataset.i]; compare(m.house, m.condo); };
+$('openM').onclick = () => { listMatches(); $('lst').querySelector('.pbody').scrollTop = 0; $('lst').classList.add('on'); };
+function closePanels() { $('cmp').classList.remove('on'); $('lst').classList.remove('on'); }
+$('cmpBack').onclick = () => { $('cmp').classList.remove('on'); };
+$('lstBack').onclick = () => { $('lst').classList.remove('on'); };
+
+(async () => {
+  const me = await api('/api/admin/me').catch(() => null);
+  if (!me || !me.ok) { location.href = '/admin'; return; }
+  api('/api/explore/places').then(r => r.json()).then(d => { places = d.places || []; }).catch(() => {});
+  load(); loadMatches();
+})();
+</script>
+</body>
+</html>
