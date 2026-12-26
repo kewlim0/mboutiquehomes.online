@@ -141,7 +141,7 @@ a{color:inherit}
     <div class="vs" id="vs">VS</div>
     <div class="half" id="hBot"><div class="cd sk"></div></div>
   </div>
-  <div class="hint">右滑 = 选这套 · 左滑 = 换一套 · 点照片 = 下一张</div>
+  <div class="hint">右滑 = 选这套 · 左滑 = 换一套 · 点照片右边 / 左边 = 下一张 / 上一张</div>
 </div>
 
 <div class="match" id="match" aria-live="polite">
@@ -268,7 +268,7 @@ function drag(c, kind) {
   const up = e => {
     if (!on) return; on = false;
     const v = Math.abs(dx) / Math.max(1, Date.now() - t0);
-    if (!moved) { photo(c, kind); return; }
+    if (!moved) { const r = c.getBoundingClientRect(); photo(c, kind, e.clientX < r.left + r.width / 2 ? -1 : 1); return; }
     if (dx > 90 || (dx > 30 && v > .5)) return decide(c, kind, true);
     if (dx < -90 || (dx < -30 && v > .5)) return decide(c, kind, false);
     c.classList.add('back'); dx = 0; set();
@@ -277,10 +277,10 @@ function drag(c, kind) {
   c.querySelector('.acts .y').onclick = () => decide(c, kind, true);
   c.querySelector('.acts .n').onclick = () => decide(c, kind, false);
 }
-function photo(c, kind) {          // a tap shows the next photo
+function photo(c, kind, dir) {          // a tap on the right half: the next photo, on the left half: the one before
   const x = kind === 'h' ? D.deck[st.h].house : D.deck[st.h].condos[st.c], ph = x.photos || [];
   if (ph.length < 2) return;
-  const p = (Number(c.dataset.p) + 1) % ph.length; c.dataset.p = p;
+  const p = (Number(c.dataset.p) + dir + ph.length) % ph.length; c.dataset.p = p;
   c.querySelector('img').src = ph[p];
   c.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === p));
 }
