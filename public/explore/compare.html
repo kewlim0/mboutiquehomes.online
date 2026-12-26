@@ -119,7 +119,9 @@ a{color:inherit}
 .mrow{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;margin-top:8px;width:100%;text-align:left}
 .mrow .ph{display:flex;flex:0 0 auto}.mrow .ph img{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#ddd5c4;border:2px solid #fff}.mrow .ph img+img{margin-left:-14px}
 .mrow .tx{flex:1;min-width:0;font-size:13px;line-height:1.35}.mrow .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}.mrow .tx span{color:var(--mute);font-size:12px}
-.mrow i{font-style:normal;color:var(--mute)}
+.mrow{cursor:pointer}.mrow .del{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--mute);border-radius:10px;padding:5px 9px;font-size:12px}
+.mrow .tx em{font-style:normal;color:var(--gold);font-size:11.5px;margin-right:5px}
+.dayh{font-size:12px;color:var(--mute);font-weight:600;margin:14px 4px 0}
 .empty{color:var(--mute);font-size:13px;padding:30px 0;text-align:center}
 .note{font-size:11.5px;color:var(--mute);margin:12px 2px 0;line-height:1.6}
 .toast{position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;opacity:0;transition:.25s;z-index:120;pointer-events:none;white-space:nowrap}
@@ -132,7 +134,7 @@ a{color:inherit}
   <div class="top">
     <a class="back" href="/admin">‹ 统计</a>
     <h1>每日对比<small id="sub">地屋 vs 大平层</small></h1>
-    <button class="mbtn" id="openM" type="button">已配对<i id="nM">0</i></button>
+    <button class="mbtn" id="openM" type="button">配对记录<i id="nM">0</i></button>
   </div>
   <div class="bands" id="bands"></div>
   <div class="areas" id="areas"></div>
@@ -157,8 +159,8 @@ a{color:inherit}
   <div class="pbody"><div class="pin" id="cmpBody"></div></div>
 </section>
 
-<section class="panel" id="lst" aria-label="已配对">
-  <div class="phd"><button class="back" id="lstBack" type="button">‹ 返回</button><h2>已配对</h2></div>
+<section class="panel" id="lst" aria-label="配对记录">
+  <div class="phd"><button class="back" id="lstBack" type="button">‹ 返回</button><h2>配对记录</h2></div>
   <div class="pbody"><div class="pin" id="lstBody"></div></div>
 </section>
 <div class="toast" id="toast"></div>
@@ -382,22 +384,43 @@ ${R.map(r => `<tr><td>${r[0]}</td><td class="${r[3] === 'h' ? 'w' : ''}">${r[1]}
 <div><b>地屋</b><ul><li>有自己的地和院子</li><li>隐私高，可以装修扩建</li><li>没有大楼管理费</li><li>保安、维修、清洁要自己处理</li><li>长期升值多靠土地</li></ul></div>
 <div><b>大平层</b><ul><li>有保安、泳池、健身房</li><li>每月要付管理费</li><li>锁门就能出国</li><li>视野好，出租比较容易</li><li>不能自己扩建</li></ul></div></div></div>
 <div class="card"><h3>还要跟中介确认</h3><ol class="chk"><li>地契：永久（Freehold）还是租赁（Leasehold），剩多少年</li><li>地屋的面积是建筑面积还是土地面积</li><li>大平层每月管理费多少</li><li>外国人能不能买，最低价门槛（吉隆坡和雪兰莪不同）</li><li>房子现在有没有人住或出租</li></ol></div>
-<div class="btns"><button type="button" id="copyTx">复制对比文字</button><button type="button" class="pri" id="cmpDone">继续滑</button></div>`;
+<div class="btns"><button type="button" id="copyTx">复制全部对比</button><button type="button" class="pri" id="cmpDone">继续滑</button></div>`;
   $('copyTx').onclick = () => copyText(h, c, R);
   $('cmpDone').onclick = closePanels;
   $('cmp').querySelector('.pbody').scrollTop = 0;
   $('cmp').classList.add('on');
 }
 function copyText(h, c, R) {
-  const strip = t => String(t).replace(/<small>/g, '（').replace(/<\/small>/g, '）').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-  const t = [`同样差不多 ${wan(h.price)}，买地屋还是大平层？`, '',
-    `🏡 地屋：${h.project}（${typ(h.type)}）`, `🏢 大平层：${c.project}（${typ(c.type)}）`, '',
-    ...summary(h, c).map(s => '· ' + s), '',
-    ...R.map(r => `${r[0]}：地屋 ${strip(r[1])} ｜ 大平层 ${strip(r[2])}`),
-    '', `地屋 https://malaianjiashouji.com/p/${h.id}`, `大平层 https://malaianjiashouji.com/p/${c.id}`].join('\n');
-  const done = () => toast('已复制，可以贴到小红书或微信');
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback(t, done)); else fallback(t, done);
+  // everything on the page: the score, the main points, the whole table, the general notes and the checklist
+  const strip = t => String(t).replace(/<small>/g, '（').replace(/<\/small>/g, '）').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+  const mark = (r, k) => strip(r[k === 'h' ? 1 : 2]) + (r[3] === k ? ' ✓' : '');
+  const wh = R.filter(r => r[3] === 'h').length, wc = R.filter(r => r[3] === 'c').length;
+  const li = sel => [...$('cmpBody').querySelectorAll(sel)].map(e => e.textContent.trim());
+  const gH = li('.gen div:first-child li'), gC = li('.gen div:last-child li'), chk = li('.chk li');
+  const t = [
+    `同样差不多 ${wan(h.price)}，买地屋还是大平层？`, '',
+    `🏡 地屋：${h.project}（${typ(h.type)} · ${AREA_S[h.area] || ''}）${rmS(h.price)}`,
+    `🏢 大平层：${c.project}（${typ(c.type)} · ${AREA_S[c.area] || ''}）${rmS(c.price)}`, '',
+    `比分：地屋胜 ${wh} 项 vs 大平层胜 ${wc} 项`, '',
+    '【重点】', ...summary(h, c).map(x => '· ' + x), '',
+    '【逐项对比】（✓ = 这一项比较好）',
+    ...R.map(r => `${r[0]}\n　地屋：${mark(r, 'h')}\n　大平层：${mark(r, 'c')}`), '',
+    '距离是直线距离，"约"表示房源只知道大概位置。地屋的面积可能是土地面积，不一定是建筑面积。', '',
+    '【一般来说】（不是这两套的资料）', '地屋：' + gH.join('；'), '大平层：' + gC.join('；'), '',
+    '【还要跟中介确认】', ...chk.map((x, i) => (i + 1) + '. ' + x), '',
+    `地屋 https://malaianjiashouji.com/p/${h.id}`, `大平层 https://malaianjiashouji.com/p/${c.id}`].join('\n');
+  // apps that take a formatted paste (Notes, Google Docs, email) get a real table too
+  const e = x => esc(strip(x));
+  const html = `<p><b>同样差不多 ${wan(h.price)}，买地屋还是大平层？</b></p><p>比分：地屋胜 ${wh} 项 vs 大平层胜 ${wc} 项</p><ul>${summary(h, c).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th></th><th>地屋<br>${esc(h.project)}</th><th>大平层<br>${esc(c.project)}</th></tr>${R.map(r => `<tr><td>${e(r[0])}</td><td>${e(mark(r, 'h'))}</td><td>${e(mark(r, 'c'))}</td></tr>`).join('')}</table>
+<p><b>一般来说</b>（不是这两套的资料）<br>地屋：${esc(gH.join('；'))}<br>大平层：${esc(gC.join('；'))}</p><p><b>还要跟中介确认</b></p><ol>${chk.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+<p>地屋 https://malaianjiashouji.com/p/${h.id}<br>大平层 https://malaianjiashouji.com/p/${c.id}</p>`;
+  const done = () => toast('已复制全部对比，可以贴到小红书或微信');
+  if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
+    navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([t], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })]).then(done, () => plain(t, done));
+  } else plain(t, done);
 }
+function plain(t, done) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => fallback(t, done)); else fallback(t, done); }
 function fallback(t, done) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); done(); } catch (e) {} a.remove(); }
 
 /* ---- pairs kept so far ---- */
@@ -409,13 +432,25 @@ async function loadMatches() {
   if ($('lst').classList.contains('on')) listMatches();
 }
 function listMatches() {
-  $('lstBody').innerHTML = matches.length ? matches.map((m, i) => {
-    const d = new Date(m.t + 8 * 3600e3);
-    return `<button class="mrow" type="button" data-i="${i}"><span class="ph"><img src="${esc(m.house.photo)}" alt="" referrerpolicy="no-referrer"><img src="${esc(m.condo.photo)}" alt="" referrerpolicy="no-referrer"></span>
-<span class="tx"><b>${esc(typ(m.house.type))} ${rmS(m.house.price)} vs ${esc(m.condo.project)} ${rmS(m.condo.price)}</b><span>${d.getUTCMonth() + 1}月${d.getUTCDate()}日 ${d.toISOString().slice(11, 16)}${m.gone ? ' · 有房源已下架' : ''}</span></span><i>›</i></button>`;
+  let last = '';
+  $('lstBody').innerHTML = matches.length ? `<p class="note" style="margin-top:0">共 ${matches.length} 次配对，点一下看对比。</p>` + matches.map((m, i) => {
+    const d = new Date(m.t + 8 * 3600e3), dk = d.toISOString().slice(0, 10), head = dk !== last ? `<div class="dayh">${d.getUTCMonth() + 1}月${d.getUTCDate()}日 周${'日一二三四五六'[d.getUTCDay()]}</div>` : ''; last = dk;
+    const R = rowsFor(m.house, m.condo), wh = R.filter(r => r[3] === 'h').length, wc = R.filter(r => r[3] === 'c').length;
+    return `${head}<div class="mrow" role="button" tabindex="0" data-i="${i}"><span class="ph"><img src="${esc(m.house.photo)}" alt="" referrerpolicy="no-referrer"><img src="${esc(m.condo.photo)}" alt="" referrerpolicy="no-referrer"></span>
+<span class="tx"><b><em>地屋</em>${esc(m.house.project)} · ${rmS(m.house.price)}</b><b><em>大平层</em>${esc(m.condo.project)} · ${rmS(m.condo.price)}</b><span>${d.toISOString().slice(11, 16)} · 比分 ${wh} : ${wc}${m.gone ? ' · 有房源已下架' : ''}</span></span>
+<button class="del" type="button" data-del="${i}" aria-label="删除这次配对">删除</button></div>`;
   }).join('') : '<div class="empty">还没有配对。上下两套都往右滑就会出现在这里。</div>';
 }
-$('lstBody').onclick = e => { const b = e.target.closest('.mrow'); if (!b) return; const m = matches[b.dataset.i]; compare(m.house, m.condo); };
+$('lstBody').onclick = async e => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const m = matches[del.dataset.del];
+    if (!confirm(`删除这次配对？\n${m.house.project} vs ${m.condo.project}`)) return;
+    await api('/api/explore/admin/duel/remove', { method: 'POST', body: JSON.stringify({ a: m.a, b: m.b }) }).catch(() => null);
+    toast('已删除'); return loadMatches();
+  }
+  const b = e.target.closest('.mrow'); if (!b) return; const m = matches[b.dataset.i]; compare(m.house, m.condo);
+};
 $('openM').onclick = () => { listMatches(); $('lst').querySelector('.pbody').scrollTop = 0; $('lst').classList.add('on'); };
 function closePanels() { $('cmp').classList.remove('on'); $('lst').classList.remove('on'); }
 $('cmpBack').onclick = () => { $('cmp').classList.remove('on'); };
