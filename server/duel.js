@@ -25,7 +25,9 @@ const card = (x) => ({ id: x.id, area: x.area, project: x.project, price: x.pric
 function deck(q) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(q.day || '') ? q.day : myDay(Date.now());
   const lo = Math.max(0, parseInt(q.min, 10) || 0), hi = parseInt(q.max, 10) || Infinity;
-  const all = explore.get().items.filter((x) => x.kind === 'sale' && !x.com && x.photo && x.price > 0);
+  const AREAS = ['klcc', 'montkiara', 'ampang', 'bukittunku', 'damansara'], area = AREAS.includes(q.area) ? q.area : '';
+  // a chosen area: both the house and the condo are in it
+  const all = explore.get().items.filter((x) => x.kind === 'sale' && !x.com && x.photo && x.price > 0 && (!area || x.area === area));
   const houses = all.filter((x) => LANDED.test(x.type) && !/land/i.test(x.type) && bedsN(x.beds) >= 2 && x.price >= Math.max(800000, lo) && x.price <= Math.min(12e6, hi));
   const condos = all.filter((x) => HIGH.test(x.type) && x.sqft >= BIG);
   const out = [];
@@ -40,7 +42,7 @@ function deck(q) {
     if (pick.length) out.push({ house: card(h), condos: pick, r: seeded(day, h.id) });
   }
   out.sort((a, b) => a.r - b.r);
-  return { day, deck: out.slice(0, 40).map(({ house, condos }) => ({ house, condos })) };
+  return { day, area, deck: out.slice(0, 40).map(({ house, condos }) => ({ house, condos })) };
 }
 
 function readMatches() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return []; } }
