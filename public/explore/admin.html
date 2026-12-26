@@ -8,52 +8,81 @@
 <link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/explore/app/apple-180.png">
 <style>
-:root{--bg:#f6f3ec;--card:#fff;--ink:#22201b;--mute:#857d6d;--line:#ece6d8;--gold:#b08b43;--gold2:#c9a35a;--soft:#f3ecdc;--wa:#1f9d55}
+:root{--bg:#f6f3ec;--card:#fff;--ink:#22201b;--mute:#8a8273;--line:#ebe5d7;--gold:#b08b43;--gold2:#c9a35a;--soft:#f5efe2;--wa:#1f9d55;--wab:#e6f5ec}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;padding:env(safe-area-inset-top) 0 calc(28px + env(safe-area-inset-bottom))}
-.wrap{max-width:860px;margin:0 auto;padding:0 14px}
-header{display:flex;align-items:center;gap:10px;padding:16px 2px 10px}
-header img{width:34px;height:34px;border-radius:9px}
-header h1{font-size:18px;margin:0;line-height:1.2}header h1 small{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+header{display:flex;align-items:center;gap:10px;padding:14px 2px 6px}
+header img{width:32px;height:32px;border-radius:8px}
+header h1{font-size:17px;margin:0;line-height:1.2}header h1 small{display:block;font-size:11px;color:var(--mute);font-weight:500}
 header button{margin-left:auto}
-button{font:inherit;cursor:pointer}
-.ghost{border:1px solid var(--line);background:#fff;color:var(--mute);border-radius:10px;padding:6px 12px;font-size:13px}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:3}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--ink)}
-.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-@media (min-width:640px){.kpis{grid-template-columns:repeat(6,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px}
-.kpi b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
-.kpi span{font-size:12px;color:var(--mute)}
-.kpi.hot{background:#eef8f1;border-color:#cfe9d8}.kpi.hot b{color:var(--wa)}
+button{font:inherit;cursor:pointer;color:inherit}
+.ghost{border:1px solid var(--line);background:#fff;color:var(--mute);border-radius:10px;padding:5px 11px;font-size:13px}
+.bar0{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 -14px;padding-left:14px;padding-right:14px}
+.tabs{display:flex;gap:4px;background:#ebe5d7;border-radius:12px;padding:3px}
+.tabs button{flex:1 1 0;border:0;background:transparent;border-radius:9px;padding:7px 0;font-size:13px;color:#5d574b;white-space:nowrap}
+.tabs button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
 .card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:baseline;gap:8px}.card h2 small{font-weight:500;color:var(--mute);font-size:12px}
-.grid2{display:grid;gap:10px}@media (min-width:640px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin-top:0}.grid2{margin-top:10px}}
-.chart{position:relative;height:170px}
+/* the four numbers */
+.kp{display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden}
+.kp>div{padding:12px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kp>div:nth-child(2n){border-right:0}
+.kp b{display:block;font-size:26px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.kp b small{font-size:14px;font-weight:600;margin:0 2px 0 1px;color:#5d574b}
+.kp span{font-size:12px;color:var(--mute)}
+.kp .hot b{color:var(--wa)}
+.kp .foot{grid-column:1/-1;border:0;font-size:12px;color:var(--mute);padding:9px 14px;background:#fbf9f4}
+@media (min-width:600px){.kp{grid-template-columns:repeat(4,1fr)}.kp>div:nth-child(2n){border-right:1px solid var(--line)}.kp>div:nth-child(4){border-right:0}}
+.chart{position:relative;height:130px}
 .chart svg{display:block;width:100%;height:100%;overflow:visible}
 .chart .tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;border-radius:8px;padding:5px 8px;white-space:nowrap;transform:translate(-50%,-100%);opacity:0;transition:opacity .12s}
 .chart .tip.on{opacity:1}
-.rows{display:grid;gap:7px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;font-size:14px}
+/* view switch */
+.seg{display:flex;gap:18px;margin:18px 2px 0;border-bottom:1px solid var(--line)}
+.seg button{border:0;background:none;padding:8px 0 9px;font-size:15px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.seg button.on{color:var(--ink);font-weight:700;border-color:var(--gold)}
+.seg button i{font-style:normal;font-size:12px;margin-left:4px;color:var(--mute);font-weight:500}
+/* visits */
+.dayh{font-size:12px;color:var(--mute);font-weight:600;margin:16px 4px 0}
+.vs{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.vs.hit{border-color:#bfe3cc}
+.vt{display:flex;align-items:center;gap:8px}
+.vt .tm{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.vt .tm span{font-weight:500;color:var(--mute);font-size:14px}
+.pill{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--soft);color:#6d6352;white-space:nowrap}
+.pill.g{background:var(--wab);color:#13703b;font-weight:600}
+.vt .tm{margin-right:auto}
+.vm{font-size:12.5px;color:var(--mute);margin-top:3px}
+.tl{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.tl li{display:grid;grid-template-columns:44px 14px minmax(0,1fr);align-items:start;column-gap:6px;font-size:13.5px;padding:3px 0}
+.tl time{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;padding-top:1px}
+.tl li>i{position:relative;align-self:stretch}
+.tl li>i:before{content:"";position:absolute;left:4px;top:6px;width:7px;height:7px;border-radius:50%;background:var(--gold2)}
+.tl li>i:after{content:"";position:absolute;left:7px;top:15px;bottom:-9px;width:1px;background:var(--line)}
+.tl li:last-child>i:after{display:none}
+.tl .w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .w em{font-style:normal;color:var(--mute);margin-right:5px}
+.tl .w small{color:var(--mute);font-size:11.5px;margin-left:6px}
+.tl li.c>i:before{background:var(--wa)}
+.tl li.c .w{color:#13703b;font-weight:600}.tl li.c .w em{color:#13703b}
+.tl li.hid{display:none}.tl.open li.hid{display:grid}
+.tlm{border:0;background:none;color:var(--gold);font-size:13px;padding:6px 0 0 50px}
+/* rankings */
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:center;font-size:14px}
 .row .n{font-variant-numeric:tabular-nums;font-weight:600}
-.row .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.row .bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--soft);overflow:hidden}
 .row .bar i{display:block;height:100%;border-radius:3px;background:var(--gold2)}
 .row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row a{color:inherit;text-decoration:none;border-bottom:1px dotted #c9bfa9}
 .row small{color:var(--mute);font-size:11px;margin-left:4px}
-.empty{color:var(--mute);font-size:13px;padding:4px 0}
-.ct{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ct div{background:var(--soft);border-radius:12px;padding:9px 10px}.ct b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.ct span{font-size:12px;color:var(--mute)}
-.visit{border-top:1px solid var(--line);padding:11px 0}.visit:first-of-type{border-top:0;padding-top:2px}
-.vh{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}.vh b{color:var(--ink);font-weight:600}
-.steps{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.steps span{font-size:12px;background:var(--soft);border-radius:8px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.steps span.c{background:#dff3e6;color:#13703b;font-weight:600}
-.steps span em{font-style:normal;color:var(--mute);margin-right:4px}
-.more{display:block;margin:10px auto 0}
-.note{font-size:12px;color:var(--mute);margin:14px 2px 0;line-height:1.6}
+.sub{font-size:12px;color:var(--mute);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--wab);color:#13703b;border-radius:10px;padding:5px 10px;font-size:13px}.chips b{margin-left:4px}
+.empty{color:var(--mute);font-size:13px;padding:22px 0;text-align:center}
+.more{display:block;margin:12px auto 0}
+.note{font-size:11.5px;color:var(--mute);margin:18px 2px 0;line-height:1.6}
 .note a{color:inherit}
 /* sign in */
 .login{max-width:360px;margin:12vh auto 0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 20px;text-align:center}
@@ -63,7 +92,7 @@ button{font:inherit;cursor:pointer}
 .login label{display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mute);margin:12px 0}
 .login .go{width:100%;border:0;border-radius:12px;background:var(--ink);color:#fff;font-size:16px;font-weight:600;padding:12px}
 .login .err{color:#b3261e;font-size:13px;min-height:18px;margin-top:10px}
-.sk{background:linear-gradient(100deg,#eee8da 30%,#f8f5ee 50%,#eee8da 70%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:8px}
+.sk{background:linear-gradient(100deg,#eee8da 30%,#f8f5ee 50%,#eee8da 70%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:16px}
 @keyframes sk{to{background-position:-200% 0}}
 [hidden]{display:none!important}
 </style>
@@ -82,24 +111,13 @@ button{font:inherit;cursor:pointer}
   </form>
 
   <main id="main" hidden>
-    <div class="tabs" id="tabs" role="tablist"></div>
-    <div class="kpis" id="kpis"></div>
-    <div class="card" id="chartCard"><h2>每天访客 <small id="chartSub"></small></h2><div class="chart" id="chart"></div></div>
-    <div class="card"><h2>联系我们 <small>访客按下的按钮</small></h2><div class="ct" id="ct"></div><div style="margin-top:12px" id="ctFrom"></div></div>
-    <div class="grid2">
-      <div class="card"><h2>从哪里来</h2><div class="rows" id="src"></div></div>
-      <div class="card"><h2>国家 / 地区</h2><div class="rows" id="cty"></div></div>
-      <div class="card"><h2>城市</h2><div class="rows" id="city"></div></div>
-      <div class="card"><h2>设备 · 打开方式</h2><div class="rows" id="dev"></div><div class="rows" id="app" style="margin-top:14px"></div></div>
-      <div class="card"><h2>最多人看的房源</h2><div class="rows" id="lst"></div></div>
-      <div class="card"><h2>最多人看的楼盘</h2><div class="rows" id="cnd"></div></div>
-      <div class="card"><h2>区域</h2><div class="rows" id="area"></div></div>
-      <div class="card"><h2>搜索了什么</h2><div class="rows" id="srch"></div></div>
-      <div class="card"><h2>每个画面平均停留</h2><div class="rows" id="scr"></div></div>
-      <div class="card"><h2>查看地标附近</h2><div class="rows" id="plc"></div></div>
-    </div>
-    <div class="card"><h2>最近的访问 <small>每一次访问看了什么</small></h2><div id="visits"></div><button class="ghost more" id="more" hidden>显示更多</button></div>
-    <p class="note">访客 = 不同的手机或电脑；一次访问 = 连续使用，停 30 分钟以上算新的一次。你登录后台的这台设备不会被计算。时间按马来西亚时间。<br>只看一页就走：打开后没有再点开别的画面或按钮。国家和城市按网络地址推算，城市不一定准确。<br><a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></p>
+    <div class="bar0"><div class="tabs" id="tabs" role="tablist"></div></div>
+    <div class="card kp" id="kpis"><div class="sk" style="grid-column:1/-1;height:150px;border-radius:0"></div></div>
+    <div class="card" id="chartCard"><h2 id="chartT"></h2><div class="chart" id="chart"></div></div>
+    <div class="seg" id="seg"><button type="button" data-v="visits" class="on">每次访问<i id="nV"></i></button><button type="button" data-v="rank">看了什么 · 从哪来</button></div>
+    <section id="vVisits"><div id="visits"></div><button class="ghost more" id="more" hidden>显示更多</button></section>
+    <section id="vRank" hidden></section>
+    <p class="note">访客 = 不同的手机或电脑；一次访问 = 连续使用，停 30 分钟以上算新的一次。你登录后台的设备不会被计算。时间都是马来西亚时间。<br>国家和城市按网络地址推算，城市不一定准确。<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a></p>
   </main>
 </div>
 <script>
@@ -130,10 +148,13 @@ $('pc').addEventListener('input', () => { if (/^\d{6}$/.test($('pc').value)) $('
 $('out').onclick = async () => { await api('/api/admin/logout', { method: 'POST', body: '{}' }).catch(() => {}); start(); };
 
 /* ---- the report ---- */
-const RANGES = [['today', '今天'], ['yday', '昨天'], ['7', '近 7 天'], ['30', '近 30 天'], ['90', '近 90 天']];
-let range = sessionStorage.getItem('stRange') || '7', data = null, shown = 15, timer = 0;
+const RANGES = [['today', '今天'], ['yday', '昨天'], ['7', '7 天'], ['30', '30 天'], ['90', '90 天']];
+let range = sessionStorage.getItem('stRange') || 'today', view = sessionStorage.getItem('stView') || 'visits', data = null, shown = 20, timer = 0;
+const opened = new Set();
 $('tabs').innerHTML = RANGES.map(([k, t]) => `<button type="button" role="tab" data-k="${k}">${t}</button>`).join('');
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.k; sessionStorage.setItem('stRange', range); shown = 15; load(); };
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; range = b.dataset.k; sessionStorage.setItem('stRange', range); shown = 20; data = null; load(); };
+$('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; sessionStorage.setItem('stView', view); seg(); };
+function seg() { [...$('seg').children].forEach(b => b.classList.toggle('on', b.dataset.v === view)); $('vVisits').hidden = view !== 'visits'; $('vRank').hidden = view !== 'rank'; }
 function span() {
   const t = day(Date.now());
   if (range === 'today') return [t, t];
@@ -142,69 +163,91 @@ function span() {
 }
 async function load() {
   [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.k === range));
-  clearTimeout(timer);
-  if (!data) $('kpis').innerHTML = '<div class="kpi sk" style="height:64px"></div>'.repeat(6);
+  seg(); clearTimeout(timer);
+  if (!data) { $('kpis').innerHTML = '<div class="sk" style="grid-column:1/-1;height:150px;border-radius:0;border:0"></div>'; $('visits').innerHTML = ''; }
   const [from, to] = span();
   const r = await api('/api/explore/admin/stats?from=' + from + '&to=' + to).catch(() => null);
   if (r && r.status === 401) return start();
-  if (!r || !r.ok) { $('kpis').innerHTML = '<div class="empty">读取失败，请下拉刷新再试。</div>'; return; }
+  if (!r || !r.ok) { $('kpis').innerHTML = '<div class="empty" style="grid-column:1/-1;border:0">读取失败，请刷新再试</div>'; return; }
   data = await r.json(); draw();
   if (range === 'today') timer = setTimeout(load, 60e3);      // today keeps itself up to date
 }
-function rows(el, list, opt = {}) {
-  if (!list || !list.length) { $(el).innerHTML = '<div class="empty">暂时没有</div>'; return; }
-  const max = Math.max(...list.map(o => o.n));
-  $(el).innerHTML = list.map(o => `<div class="row"><span class="nm">${opt.name ? opt.name(o) : esc(o.k)}</span><span class="n">${opt.val ? opt.val(o) : nf(o.n)}</span><span class="bar"><i style="width:${Math.max(2, o.n / max * 100)}%"></i></span></div>`).join('');
-}
+const unit = s => s < 60 ? `${s}<small>秒</small>` : s < 3600 ? `${Math.floor(s / 60)}<small>分</small>${s % 60 ? (s % 60) + '<small>秒</small>' : ''}` : `${Math.floor(s / 3600)}<small>小时</small>${Math.round(s % 3600 / 60)}<small>分</small>`;
+const hm = t => new Date(t + 8 * 3600e3).toISOString().slice(11, 16);
+const WD = '日一二三四五六';
+const dayName = t => { const d = new Date(t + 8 * 3600e3), k = d.toISOString().slice(0, 10), now = day(Date.now()); return (k === now ? '今天 · ' : k === addDays(now, -1) ? '昨天 · ' : '') + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日 周' + WD[d.getUTCDay()]; };
 const EV = { view: '打开', map: '地图', area: '区域', condo: '楼盘', listing: '房源', search: '搜索', place: '地标', wa: 'WhatsApp', book: '预约看房', tel: '电话', owner: '业主登记', wechat: '微信', share: '分享' };
 const CONTACT = new Set(['wa', 'book', 'tel', 'owner', 'wechat']);
 function draw() {
   const d = data, c = d.contacts, reach = c.wa + c.book + c.tel + c.owner + c.wechat;
-  $('kpis').innerHTML = [[nf(d.visitors), '访客'], [nf(d.visits), '访问次数'], [nf(d.views), '浏览画面'], [secTxt(d.avg), '平均停留'], [nf(reach), '联系次数', 'hot'], [d.bounce + '%', '只看一页就走']]
-    .map(([v, t, h]) => `<div class="kpi ${h || ''}"><b>${v}</b><span>${t}</span></div>`).join('');
-  chart(d.daily);
-  $('ct').innerHTML = [['wa', 'WhatsApp'], ['book', '预约看房'], ['tel', '电话'], ['wechat', '微信'], ['owner', '业主登记'], ['share', '分享房源']].map(([k, t]) => `<div><b>${nf(c[k])}</b><span>${t}</span></div>`).join('');
-  if (d.contactFrom.length) { $('ctFrom').innerHTML = '<div style="font-size:13px;color:var(--mute);margin-bottom:6px">在哪里按的</div><div class="rows" id="ctRows"></div>'; rows('ctRows', d.contactFrom); } else $('ctFrom').innerHTML = '';
-  rows('src', d.sources); rows('cty', d.countries); rows('city', d.cities); rows('dev', d.devices); rows('app', d.apps);
-  rows('lst', d.listings, { name: o => `<a href="/p/${esc(o.k)}" target="_blank" rel="noopener">${esc(o.name || o.k)}</a><small>${esc(o.k)}</small>` });
-  rows('cnd', d.condos); rows('area', d.areas); rows('srch', d.searches); rows('plc', d.places);
-  const SN = { view: '主页 / 打开时', map: '地图', area: '区域', condo: '楼盘房源列表', listing: '房源详情', place: '地标附近' };
-  rows('scr', d.screens.sort((a, b) => b.avg - a.avg).map(o => ({ k: SN[o.k] || o.k, n: o.avg, c: o.n })), { val: o => secTxt(o.n) + `<small>${nf(o.c)} 次</small>` });
-  visits();
-  $('chartCard').hidden = d.daily.length < 2;
+  $('kpis').innerHTML = `<div><b>${nf(d.visitors)}</b><span>访客</span></div><div><b>${nf(d.visits)}</b><span>访问次数</span></div>
+<div><b>${unit(d.avg)}</b><span>平均每次停留</span></div><div class="${reach ? 'hot' : ''}"><b>${nf(reach)}</b><span>联系我们</span></div>
+<div class="foot">共看了 ${nf(d.views)} 个画面 · ${d.bounce}% 的访问只看一页就走</div>`;
+  const one = d.from === d.to;
+  $('chartT').innerHTML = one ? '几点来的 <small>每小时的访问次数</small>' : '每天访客';
+  $('chartCard').hidden = !d.visits;
+  if (d.visits) one ? chart(d.hourly.map((n, h) => ({ lab: String(h).padStart(2, '0'), v: n, tip: `${String(h).padStart(2, '0')}:00–${String(h).padStart(2, '0')}:59 · 访问 <b>${n}</b>` })), i => i % 6 === 0)
+    : chart(d.daily.map(x => ({ lab: x.d.slice(5).replace('-', '/'), v: x.visitors, tip: `${x.d.slice(5).replace('-', '/')} · 访客 <b>${x.visitors}</b> · 访问 ${x.visits} · 联系 ${x.contacts}` })), (i, n) => (n - 1 - i) % Math.ceil(n / 7) === 0);
+  $('nV').textContent = d.visits;
+  visits(); rank();
 }
 function visits() {
-  const list = data.recent.slice(0, shown);
-  $('visits').innerHTML = list.length ? list.map(v => {
-    const t = new Date(v.t + 8 * 3600e3), when = (data.from !== data.to ? t.toISOString().slice(5, 10).replace('-', '/') + ' ' : '') + t.toISOString().slice(11, 16);
-    return `<div class="visit"><div class="vh"><b>${when}</b><span>${esc([v.cc, v.ci].filter(Boolean).join(' · ') || '未知地区')}</span><span>${esc(v.dv)}${v.ap ? ' · ' + esc(v.ap) : ''}</span><span>来自 ${esc(v.src)}</span><span>停留 ${secTxt(v.d)}</span></div>
-<div class="steps">${v.steps.map(s => `<span class="${CONTACT.has(s.e) ? 'c' : ''}"><em>${EV[s.e] || s.e}</em>${esc(s.l)}</span>`).join('')}</div></div>`;
+  const list = data.recent.slice(0, shown), many = data.from !== data.to;
+  let lastDay = '';
+  $('visits').innerHTML = list.length ? list.map((v, i) => {
+    const dk = day(v.t), head = many && dk !== lastDay ? `<div class="dayh">${dayName(v.t)}</div>` : ''; lastDay = dk;
+    const hit = v.steps.filter(s => CONTACT.has(s.e)).length, cut = v.steps.length > 6 && !opened.has(v.t + v.v);
+    const where = [v.cc, v.ci].filter(Boolean).join(' · ') || '未知地区';
+    const meta = [where, v.dv + (v.ap ? ' · ' + v.ap : ''), '来自 ' + v.src].map(esc).join(' · ');
+    const steps = v.steps.map((s, j) => `<li class="${CONTACT.has(s.e) ? 'c' : ''}${cut && j >= 5 ? ' hid' : ''}"><time>${hm(v.t + s.t * 1000)}</time><i></i><span class="w"><em>${EV[s.e] || s.e}</em>${esc(s.l)}${s.d >= 3 && !CONTACT.has(s.e) ? `<small>${secTxt(s.d)}</small>` : ''}</span></li>`).join('');
+    return `${head}<article class="vs${hit ? ' hit' : ''}" data-id="${v.t + v.v}">
+<div class="vt"><span class="tm">${hm(v.t)}${v.end - v.t >= 60e3 ? `<span> – ${hm(v.end)}</span>` : ''}</span>${v.nth > 1 ? `<span class="pill">第 ${v.nth} 次来</span>` : ''}${hit ? `<span class="pill g">联系了</span>` : ''}<span class="pill">${v.d ? secTxt(v.d) : '几秒'}</span></div>
+<div class="vm">${meta}</div>${steps ? `<ol class="tl">${steps}</ol>` : '<div class="vm" style="margin-top:8px">回到之前开着的网页，没有点开新画面</div>'}${cut ? `<button type="button" class="tlm">再显示 ${v.steps.length - 5} 步 ⌄</button>` : ''}</article>`;
   }).join('') : '<div class="empty">这段时间还没有访问</div>';
   $('more').hidden = data.recent.length <= shown;
 }
+$('visits').onclick = e => { const b = e.target.closest('.tlm'); if (!b) return; const a = b.closest('.vs'); opened.add(a.dataset.id); a.querySelector('.tl').classList.add('open'); b.remove(); };
 $('more').onclick = () => { shown += 20; visits(); };
-function chart(daily) {
-  const el = $('chart'), W = el.clientWidth || 320, H = 170, pad = { l: 28, r: 4, t: 10, b: 22 }, n = daily.length;
-  const max = Math.max(4, ...daily.map(x => x.visitors)), step = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / (max / step > 5 ? step : step / 2) ) * (max / step > 5 ? step : step / 2);
+function rowsHtml(list, opt = {}) {
+  const max = Math.max(...list.map(o => o.n));
+  return '<div class="rows">' + list.map(o => `<div class="row"><span class="nm">${opt.name ? opt.name(o) : esc(o.k)}</span><span class="n">${opt.val ? opt.val(o) : nf(o.n)}</span><span class="bar"><i style="width:${Math.max(2, o.n / max * 100)}%"></i></span></div>`).join('') + '</div>';
+}
+function rank() {
+  const d = data, c = d.contacts, out = [];
+  const card = (t, parts) => { const body = parts.filter(([, l]) => l && l.length).map(([sub, l, opt]) => (sub ? `<div class="sub">${sub}</div>` : '') + rowsHtml(l, opt)).join(''); if (body) out.push(`<div class="card"><h2>${t}</h2>${body}</div>`); };
+  const cts = [['wa', 'WhatsApp'], ['book', '预约看房'], ['tel', '电话'], ['wechat', '微信'], ['owner', '业主登记'], ['share', '分享房源']].filter(([k]) => c[k]);
+  if (cts.length) out.push(`<div class="card"><h2>联系我们 <small>访客按下的按钮</small></h2><div class="chips">${cts.map(([k, t]) => `<span>${t}<b>${nf(c[k])}</b></span>`).join('')}</div>${d.contactFrom.length ? '<div class="sub">在哪里按的</div>' + rowsHtml(d.contactFrom) : ''}</div>`);
+  card('最多人看的房源', [['', d.listings, { name: o => `<a href="/p/${esc(o.k)}" target="_blank" rel="noopener">${esc(o.name || o.k)}</a>` }]]);
+  card('楼盘 · 区域', [['楼盘', d.condos], ['区域', d.areas]]);
+  card('搜索 · 地标', [['搜索了什么', d.searches], ['查看哪个地标附近', d.places]]);
+  card('从哪里来', [['', d.sources]]);
+  card('地区', [['国家', d.countries], ['城市', d.cities]]);
+  card('设备', [['', d.devices], ['打开方式', d.apps]]);
+  const SN = { view: '主页 / 打开时', map: '地图', area: '区域', condo: '楼盘房源列表', listing: '房源详情', place: '地标附近' };
+  card('每个画面平均看多久', [['', d.screens.sort((a, b) => b.avg - a.avg).map(o => ({ k: SN[o.k] || o.k, n: o.avg, c: o.n })), { val: o => secTxt(o.n) + `<small>${nf(o.c)} 次</small>` }]]);
+  $('vRank').innerHTML = out.join('') || '<div class="empty">这段时间还没有资料</div>';
+}
+function chart(pts, every) {
+  const el = $('chart'), W = el.clientWidth || 320, H = 130, pad = { l: 24, r: 2, t: 8, b: 20 }, n = pts.length;
+  const max = Math.max(2, ...pts.map(x => x.v)), top = max <= 4 ? 4 : max <= 10 ? Math.ceil(max / 2) * 2 : Math.ceil(max / 5) * 5;
   const bw = (W - pad.l - pad.r) / n, gap = Math.min(6, bw * .3), y = v => pad.t + (H - pad.t - pad.b) * (1 - v / top);
-  const ticks = [0, top / 2, top].map(v => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#ece6d8"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#857d6d">${nf(v)}</text>`).join('');
-  const every = Math.ceil(n / 7);
-  const bars = daily.map((x, i) => {
-    const X = pad.l + i * bw + gap / 2, w = Math.max(2, bw - gap), Y = y(x.visitors), h = H - pad.b - Y, r = Math.min(4, w / 2, h);
+  const ticks = [0, top / 2, top].map(v => `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#ece6d8"/><text x="${pad.l - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#8a8273">${nf(v)}</text>`).join('');
+  const bars = pts.map((x, i) => {
+    const X = pad.l + i * bw + gap / 2, w = Math.max(2, bw - gap), Y = y(x.v), h = H - pad.b - Y, r = Math.min(4, w / 2, h);
     const path = h > 0 ? `M${X},${H - pad.b} V${Y + r} Q${X},${Y} ${X + r},${Y} H${X + w - r} Q${X + w},${Y} ${X + w},${Y + r} V${H - pad.b} Z` : '';
-    const lab = (n - 1 - i) % every === 0 ? `<text x="${X + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#857d6d">${x.d.slice(5).replace('-', '/')}</text>` : '';
+    const lab = every(i, n) ? `<text x="${X + w / 2}" y="${H - 5}" text-anchor="middle" font-size="10" fill="#8a8273">${x.lab}</text>` : '';
     return `<g data-i="${i}">${path ? `<path d="${path}" fill="#c9a35a"/>` : ''}<rect x="${pad.l + i * bw}" y="${pad.t}" width="${bw}" height="${H - pad.t - pad.b}" fill="transparent"/>${lab}</g>`;
   }).join('');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="每天访客">${ticks}${bars}</svg><div class="tip" id="tip"></div>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="访问图表">${ticks}${bars}</svg><div class="tip" id="tip"></div>`;
   const tip = $('tip'), show = e => {
     const g = e.target.closest && e.target.closest('g[data-i]'); if (!g) { tip.classList.remove('on'); return; }
-    const x = daily[g.dataset.i], i = +g.dataset.i;
-    tip.innerHTML = `${x.d.slice(5).replace('-', '/')} · 访客 <b>${x.visitors}</b> · 访问 ${x.visits} · 联系 ${x.contacts}`;
-    tip.style.left = Math.min(Math.max(pad.l + (i + .5) * bw, 90), W - 90) + 'px'; tip.style.top = Math.max(y(x.visitors) - 6, 24) + 'px'; tip.classList.add('on');
+    const i = +g.dataset.i, x = pts[i];
+    tip.innerHTML = x.tip;
+    tip.style.left = Math.min(Math.max(pad.l + (i + .5) * bw, 90), W - 90) + 'px'; tip.style.top = Math.max(y(x.v) - 6, 24) + 'px'; tip.classList.add('on');
   };
   el.onpointermove = show; el.onpointerdown = show; el.onpointerleave = () => tip.classList.remove('on');
 }
-addEventListener('resize', () => { if (data) chart(data.daily); });
+addEventListener('resize', () => { if (data) draw(); });
 start();
 </script>
 </body>

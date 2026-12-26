@@ -186,16 +186,22 @@ async function report(q) {
     });
   }
   const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Heights', near: '地标附近' };
-  const recent = [...S.values()].sort((a, b) => b.t0 - a.t0).slice(0, 60).map((s) => {
+  const byVisitor = new Map();      // a visitor's visits in time order: "the 2nd time here"
+  for (const s of [...S.values()].sort((a, b) => a.t0 - b.t0)) { if (!byVisitor.has(s.v)) byVisitor.set(s.v, []); byVisitor.get(s.v).push(s); }
+  const hourly = Array.from({ length: 24 }, () => 0);
+  for (const s of S.values()) hourly[new Date(s.t0 + 8 * 3600e3).getUTCHours()]++;
+  const recent = [...S.values()].sort((a, b) => b.t0 - a.t0).slice(0, 200).map((s) => {
     const steps = [];
     for (const r of s.ev) {
       if (r.e === 'hide' || r.e === 'show') continue;
       const label = r.e === 'area' ? AREA[r.a] || r.a : r.b || r.a || '';
       const last = steps[steps.length - 1];
       if (last && last.e === r.e && last.l === label) continue;
-      steps.push({ e: r.e, l: label, t: Math.round((r.t - s.t0) / 1000) });
+      steps.push({ e: r.e, l: label, t: Math.round((r.t - s.t0) / 1000), at: r.t });
     }
-    return { t: s.t0, v: s.v.slice(0, 6), cc: COUNTRY[s.cc] || s.cc, ci: s.ci, dv: s.dv, ap: s.ap, src: s.src || '未知', d: dur(s), steps: steps.slice(0, 40) };
+    steps.forEach((st, i) => { const nx = steps[i + 1]; st.d = Math.min(Math.round(((nx ? nx.at : s.t1) - st.at) / 1000), 3600); delete st.at; });   // seconds until the next step (or the end)
+    const mine = byVisitor.get(s.v);
+    return { t: s.t0, end: s.t1, v: s.v.slice(0, 6), nth: mine.indexOf(s) + 1, cc: COUNTRY[s.cc] || s.cc, ci: s.ci, dv: s.dv, ap: s.ap, src: s.src || '未知', d: dur(s), steps: steps.slice(0, 60) };
   });
   return {
     from, to, today,
@@ -207,7 +213,7 @@ async function report(q) {
     condos: top(condo, 15), areas: top(area).map((o) => ({ ...o, k: AREA[o.k] || o.k })), searches: top(search, 20), places: top(plc),
     contactFrom: top(contactOn, 10),
     screens: [...scr.entries()].map(([k, [sec, n]]) => ({ k, n, avg: Math.round(sec / n) })),
-    recent,
+    recent, hourly,
     geo: !!geo,
   };
 }
