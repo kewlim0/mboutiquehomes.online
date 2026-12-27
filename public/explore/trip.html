@@ -29,12 +29,10 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 .pin b svg{width:calc(12*var(--u));height:calc(12*var(--u))}
 .pin u{width:0;height:0;border:calc(5*var(--u)) solid transparent;border-top-color:var(--pc);border-bottom:0;margin-top:-1px}
 .pin i{width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%;background:var(--pc);border:calc(2.5*var(--u)) solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:calc(2*var(--u))}
-.dest{position:relative;width:calc(12*var(--u));height:calc(12*var(--u))}
-.dest b{position:absolute;top:50%;transform:translateY(-50%)}.dest.r b{left:calc(14*var(--u))}.dest.l b{right:calc(14*var(--u))}
-.dest svg{position:absolute;left:50%;bottom:calc(9*var(--u));transform:translateX(-50%)}
-.dest b{background:var(--ink);color:#fff;font-weight:900;font-size:calc(11*var(--u));padding:calc(2.5*var(--u)) calc(7*var(--u));border-radius:calc(7*var(--u));white-space:nowrap;border:calc(2*var(--u)) solid #fff;box-shadow:0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.25)}
-.dest i{position:absolute;inset:0;border-radius:50%;background:var(--red);border:calc(3*var(--u)) solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.dest svg{width:calc(22*var(--u));height:calc(31*var(--u))}
+.dest{position:relative;width:calc(10*var(--u));height:calc(10*var(--u))}
+.dest i{position:absolute;inset:0;border-radius:50%;background:var(--red);border:calc(2.5*var(--u)) solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.dest b{position:absolute;left:50%;top:calc(12*var(--u));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;font-size:calc(8.5*var(--u));line-height:1.25;padding:calc(1.5*var(--u)) calc(5*var(--u));border-radius:calc(5*var(--u));white-space:nowrap;border:calc(1.5*var(--u)) solid #fff;box-shadow:0 calc(1.5*var(--u)) calc(4*var(--u)) rgba(0,0,0,.25)}
+.dest svg{position:absolute;left:50%;bottom:calc(8*var(--u));transform:translateX(-50%);width:calc(18*var(--u));height:calc(25*var(--u))}
 .car{width:calc(22*var(--u));height:calc(22*var(--u));border-radius:50%;display:grid;place-items:center;border:calc(2*var(--u)) solid #fff;box-shadow:0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.3);opacity:0}
 .car svg{width:calc(13*var(--u));height:calc(13*var(--u))}
 /* controls (not in a recording) */
@@ -98,6 +96,7 @@ function themed(base) {
   for (const i of ['highway_motorway_casing', 'highway_motorway_bridge_casing', 'tunnel_motorway_casing']) paint(i, 'line-color', c.motoCasing);
   paint('tunnel_motorway_inner', 'line-color', c.motoCasing); paint('highway_motorway_subtle', 'line-color', c.motoCasing);
   for (const i of ['railway', 'railway_transit', 'railway_service']) paint(i, 'line-color', c.rail);
+  st.layers = st.layers.filter(l => l.id !== 'label_other' && !/shield/.test(l.id));   // no neighbourhood names (Kampung ...) and no road numbers (E12 ...): they only crowd the tags
   for (const l of st.layers) {
     if (l.type !== 'symbol' || l.id.includes('shield')) continue;
     const water = l.id.startsWith('water'), place = l.id.startsWith('label_');
@@ -144,14 +143,13 @@ async function makeMap() {
   P = D.homes.map(h => { const l = h.car || h.foot; return path([[h.lng, h.lat], ...(l ? l.line : []), end]); });
   const all = P.flatMap(p => p.coords), b = new maplibregl.LngLatBounds(); all.forEach(c => b.extend(c));
   const w = $('map').clientWidth, pad = Math.round(w * .13), u = w / 336;
-  // the name of the place on the side away from the homes, so it does not cover the roads coming in
-  const east = D.homes.reduce((a, h) => a + h.lng, 0) / 2 > D.to.lng;
-  const de = document.createElement('div'); de.className = 'dest ' + (east ? 'l' : 'r');
+  // the place: its landmark above the dot, a small name under it
+  const de = document.createElement('div'); de.className = 'dest';
   de.innerHTML = (/双子塔/.test(D.to.name) ? ICON.towers : '') + `<i></i><b>${esc(shortPlace(D.to.name))}</b>`;
   new maplibregl.Marker({ element: de, anchor: 'center' }).setLngLat([D.to.lng, D.to.lat]).addTo(map);
-  // room for that name beside the place, and for the homes' tags above them
-  const side = de.querySelector('b').offsetWidth + Math.round(18 * u);
-  map.fitBounds(b, { padding: { top: pad + Math.round(w * .1), bottom: pad, left: east ? Math.max(pad, side) : pad, right: east ? pad : Math.max(pad, side) }, duration: 0, maxZoom: 15.5 });
+  // room for that name (half its width each side, and under the place), and for the homes' tags above them
+  const side = Math.round(de.querySelector('b').offsetWidth / 2 + 8 * u);
+  map.fitBounds(b, { padding: { top: pad + Math.round(w * .1), bottom: pad + Math.round(10 * u), left: Math.max(pad, side), right: Math.max(pad, side) }, duration: 0, maxZoom: 15.5 });
   const lay = { 'line-cap': 'round', 'line-join': 'round' };
   D.homes.forEach((h, i) => {
     const css = h.col;
