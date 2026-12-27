@@ -598,6 +598,24 @@ app.get('/api/explore/admin/duel', sameOrigin, requireAdmin, (req, res) => res.s
 app.get('/api/explore/admin/duel/matches', sameOrigin, requireAdmin, (req, res) => res.set('Cache-Control', 'no-store').json(duel.matches()));
 app.post('/api/explore/admin/duel/matches', sameOrigin, requireAdmin, express.json({ limit: '2kb' }), (req, res) => { const r = duel.save(req.body); res.status(r.error ? 400 : 200).json(r); });
 app.post('/api/explore/admin/duel/remove', sameOrigin, requireAdmin, express.json({ limit: '2kb' }), (req, res) => res.json(duel.remove(req.body)));
+// 路程对比 (trip.js): the admin, or the video maker on the Pi with its own key (these two answers only)
+const trip = require('./trip');
+const tripLimiter = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: false, legacyHeaders: false, message: { error: 'busy' } });
+const adminOrTripKey = (req, res, next) => (trip.keyOk(req) ? next() : requireAdmin(req, res, next));
+app.get('/api/explore/admin/trip', tripLimiter, sameOrigin, adminOrTripKey, wrap(async (req, res) => {
+  const d = await trip.trip(req.query);
+  res.status(d.error ? (d.error === 'route' ? 503 : 404) : 200).set('Cache-Control', 'no-store').json(d);
+}));
+app.get('/api/explore/admin/trip/find', tripLimiter, sameOrigin, adminOrTripKey, (req, res) => res.set('Cache-Control', 'no-store').json(trip.find(req.query)));
+app.post('/api/explore/admin/trip/video', tripLimiter, sameOrigin, adminOrTripKey, express.json({ limit: '2kb' }), wrap(async (req, res) => {
+  const d = await trip.video(req.body);
+  res.status(d.error ? (d.error === 'busy' ? 429 : d.error === 'route' ? 503 : 404) : 202).set('Cache-Control', 'no-store').json(d);
+}));
+app.get('/api/explore/admin/trip/video/:id', sameOrigin, adminOrTripKey, (req, res) => {
+  if (req.query.file !== undefined) { const f = trip.file(req.params.id); return f ? res.set('Cache-Control', 'no-store').download(f, '路程对比-' + req.params.id + '.mp4') : res.status(404).json({ error: 'not ready' }); }
+  const d = trip.status(req.params.id); res.status(d.error ? 404 : 200).set('Cache-Control', 'no-store').json(d);
+});
+app.get('/explore/admin/trip', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'trip.html')));
 app.get('/explore/admin/compare', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'compare.html')));
 app.get('/explore/admin', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'admin.html')));
 app.use('/api/admin', admin);

@@ -230,13 +230,21 @@ async function route(q, ip) {
   const area = String([].concat(q.area || '')[0]), proj = String([].concat(q.project || '')[0]), name = String([].concat(q.place || '')[0]);
   const x = fresh().items.find((i) => i.area === area && i.project === proj && i.exact), p = PLACES.find((i) => i[1] === name);
   if (!x || !p) return { error: 'not found' };
+  return routeAt([five(x.lng), five(x.lat)], placeEnd(p), String(ip || ''));
+}
+// where a route to a place ends: its entrance when we know it
+const placeEnd = (p) => (p[5] ? [p[5][1], p[5][0]] : [p[4], p[3]]);
+// a, b = [lng, lat]; ip = null for the admin (no allowance per visitor)
+function routeAt(a, b, ip) {
   if (!routes) routes = readJson(ROUTE_FILE);
-  const a = [five(x.lng), five(x.lat)], b = p[5] ? [p[5][1], p[5][0]] : [p[4], p[3]], k = a + '>' + b;
-  if (routes[k]) return routes[k];
+  a = [five(a[0]), five(a[1])]; const k = a + '>' + b;
+  if (routes[k]) return Promise.resolve(routes[k]);
   if (pending.has(k)) return pending.get(k);
-  const now = Date.now(), t = (askers.get(ip) || []).filter((v) => now - v < 600000);
-  if (t.length >= ASK_PER_10MIN) return { error: 'busy' };
-  t.push(now); askers.set(ip, t); if (askers.size > 5000) askers.clear();
+  if (ip != null) {
+    const now = Date.now(), t = (askers.get(ip) || []).filter((v) => now - v < 600000);
+    if (t.length >= ASK_PER_10MIN) return Promise.resolve({ error: 'busy' });
+    t.push(now); askers.set(ip, t); if (askers.size > 5000) askers.clear();
+  }
   const job = Promise.all(['car', 'foot'].map((m) => leg(m, a, b).catch(() => null))).then(([car, foot]) => {
     if (car && foot) { routes[k] = { car, foot }; saveRoutes(); }
     return car || foot ? { car, foot } : { error: 'no route' };
@@ -262,4 +270,4 @@ function sitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
-module.exports = { get, build, list, pins, group, send, places, route, item, SLUG, sitemap };
+module.exports = { get, build, list, pins, group, send, places, route, routeAt, placeEnd, item, SLUG, sitemap };

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>路程对比 · 马来安家手记</title>
+<link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=block" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
+<style>
+/* 路程对比: only the map card (the video adds the numbers and the rest), made to be screen-recorded.
+   Shape from ?shape=1:1 (default), 4:5, 9:16, 16:9 ...; the ground around the card from ?bg=f4ecdc (the videos' cream).
+   地屋 green, 大平层 gold, the same as in the videos. */
+:root{--bg:#f4ecdc;--ink:#2a2620;--mute:#8a7f6c;--line:#e4d8bf;--gold:#b0812f;--green:#1f6b4a;--red:#c8453a;--r:1}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+/* the frame: the asked shape, as large as the screen allows; 1 unit = 1/360 of its width */
+.fr{position:absolute;left:50%;top:50%;--w:min(100vw,calc(100vh*var(--r)));width:var(--w);height:calc(var(--w)/var(--r));transform:translate(-50%,-50%);overflow:hidden;--u:calc(var(--w)/360);padding:calc(10*var(--u))}
+.mapw{position:relative;width:100%;height:100%;border-radius:calc(18*var(--u));overflow:hidden;border:calc(2.5*var(--u)) solid #fff;box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(80,60,20,.18)}
+#map{position:absolute;inset:0}
+.maplibregl-ctrl-attrib{font-size:calc(8*var(--u))!important;background:rgba(255,255,255,.6)!important}
+/* markers */
+.pin{display:flex;flex-direction:column;align-items:center}
+.pin b{display:flex;align-items:center;gap:calc(3*var(--u));color:#fff;font-weight:900;font-size:calc(10.5*var(--u));line-height:1.2;padding:calc(2*var(--u)) calc(6*var(--u)) calc(2*var(--u)) calc(4*var(--u));border-radius:calc(7*var(--u));box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.22);white-space:nowrap;border:calc(1.5*var(--u)) solid #fff;background:var(--pc)}
+.pin b svg{width:calc(12*var(--u));height:calc(12*var(--u))}
+.pin u{width:0;height:0;border:calc(5*var(--u)) solid transparent;border-top-color:var(--pc);border-bottom:0;margin-top:-1px}
+.pin i{width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%;background:var(--pc);border:calc(2.5*var(--u)) solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:calc(2*var(--u))}
+.dest{position:relative;width:calc(12*var(--u));height:calc(12*var(--u))}
+.dest b{position:absolute;top:50%;transform:translateY(-50%)}.dest.r b{left:calc(14*var(--u))}.dest.l b{right:calc(14*var(--u))}
+.dest svg{position:absolute;left:50%;bottom:calc(9*var(--u));transform:translateX(-50%)}
+.dest b{background:var(--ink);color:#fff;font-weight:900;font-size:calc(11*var(--u));padding:calc(2.5*var(--u)) calc(7*var(--u));border-radius:calc(7*var(--u));white-space:nowrap;border:calc(2*var(--u)) solid #fff;box-shadow:0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.25)}
+.dest i{position:absolute;inset:0;border-radius:50%;background:var(--red);border:calc(3*var(--u)) solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.dest svg{width:calc(22*var(--u));height:calc(31*var(--u))}
+.car{width:calc(22*var(--u));height:calc(22*var(--u));border-radius:50%;display:grid;place-items:center;border:calc(2*var(--u)) solid #fff;box-shadow:0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.3);opacity:0}
+.car svg{width:calc(13*var(--u));height:calc(13*var(--u))}
+/* controls (not in a recording) */
+.ctl{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:5}
+.ctl button,.ctl a{border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.rec .ctl{display:none}
+/* the chooser (no pair in the link) */
+.pick{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px 14px 40px;display:none;z-index:9}
+.pick.on{display:block}
+.pick h2{margin:4px 0 10px;font-size:20px;font-weight:900}
+.pick label{display:block;font-size:12px;color:var(--mute);font-weight:700;margin:12px 0 5px}
+.pick select{width:100%;font-family:inherit;font-size:16px;font-weight:700;line-height:1.2;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.pick .m{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;font-size:14px;font-weight:500;line-height:1.35;color:var(--ink);cursor:pointer}
+.pick .m b{font-weight:900}.pick .m span{color:var(--mute);font-size:12px;display:block}
+.pick .tip{font-size:13px;color:var(--mute)}.pick .tip a{color:var(--gold);font-weight:700}
+.err{position:fixed;inset:auto 12px 60px;background:#fff;border-radius:12px;padding:12px;font-weight:700;color:var(--red);display:none;z-index:8}
+</style>
+</head>
+<body>
+<div class="fr" id="fr"><div class="mapw"><div id="map"></div></div></div>
+<div class="ctl"><a href="/admin/trip" id="other">换一组</a><button type="button" id="again">重播 ↻</button><button type="button" id="mk">做成 MP4</button></div>
+<div class="pick" id="pick"></div>
+<div class="err" id="err"></div>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const Q = new URLSearchParams(location.search), REC = Q.get('rec') === '1';
+if (REC) document.body.classList.add('rec');
+{ const m = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(Q.get('shape') || ''), r = m ? m[1] / m[2] : 1, bg = /^[0-9a-f]{6}$/i.test(Q.get('bg') || '') ? '#' + Q.get('bg') : '';
+  document.documentElement.style.setProperty('--r', Math.min(4, Math.max(.25, r))); if (bg) document.documentElement.style.setProperty('--bg', bg); }
+// the video maker on the Pi puts its key in window.TRIP_KEY before the page runs; it goes to this site's own API only
+const api = async url => { const h = window.TRIP_KEY ? { 'X-Trip-Key': window.TRIP_KEY } : {}; const r = await fetch(url, { headers: h, credentials: 'same-origin' }); const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error || r.status); e.status = r.status; throw e; } return d; };
+const ICON = {
+  car: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4a1 1 0 0 1-1 1h-1a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0H4a1 1 0 0 1-1-1v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.2-3.6a.6.6 0 0 0-.6-.4H8.9a.6.6 0 0 0-.6.4zM7 15.5A1.25 1.25 0 1 0 7 13a1.25 1.25 0 0 0 0 2.5zm10 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5z"/></svg>',
+  foot: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="13" cy="4" r="2"/><path d="M10.6 7.6l-3 1.5a1 1 0 0 0-.5.6l-1 3.2a1 1 0 0 0 1.9.6l.9-2.8 1.3-.6-1.4 6.4-2.6 3.6a1 1 0 1 0 1.6 1.2l2.8-3.8.3-1 2 2v4a1 1 0 0 0 2 0v-4.4a1 1 0 0 0-.3-.7l-2-2 .6-2.8.5 1a1 1 0 0 0 .7.5l2.8.6a1 1 0 1 0 .4-2l-2.3-.5-1.4-2.8a2.8 2.8 0 0 0-3.1-1.5z"/></svg>',
+  house: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2l9 7.3-1.3 1.6-1.2-1V20a1 1 0 0 1-1 1h-4v-6h-3v6H6.5a1 1 0 0 1-1-1v-8.9l-1.2 1L3 10.5z"/></svg>',
+  tower: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a1 1 0 0 1 1 1v18h2v2H3v-2h2V3a1 1 0 0 1 1-1zm2 3v2h2V5zm4 0v2h2V5zm-4 4v2h2V9zm4 0v2h2V9zm-4 4v2h2v-2zm4 0v2h2v-2zm-2 4v4h4v-4z"/></svg>',
+  towers: '<svg viewBox="0 0 40 56"><g fill="#3d4450"><path d="M8 54V22l2-3V12l1.5-3V2h1v7L14 12v7l2 3v32z"/><path d="M24 54V22l2-3V12l1.5-3V2h1v7L30 12v7l2 3v32z"/><rect x="15.5" y="27" width="9" height="2.2" rx="1"/></g></svg>'
+};
+const GREEN = '#1f6b4a', GOLD = '#b0812f';
+const wan = p => { const w = p / 10000; return 'RM ' + (w >= 100 ? Math.round(w) : +w.toFixed(1)) + ' 万'; };
+const shortPlace = n => { const m = String(n).match(/^(.*[\u4e00-\u9fff])/); return (m ? m[1] : n).trim(); };
+
+/* ---- the map: the same recoloured OpenFreeMap as the listing site ---- */
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+const PAL = { background: '#f6f4ee', residential: '#f1eee6', park: '#bfe3b0', wood: '#add89c', water: '#b9dcf2', building: '#ebe6da', buildingLine: '#e0dacb',
+  minor: '#ffffff', path: '#e8e2d4', majorInner: '#ffffff', majorCasing: '#ddd5c2', motoInner: '#fbe7a8', motoCasing: '#e3c46a', rail: '#d9d3c4',
+  text: '#5d6670', halo: '#ffffff', waterText: '#3f7fb3', placeText: '#2c3640' };
+function themed(base) {
+  const c = PAL, st = JSON.parse(JSON.stringify(base)), by = id => st.layers.find(l => l.id === id);
+  const paint = (id, k, v) => { const l = by(id); if (l) { l.paint = l.paint || {}; l.paint[k] = v; } };
+  paint('background', 'background-color', c.background); paint('landuse_residential', 'fill-color', c.residential);
+  paint('park', 'fill-color', c.park); paint('park', 'fill-opacity', 1); paint('landcover_wood', 'fill-color', c.wood); paint('landcover_wood', 'fill-opacity', .9);
+  paint('landcover_grass', 'fill-color', c.park);
+  paint('water', 'fill-color', c.water); paint('waterway', 'line-color', c.water);
+  paint('building', 'fill-color', c.building); paint('building', 'fill-outline-color', c.buildingLine);
+  paint('highway_minor', 'line-color', c.minor); paint('highway_minor', 'line-opacity', 1); paint('highway_path', 'line-color', c.path);
+  paint('highway_major_casing', 'line-color', c.majorCasing); paint('highway_major_inner', 'line-color', c.majorInner); paint('highway_major_subtle', 'line-color', c.majorCasing);
+  for (const i of ['highway_motorway_inner', 'highway_motorway_bridge_inner']) paint(i, 'line-color', c.motoInner);
+  for (const i of ['highway_motorway_casing', 'highway_motorway_bridge_casing', 'tunnel_motorway_casing']) paint(i, 'line-color', c.motoCasing);
+  paint('tunnel_motorway_inner', 'line-color', c.motoCasing); paint('highway_motorway_subtle', 'line-color', c.motoCasing);
+  for (const i of ['railway', 'railway_transit', 'railway_service']) paint(i, 'line-color', c.rail);
+  for (const l of st.layers) {
+    if (l.type !== 'symbol' || l.id.includes('shield')) continue;
+    const water = l.id.startsWith('water'), place = l.id.startsWith('label_');
+    paint(l.id, 'text-color', water ? c.waterText : place ? c.placeText : c.text); paint(l.id, 'text-halo-color', c.halo); paint(l.id, 'text-halo-width', 1.4);
+  }
+  return st;
+}
+
+/* ---- a line drawn part of the way: by length along the road ---- */
+const M = (a, b) => Math.hypot((a[1] - b[1]) * 110570, (a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180));
+function path(coords) {
+  const acc = [0]; for (let i = 1; i < coords.length; i++) acc.push(acc[i - 1] + M(coords[i - 1], coords[i]));
+  const len = acc[acc.length - 1] || 1;
+  return { coords, len, at(f) {   // -> { line, tip }
+    if (f <= 0) return { line: [coords[0], coords[0]], tip: coords[0] };
+    if (f >= 1) return { line: coords, tip: coords[coords.length - 1] };
+    const d = f * len; let i = 1; while (i < acc.length - 1 && acc[i] < d) i++;
+    const k = (d - acc[i - 1]) / ((acc[i] - acc[i - 1]) || 1), a = coords[i - 1], b = coords[i];
+    const tip = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    return { line: coords.slice(0, i).concat([tip]), tip };
+  } };
+}
+
+/* ---- the timeline: everything on screen is a function of t (seconds), so a recording can step through it frame by frame ---- */
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const span = (t, a, b) => ease((t - a) / (b - a));
+const T = { drive: [0.6, 5.1], end: 6.2 };
+let D = null, map = null, P = [], carM = [], DUR = T.end;
+
+function setup(d) {
+  D = d;
+  const [h0, h1] = d.homes, same = h0.kind === h1.kind;
+  const col = h => h.kind === '地屋' ? GREEN : h.kind === '大平层' ? GOLD : '#3b6fb0';
+  const cols = same ? [GREEN, GOLD] : [col(h0), col(h1)];
+  const label = (h, i) => same ? h.kind + ' ' + 'AB'[i] : h.kind;
+  d.homes.forEach((h, i) => { h.lab = label(h, i); h.col = cols[i]; });
+}
+
+async function makeMap() {
+  const style = await fetch(STYLE_URL).then(r => r.json()).then(themed).catch(() => STYLE_URL);
+  map = new maplibregl.Map({ container: 'map', style, center: [D.to.lng, D.to.lat], zoom: 12, interactive: false, attributionControl: { compact: false, customAttribution: '' }, fadeDuration: 0, preserveDrawingBuffer: true });
+  await new Promise(r => map.on('load', r));
+  const end = [D.to.end[1], D.to.end[0]];
+  P = D.homes.map(h => { const l = h.car || h.foot; return path([[h.lng, h.lat], ...(l ? l.line : []), end]); });
+  const all = P.flatMap(p => p.coords), b = new maplibregl.LngLatBounds(); all.forEach(c => b.extend(c));
+  const w = $('map').clientWidth, pad = Math.round(w * .13), u = w / 336;
+  // the name of the place on the side away from the homes, so it does not cover the roads coming in
+  const east = D.homes.reduce((a, h) => a + h.lng, 0) / 2 > D.to.lng;
+  const de = document.createElement('div'); de.className = 'dest ' + (east ? 'l' : 'r');
+  de.innerHTML = (/双子塔/.test(D.to.name) ? ICON.towers : '') + `<i></i><b>${esc(shortPlace(D.to.name))}</b>`;
+  new maplibregl.Marker({ element: de, anchor: 'center' }).setLngLat([D.to.lng, D.to.lat]).addTo(map);
+  // room for that name beside the place, and for the homes' tags above them
+  const side = de.querySelector('b').offsetWidth + Math.round(18 * u);
+  map.fitBounds(b, { padding: { top: pad + Math.round(w * .1), bottom: pad, left: east ? Math.max(pad, side) : pad, right: east ? pad : Math.max(pad, side) }, duration: 0, maxZoom: 15.5 });
+  const lay = { 'line-cap': 'round', 'line-join': 'round' };
+  D.homes.forEach((h, i) => {
+    const css = h.col;
+    map.addSource('r' + i, { type: 'geojson', data: line(P[i].at(0).line) });
+    map.addLayer({ id: 'c' + i, type: 'line', source: 'r' + i, layout: lay, paint: { 'line-color': '#fff', 'line-width': 8 * u, 'line-offset': (i ? 2.2 : -2.2) * u } });
+    map.addLayer({ id: 'l' + i, type: 'line', source: 'r' + i, layout: lay, paint: { 'line-color': css, 'line-width': 4.6 * u, 'line-offset': (i ? 2.2 : -2.2) * u } });
+    const el = document.createElement('div'); el.className = 'pin'; el.style.setProperty('--pc', css); el.innerHTML = `<b>${h.kind === '地屋' ? ICON.house : ICON.tower}${esc(h.lab)}</b><u></u><i></i>`;
+    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, Math.round(7.5 * u)] }).setLngLat([h.lng, h.lat]).addTo(map);
+    // maplibre sets the opacity of a marker's own element, so the fading is done on the one inside
+    const c = document.createElement('div'); c.innerHTML = `<div class="car" style="background:${css};color:#fff">${ICON.car}</div>`;
+    carM[i] = new maplibregl.Marker({ element: c }).setLngLat([h.lng, h.lat]).addTo(map);
+  });
+  await idle();
+}
+const line = c => ({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } }] });
+const idle = () => new Promise(r => { if (map.loaded() && !map.isMoving() && map.areTilesLoaded()) return requestAnimationFrame(() => requestAnimationFrame(r)); let done = false; const ok = () => { if (!done) { done = true; r(); } }; map.once('idle', ok); setTimeout(ok, 4000); });
+
+// the drive of each home on screen: the slower one takes the whole drive span, the faster one arrives sooner (same clock)
+function arrive(i) {
+  const s = D.homes.map(h => (h.car || h.foot || { s: 1 }).s);
+  return T.drive[0] + (T.drive[1] - T.drive[0]) * s[i] / Math.max(...s);
+}
+function render(t) {
+  D.homes.forEach((h, i) => {
+    const ta = arrive(i), f = Math.min(1, Math.max(0, (t - T.drive[0]) / (ta - T.drive[0]))), g = f * f * (3 - 2 * f), part = P[i].at(g);   // gentle start and stop
+    const src = map.getSource('r' + i); if (src) src.setData(line(part.line));
+    carM[i].setLngLat(part.tip); carM[i].getElement().firstChild.style.opacity = t < T.drive[0] ? span(t, T.drive[0] - .3, T.drive[0]) : t <= ta ? 1 : 1 - span(t, ta, ta + .5);
+  });
+}
+// for a recording: step to time t and wait until the map has drawn it
+window.TRIP = { dur: DUR, ready: null, seek: async t => { render(t); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); } };
+
+function play() {
+  const t0 = performance.now(); let stop = false;
+  const step = () => { if (stop) return; const t = (performance.now() - t0) / 1000; render(Math.min(t, DUR)); if (t < DUR) requestAnimationFrame(step); else document.body.dataset.done = '1'; };
+  requestAnimationFrame(step); return () => { stop = true; };
+}
+
+/* ---- no pair in the link: choose one from 配对记录, and a place ---- */
+async function chooser() {
+  const pk = $('pick'); pk.classList.add('on'); document.body.style.overflow = 'auto';
+  pk.innerHTML = '<h2>路程对比</h2><div class="tip">读取中…</div>';
+  let places = [], ms = [];
+  try { [places, ms] = await Promise.all([api('/api/explore/places').then(d => d.places), api('/api/explore/admin/duel/matches').then(d => d.matches)]); }
+  catch (e) { pk.innerHTML = '<h2>路程对比</h2><p class="tip">' + (e.status === 401 ? '请先 <a href="/admin">登录后台</a>，再回来这一页。' : '读取失败，请重试。') + '</p>'; return; }
+  const order = ['mark', 'school', 'mall', 'train', 'med'], NAME = { mark: '地标', school: '学校', mall: '商场', train: '车站', med: '医院' };
+  const opts = order.map(c => `<optgroup label="${NAME[c]}">` + places.filter(p => p[0] === c).map(p => `<option>${esc(p[1])}</option>`).join('') + '</optgroup>').join('');
+  ms = Array.isArray(ms) ? ms : [];
+  pk.innerHTML = `<h2>路程对比</h2><label>去哪里</label><select id="pto">${opts}</select>
+<label>哪两套（配对记录）</label>${ms.length ? ms.map((m, i) => { const a = m.house || {}, b = m.condo || {}; return m.gone ? '' : `<button class="m" data-i="${i}"><b>${esc(a.project)}</b> ${wan(a.price || 0)} <span>vs</span><b>${esc(b.project)}</b> ${wan(b.price || 0)}</button>`; }).join('') : '<p class="tip">还没有配对记录。先去 <a href="/admin/compare">每日对比</a> 配一组。</p>'}`;
+  pk.onclick = e => { const b = e.target.closest('.m'); if (!b) return; const m = ms[b.dataset.i], a = m.house, c = m.condo;
+    location.href = '/admin/trip?' + new URLSearchParams({ a: a.id, b: c.id, to: $('pto').value }); };
+}
+
+async function main() {
+  if (!Q.get('a') || !Q.get('b')) return chooser();
+  $('other').href = '/admin/trip';
+  try { setup(await api('/api/explore/admin/trip?' + new URLSearchParams({ a: Q.get('a'), b: Q.get('b'), to: Q.get('to') || '双子塔', ...(Q.get('apos') ? { apos: Q.get('apos') } : {}), ...(Q.get('bpos') ? { bpos: Q.get('bpos') } : {}) }))); }
+  catch (e) { if (e.status === 401 && !window.TRIP_KEY) { location.href = '/admin'; return; } $('err').style.display = 'block'; $('err').textContent = '读取失败：' + e.message; throw e; }
+  await document.fonts.ready; await makeMap(); render(0);
+  if (REC) return;
+  let stop = play();
+  $('again').onclick = () => { stop(); document.body.dataset.done = ''; render(0); stop = play(); };
+  // the server records it (about 3 minutes) and hands over the MP4
+  $('mk').onclick = async () => {
+    const b = $('mk'); if (b.disabled) return; b.disabled = true; b.textContent = '准备中…';
+    try {
+      const body = { a: Q.get('a'), b: Q.get('b'), to: Q.get('to') || '双子塔', shape: Q.get('shape') || '1:1' };
+      for (const k of ['apos', 'bpos', 'bg']) if (Q.get(k)) body[k] = Q.get(k);
+      const r = await fetch('/api/explore/admin/trip/video', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json();
+      if (!r.ok) throw new Error(d.error === 'busy' ? '正在录别的，等一下再试' : d.error || r.status);
+      for (;;) {
+        await new Promise(ok => setTimeout(ok, 3000));
+        const s = await api('/api/explore/admin/trip/video/' + d.job);
+        if (s.state === 'done') { location.href = '/api/explore/admin/trip/video/' + d.job + '?file'; b.textContent = '做成 MP4'; break; }
+        if (s.state === 'fail') throw new Error(s.error || '录影失败');
+        b.textContent = s.state === 'queued' ? '排队中…' : '录影 ' + s.progress + '%';
+      }
+    } catch (e) { b.textContent = '做成 MP4'; $('err').style.display = 'block'; $('err').textContent = e.message; setTimeout(() => { $('err').style.display = ''; }, 4000); }
+    b.disabled = false;
+  };
+}
+window.TRIP.ready = main();
+</script>
+</body>
