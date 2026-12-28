@@ -756,6 +756,28 @@ app.get(/^\/(klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-pa
   res.set('Cache-Control', 'no-cache').type('html').send(html);
 }));
 
+// /<area>/<condo>: a shared condo (e.g. /desa-parkcity/park-place); the page opens that condo with all its listings
+app.get(/^\/(klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-parkcity)\/([a-z0-9-]+)\/?$/, wrap(async (req, res) => {
+  const k = Object.keys(explore.SLUG).find((a) => explore.SLUG[a] === req.params[0]);
+  const pslug = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const all = explore.get().items.filter((x) => x.area === k && !x.com && pslug(x.project) === req.params[1]);
+  let html = await fs.promises.readFile(path.join(__dirname, '..', 'public', 'explore/index.html'), 'utf8');
+  html = html.replace('<head>', '<head>\n    <base href="/">');
+  if (!all.length) html = html.replace('</head>', '<meta name="robots" content="noindex">\n</head>');
+  else {
+    const AREA_CN = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞', desaparkcity: 'Desa ParkCity 白沙罗花园城' };
+    const r = all.filter((x) => x.kind === 'rent').length, ph = all.find((x) => x.photo), name = all[0].project;
+    const url = `https://malaianjiashouji.com/${req.params[0]}/${req.params[1]}`, t = `${name} 全部租售房源`;
+    const desc = `${name}（吉隆坡 ${AREA_CN[k]}）共 ${all.length} 套房源：出租 ${r} 套，出售 ${all.length - r} 套。价格同时显示人民币，马来安家手记中文顾问协助看房。`;
+    html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)
+      .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
+      .replace(/<title>[^<]*<\/title>/, `<title>${esc(t)} · 马来安家手记</title>`)
+      .replace('</head>', `<meta property="og:title" content="${esc(t)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:url" content="${url}">\n<meta property="og:image" content="${esc((ph && ph.photo) || 'https://malaianjiashouji.com/explore/app/icon-512.png')}">\n</head>`);
+  }
+  res.set('Cache-Control', 'no-cache').type('html').send(html);
+}));
+
 // ---------- admin pages ----------
 // /admin           the login page (public). A signed-in admin is sent straight to the dashboard.
 // /admin/dashboard the control panel. The server only sends it to a signed-in admin; everybody else is redirected

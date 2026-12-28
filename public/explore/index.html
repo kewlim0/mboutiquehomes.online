@@ -328,7 +328,7 @@ body.popon .mpop{opacity:1;transform:none;pointer-events:auto}
 .mpTw{width:24px;height:34px}.mpTw svg{width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){.mpop{transition:opacity .15s}}
 .dadv small{display:block;font-size:12px;color:var(--mute)}.dadv b{display:block;font-size:15.5px;margin-top:2px}
-.dbar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+.dbar{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
 .dbar a,.dbar button{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;font-weight:700;text-decoration:none;height:50px;font-size:14.5px;white-space:nowrap}
 .dbar .a-ol{flex:none;padding:0 11px;font-size:14px;border:1.5px solid #dcdee4;background:#fff;color:var(--ink)}
 .dbar .a-wa{flex:1;background:linear-gradient(135deg,#10b981,#0ea371);color:#fff;box-shadow:0 8px 20px rgba(16,185,129,.3);font-size:14.5px;min-width:0;padding:0 8px}
@@ -485,7 +485,7 @@ body.peek .poi{display:none}
 .vsheet.cdet .vhead,.vsheet.cdet .vtools{display:none!important}
 .vch{display:none;flex:none;padding:6px 14px 12px;background:linear-gradient(#f7efdc,#fff)}
 .vsheet.cdet .vch{display:block}
-.vcr{display:grid;grid-template-columns:34px 1fr 34px;gap:10px;align-items:start}
+.vcr{display:grid;grid-template-columns:34px 1fr 34px 34px;gap:10px;align-items:start}
 .vcsq{width:34px;height:34px;border-radius:10px;border:1px solid #e4d9bd;background:rgba(255,255,255,.7);display:grid;place-items:center;color:#7a5a1e}
 .vcsq svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .vcm b{display:block;font-size:17px;line-height:1.25;font-weight:800;letter-spacing:-.1px}
@@ -538,7 +538,7 @@ body.peek .poi{display:none}
 .vsheet.cdet,.vsheet.cdet.tall{height:100dvh;max-height:100dvh;border-radius:0;background:#efebe3}
 .vsheet.cdet .vgrab{margin:8px auto 6px;padding:0;background:#d6d0c3}
 .vch{padding:2px 17px 14px;background:linear-gradient(#efebe3,#f6f3ee)}
-.vcr{display:grid;grid-template-columns:28px 1fr 28px;gap:12px;align-items:center}
+.vcr{display:grid;grid-template-columns:28px 1fr 28px 28px;gap:10px;align-items:center}
 .vcsq{width:28px;height:28px;border-radius:8px;background:#fff;border:1px solid #ddd8cc;color:#333}
 .vcsq svg{width:15px;height:15px}
 .vcr b{font-size:17px;line-height:1.2;font-weight:700;color:#1f1f1f;letter-spacing:-.1px;min-width:0}
@@ -800,6 +800,7 @@ body.peek .ctag,body.peek .zall{display:none}
     <div class="vch" id="vcHead">
       <div class="vcr"><button class="vcsq" id="vcBack" type="button" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
         <b id="vcT"></b>
+        <button class="vcsq" id="vcShare" type="button" aria-label="分享这个楼盘"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg></button>
         <button class="vcsq" id="vcClose" type="button" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <div class="vcl" id="vcL"></div><div class="vcp" id="vcP"></div><button class="vcR" id="vcR" type="button"></button>
     </div>
@@ -1204,13 +1205,17 @@ function placeEmb() {
   if (!embM || embM._side !== best.side) { embM && embM.remove(); embM = new maplibregl.Marker({ element: embTag, anchor: best.side, offset: { right: [-6, 0], left: [6, 0], top: [0, 6], bottom: [0, -6] }[best.side] }); embM._side = best.side; embM.setLngLat(best.at).addTo(big); }
   else embM.setLngLat(best.at);
 }
-/* name labels; they sit above Mont Kiara and KLCC, so they cover neither the area nor the district names below */
+/* name labels; KLCC sits above its area, the others inside their own area */
 function namePills(map, tag) {
   return Object.keys(SHAPE).map(k => {
     const b = shapeBounds([k]), c = b.getCenter(), el = document.createElement('div');
     el.innerHTML = `<${tag} class="apill"${tag === 'button' ? ' type="button"' : ''} style="color:${TINT[k]}"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT2[k]} ${DOCKZH[k]}</${tag}>`;
-    const at = k === 'desaparkcity' ? [101.6349, 3.1858] : k === 'kepong' ? [101.638, 3.2165] : k === 'bukittunku' ? [101.6812, 3.1645] : k === 'damansara' ? [101.6575, 3.1455] : k === 'montkiara' ? [b.getWest(), b.getNorth()] : k === 'klcc' ? [c.lng, b.getNorth()] : [c.lng, map === mini ? 3.146 : c.lat];   // on the preview the caption covers the lower half of Ampang
-    new maplibregl.Marker({ element: el, anchor: k === 'montkiara' ? 'bottom-left' : k === 'klcc' ? 'bottom' : 'center', offset: [k === 'montkiara' ? -18 : 0, k === 'montkiara' ? -8 : k === 'klcc' ? -4 : 0] }).setLngLat(at).addTo(map);
+    const at = k === 'desaparkcity' ? [101.6349, 3.1858] : k === 'kepong' ? [101.638, 3.2165] : k === 'bukittunku' ? [101.6812, 3.1645] : k === 'damansara' ? [101.6575, 3.1455] : k === 'montkiara' ? [101.6525, 3.1705] : k === 'klcc' ? [c.lng, b.getNorth()] : [c.lng, map === mini ? 3.146 : c.lat];   // on the preview the caption covers the lower half of Ampang
+    const mk = new maplibregl.Marker({ element: el, anchor: k === 'klcc' ? 'bottom' : 'center', offset: [0, k === 'klcc' ? -4 : 0] }).setLngLat(at).addTo(map);
+    if (k === 'montkiara') {   // zoomed out: above its area, clear of the names below; closer in: inside it (above it is Desa ParkCity)
+      const far = () => map.getZoom() < 11.3, place = () => { const p = el.firstChild, w = p.offsetWidth, h = p.offsetHeight; if (far()) mk.setLngLat([b.getWest(), b.getNorth()]).setOffset([w / 2 - 18, -8 - h / 2]); else mk.setLngLat(at).setOffset([0, 0]); };
+      map.on('zoom', place); requestAnimationFrame(place);
+    }
     return { k, el };
   }).concat((() => {   // 使馆区 gets its own name too; tapping it opens Ampang, where its listings are counted
     const el = document.createElement('div');
@@ -1238,8 +1243,8 @@ function aroundShow() {
     const rb = b.getBoundingClientRect(), ra = a.getBoundingClientRect(); if (hit(rb, ra)) a.style.transform = `translateY(${Math.ceil(rb.bottom - ra.top) + 3}px)`;
   }
   pills.forEach(p => { p.el.style.visibility = ''; });
-  if (!zone) pills.filter(p => p.k === 'emb' || p.k === 'bukittunku' || p.k === 'damansara' || p.k === 'kepong' || p.k === 'desaparkcity').sort((a, b) => (b.k === 'emb') - (a.k === 'emb')).forEach(p => {   // these give way where the names would touch
-    const r = p.el.firstChild.getBoundingClientRect(); if (pills.some(o => o !== p && o.el.style.display !== 'none' && o.el.style.visibility !== 'hidden' && hit(r, o.el.firstChild.getBoundingClientRect()))) p.el.style.visibility = 'hidden';
+  if (!zone) pills.filter(p => p.k === 'emb' || p.k === 'bukittunku' || p.k === 'damansara' || p.k === 'kepong' || p.k === 'desaparkcity').sort((a, b) => (b.k === 'emb') - (a.k === 'emb') || (b.k === 'desaparkcity') - (a.k === 'desaparkcity')).forEach(p => {   // these give way where the names would touch
+    const r = p.el.firstChild.getBoundingClientRect(); if (p.k === 'desaparkcity' && big.getZoom() < 11.3 && (r.left < 0 || r.right > innerWidth)) { p.el.style.visibility = 'hidden'; return; } if (pills.some(o => o !== p && o.el.style.display !== 'none' && o.el.style.visibility !== 'hidden' && hit(r, o.el.firstChild.getBoundingClientRect()))) p.el.style.visibility = 'hidden';
   });
   if (!on) return;
   const taken = pills.filter(p => p.el.style.visibility !== 'hidden').map(p => p.el.firstChild.getBoundingClientRect()), box = aroundNames.map(el => el.getBoundingClientRect());
@@ -1898,6 +1903,7 @@ $('vSort2').onclick = sortNext;
 $('vFilt').onclick = () => gOpen(!$('vdTools').classList.contains('open'));
 $('vcBack').onclick = () => $('vBack').click();
 $('vcClose').onclick = () => closeV();
+$('vcShare').onclick = () => curG && shareCondo(curG);
 $('vKind').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gq.kind = b.dataset.kind; gApply(); });
 $('vQc').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.q;
@@ -2041,6 +2047,29 @@ async function shareArea(k, b) {
   const url = `https://malaianjiashouji.com/${SLUG[k]}`;
   try { if (navigator.share) await navigator.share({ title: `${AREA[k]} 全部房源 · 马来安家手记`, url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
 }
+/* a condo link (/<area>/<condo name>, e.g. /desa-parkcity/park-place) opens that condo's page with all its listings */
+const pslug = n => String(n || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+async function shareCondo(g) {
+  if (!SLUG[g.area] || !pslug(g.project)) return;
+  track('share', g.area, g.project);
+  const url = `https://malaianjiashouji.com/${SLUG[g.area]}/${pslug(g.project)}`;
+  try { if (navigator.share) await navigator.share({ title: `${g.project} 全部房源 · 马来安家手记`, url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
+}
+const sharedCondo = (() => {
+  const m = /^\/([a-z-]+)\/([a-z0-9-]+)\/?$/.exec(location.pathname), k = m && Object.keys(SLUG).find(a => SLUG[a] === m[1]);
+  return k && !/^[0-9a-f]{10}$/.test(m[2]) ? { k, s: m[2] } : null;
+})();
+if (sharedCondo) setTimeout(() => {
+  openMap();
+  let n = 0;
+  const go = () => {
+    if (!(big && big !== 1 && big.loaded() && cur.areas)) { if (++n < 270) setTimeout(go, 150); return; }
+    const g = cur.groups.find(x => x.area === sharedCondo.k && pslug(x.project) === sharedCondo.s);
+    setZone(sharedCondo.k);
+    setTimeout(() => { if (g) openCondo(g); else { toast('这个楼盘暂时没有房源，看看这个区域的其他房源吧'); openArea(sharedCondo.k); } }, 650);
+  };
+  go();
+}, 0);
 const sharedArea = Object.keys(SLUG).find(k => new RegExp(`^/${SLUG[k]}/?$`).test(location.pathname));
 if (sharedArea) setTimeout(() => {      // after the whole script has run (openMap uses track, defined further down)
   openMap();
