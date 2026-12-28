@@ -38,7 +38,7 @@ function find(q) {
   return { items: out };
 }
 
-const one = (l) => (l ? { min: Math.max(1, Math.round(l.s / 60)), s: l.s, km: Math.round(l.m / 100) / 10, line: l.line } : null);
+const one = (l) => (l ? { min: Math.max(1, Math.round(l.s / 60)), s: l.s, km: Math.round(l.m / 100) / 10, m: Math.round(l.m), line: l.line } : null);
 async function trip(q) {
   const ids = [q.a, q.b].map((v) => String(v || ''));
   const p = placeOf(q.to);
@@ -53,7 +53,9 @@ async function trip(q) {
   const end = explore.placeEnd(p);
   const legs = await Promise.all(homes.map((x) => explore.routeAt([x.lng, x.lat], end, null)));
   if (legs.some((d) => d.error)) return { error: 'route' };
+  const key = keyOf(ids[0], ids[1], p[1], pos);
   return {
+    key, video: fs.existsSync(vfile(key)), shared: !!readShares()[key],
     to: { name: p[1], kind: p[0], lat: p[3], lng: p[4], end: [end[1], end[0]] },
     homes: homes.map((x, i) => ({
       id: x.id, project: x.project, area: x.area, kind: kindOf(x), type: x.type, price: x.price, beds: x.beds, sqft: x.sqft,
@@ -64,6 +66,49 @@ async function trip(q) {
     note: '开车时间没有算塞车；exact 为 false 的房子位置是大概的（显示「约」），知道准确位置可以加 apos=lat,lng / bpos=lat,lng。路线：OpenStreetMap',
   };
 }
+
+// ---- 分享 (public): a pair + place I have shared or recorded can be opened by anyone at /route?a=&b=&to=.
+// Only what the map needs is kept for it (no project, price, photo, agent): the numbers as they were when shared.
+// One video per pair + place, kept until it is recorded again.
+const SDIR = process.env.STATS_DIR || path.join(__dirname, '..', 'stats-data');
+const SFILE = path.join(SDIR, 'trip-shares.json'), VSTORE = path.join(SDIR, 'trip-videos');
+const posKey = (v) => (v ? v[0].toFixed(5) + ',' + v[1].toFixed(5) : '');
+function keyOf(a, b, place, pos) { return crypto.createHash('sha1').update([a, b, place, posKey(pos && pos[0]), posKey(pos && pos[1])].join('|')).digest('hex').slice(0, 16); }
+const vfile = (key) => path.join(VSTORE, key + '.mp4');
+let shares = null;
+function readShares() { if (!shares) { try { shares = JSON.parse(fs.readFileSync(SFILE, 'utf8')); } catch (e) { shares = {}; } } return shares; }
+function writeShares() {
+  const s = readShares(), keys = Object.keys(s).sort((x, y) => s[y].t - s[x].t);
+  for (const k of keys.slice(500)) delete s[k];
+  fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(SFILE + '.tmp', JSON.stringify(s)); fs.renameSync(SFILE + '.tmp', SFILE);
+}
+const pub = (d) => ({
+  to: d.to,
+  homes: d.homes.map((h) => ({ kind: h.kind, lat: h.lat, lng: h.lng, exact: h.exact, given: h.given, car: h.car && { min: h.car.min, s: h.car.s, km: h.car.km, m: h.car.m, line: h.car.line } })),
+});
+async function share(body) {
+  const b = body || {}, q = { a: String(b.a || ''), b: String(b.b || ''), to: String(b.to || '双子塔') };
+  if (b.apos) q.apos = String(b.apos); if (b.bpos) q.bpos = String(b.bpos);
+  const d = await trip(q);
+  if (d.error) return d;
+  const s = readShares(); s[d.key] = { t: Date.now(), q: { a: q.a, b: q.b, to: d.to.name, apos: q.apos, bpos: q.bpos }, data: pub(d) }; writeShares();
+  const u = new URLSearchParams({ a: q.a, b: q.b, to: d.to.name }); if (q.apos) u.set('apos', q.apos); if (q.bpos) u.set('bpos', q.bpos);
+  return { key: d.key, path: '/route?' + u };
+}
+// the public side: only a shared one, found by the same link
+function keyFromQuery(q) {
+  const p = placeOf(q.to); if (!p) return null;
+  const ids = [q.a, q.b].map((v) => String(v || ''));
+  if (!ids.every((id) => /^[0-9a-f]{10}$/.test(id))) return null;
+  const pos = [q.apos, q.bpos].map((v) => { const m = /^\s*(-?\d{1,2}(?:\.\d{1,8})?)\s*,\s*(-?\d{1,3}(?:\.\d{1,8})?)\s*$/.exec(String(v || '')); return m ? [Number(m[1]), Number(m[2])] : null; });
+  return keyOf(ids[0], ids[1], p[1], pos);
+}
+function shared(q) {
+  const key = keyFromQuery(q), e = key && readShares()[key];
+  if (!e) return { error: 'not shared' };
+  return { ...e.data, key, video: fs.existsSync(vfile(key)) };
+}
+function sharedVideo(q) { const key = keyFromQuery(q); return key && readShares()[key] && fs.existsSync(vfile(key)) ? vfile(key) : null; }
 
 // ---- the recording, made here on the server (trip-rec.js): one at a time, at low priority, a few waiting at most ----
 // POST makes a job, GET tells how far it is, then the MP4 is fetched. Files are kept a day.
@@ -83,7 +128,7 @@ async function video(body) {
   sweep();
   if (queue.length >= 3) return { error: 'busy' };
   const id = crypto.randomBytes(6).toString('hex');
-  const job = { id, t: Date.now(), state: 'queued', p: 0, out: path.join(VDIR, id + '.mp4'),
+  const job = { id, key: d.key, share: { q: { a: q.a, b: q.b, to: d.to.name, apos: q.apos, bpos: q.bpos }, data: pub(d) }, t: Date.now(), state: 'queued', p: 0, out: path.join(VDIR, id + '.mp4'),
     opt: { q, shape: SHAPE.test(b.shape || '') ? b.shape : '1:1', width: Number(b.width) || 720, bg: /^[0-9a-f]{6}$/i.test(b.bg || '') ? b.bg : undefined } };
   jobs.set(id, job); queue.push(job); next();
   for (const h of d.homes) { if (h.car) delete h.car.line; if (h.foot) delete h.foot.line; }
@@ -100,7 +145,14 @@ function next() {
   const kill = setTimeout(() => c.kill('SIGKILL'), 15 * 60e3);
   c.on('close', (code) => {
     clearTimeout(kill);
-    if (code === 0 && fs.existsSync(j.out)) { j.state = 'done'; j.p = 100; } else { j.state = 'fail'; j.err = err.trim().split('\n').pop() || 'code ' + code; console.warn('trip video failed:', j.err); }
+    if (code === 0 && fs.existsSync(j.out)) {
+      j.state = 'done'; j.p = 100;
+      // kept for the share link: one per pair + place, the new one replaces the old
+      try {
+        fs.mkdirSync(VSTORE, { recursive: true }); fs.copyFileSync(j.out, vfile(j.key) + '.tmp'); fs.renameSync(vfile(j.key) + '.tmp', vfile(j.key));
+        const sh = readShares(); sh[j.key] = { ...j.share, t: Date.now() }; writeShares();
+      } catch (e) { console.warn('trip video keep failed:', e.message); }
+    } else { j.state = 'fail'; j.err = err.trim().split('\n').pop() || 'code ' + code; console.warn('trip video failed:', j.err); }
     running = null; next();
   });
 }
@@ -111,4 +163,4 @@ function status(id) {
 }
 const file = (id) => { const j = jobs.get(String(id || '')); return j && j.state === 'done' ? j.out : null; };
 
-module.exports = { keyOk, trip, find, placeOf, video, status, file };
+module.exports = { keyOk, trip, find, placeOf, video, status, file, share, shared, sharedVideo };

@@ -615,6 +615,19 @@ app.get('/api/explore/admin/trip/video/:id', sameOrigin, adminOrTripKey, (req, r
   if (req.query.file !== undefined) { const f = trip.file(req.params.id); return f ? res.set('Cache-Control', 'no-store').download(f, '路程对比-' + req.params.id + '.mp4') : res.status(404).json({ error: 'not ready' }); }
   const d = trip.status(req.params.id); res.status(d.error ? 404 : 200).set('Cache-Control', 'no-store').json(d);
 });
+app.post('/api/explore/admin/trip/share', tripLimiter, sameOrigin, adminOrTripKey, express.json({ limit: '2kb' }), wrap(async (req, res) => {
+  const d = await trip.share(req.body);
+  res.status(d.error ? (d.error === 'route' ? 503 : 404) : 200).set('Cache-Control', 'no-store').json(d);
+}));
+// the share page (public): only a pair + place the admin has shared or recorded; nothing but the map's data
+const routeLimiter = rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: false, legacyHeaders: false, message: { error: 'busy' } });
+app.get('/api/explore/share', routeLimiter, (req, res) => { const d = trip.shared(req.query); res.status(d.error ? 404 : 200).set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').json(d); });
+app.get('/api/explore/share/video', routeLimiter, (req, res) => {
+  const f = trip.sharedVideo(req.query);
+  if (!f) return res.status(404).json({ error: 'no video' });
+  res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').download(f, '路线对比.mp4', { headers: { 'Content-Type': 'video/mp4' } });
+});
+app.get('/explore/route', (req, res) => res.set('Cache-Control', 'no-store').set('X-Robots-Tag', 'noindex').sendFile(path.join(__dirname, '..', 'public', 'explore', 'trip.html')));
 app.get('/explore/admin/trip', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'trip.html')));
 app.get('/explore/admin/compare', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'compare.html')));
 app.get('/explore/admin', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, '..', 'public', 'explore', 'admin.html')));

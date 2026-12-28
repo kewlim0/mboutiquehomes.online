@@ -24,22 +24,29 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 .mapw{position:relative;width:100%;height:100%;border-radius:calc(18*var(--u));overflow:hidden;border:calc(2.5*var(--u)) solid #fff;box-shadow:0 calc(3*var(--u)) calc(12*var(--u)) rgba(80,60,20,.18)}
 #map{position:absolute;inset:0}
 .maplibregl-ctrl-attrib{font-size:calc(8*var(--u))!important;background:rgba(255,255,255,.6)!important}
-/* markers */
-.pin{display:flex;flex-direction:column;align-items:center}
-.pin b{display:flex;align-items:center;gap:calc(3*var(--u));color:#fff;font-weight:900;font-size:calc(10.5*var(--u));line-height:1.2;padding:calc(2*var(--u)) calc(6*var(--u)) calc(2*var(--u)) calc(4*var(--u));border-radius:calc(7*var(--u));box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.22);white-space:nowrap;border:calc(1.5*var(--u)) solid #fff;background:var(--pc)}
-.pin b svg{width:calc(12*var(--u));height:calc(12*var(--u))}
-.pin u{width:0;height:0;border:calc(5*var(--u)) solid transparent;border-top-color:var(--pc);border-bottom:0;margin-top:-1px}
-.pin i{width:calc(10*var(--u));height:calc(10*var(--u));border-radius:50%;background:var(--pc);border:calc(2.5*var(--u)) solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);margin-top:calc(2*var(--u))}
-.dest{position:relative;width:calc(10*var(--u));height:calc(10*var(--u))}
-.dest i{position:absolute;inset:0;border-radius:50%;background:var(--red);border:calc(2.5*var(--u)) solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.dest b{position:absolute;left:50%;top:calc(12*var(--u));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;font-size:calc(8.5*var(--u));line-height:1.25;padding:calc(1.5*var(--u)) calc(5*var(--u));border-radius:calc(5*var(--u));white-space:nowrap;border:calc(1.5*var(--u)) solid #fff;box-shadow:0 calc(1.5*var(--u)) calc(4*var(--u)) rgba(0,0,0,.25)}
-.dest svg{position:absolute;left:50%;bottom:calc(8*var(--u));transform:translateX(-50%);width:calc(18*var(--u));height:calc(25*var(--u))}
+/* the overlay over the map: dots, tags with a short line to their dot, the note. Placed once, where they touch no route */
+#ov{position:absolute;inset:0;pointer-events:none;z-index:2}
+#ov svg.lk{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hd,.dd{position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:calc(2.5*var(--u)) solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.hd{width:calc(11*var(--u));height:calc(11*var(--u));background:var(--pc)}
+.dd{width:calc(11*var(--u));height:calc(11*var(--u));background:var(--red)}
+.tw{position:absolute;width:calc(18*var(--u));height:calc(25*var(--u));transform:translate(-50%,-100%)}
+.lab{position:absolute;left:0;top:0;color:#fff;background:var(--pc);border:calc(1.5*var(--u)) solid #fff;border-radius:calc(7*var(--u));box-shadow:0 calc(2*var(--u)) calc(5*var(--u)) rgba(0,0,0,.22);padding:calc(2.5*var(--u)) calc(6*var(--u)) calc(3*var(--u));white-space:nowrap;line-height:1.2}
+.lab b{display:flex;align-items:center;gap:calc(3*var(--u));font-weight:900;font-size:calc(10.5*var(--u))}
+.lab b svg{width:calc(12*var(--u));height:calc(12*var(--u))}
+.lab span{display:block;font-weight:700;font-size:calc(8.5*var(--u));font-variant-numeric:tabular-nums;opacity:.95;margin-top:calc(1*var(--u))}
+.lab.dl{--pc:var(--ink);padding:calc(1.5*var(--u)) calc(5*var(--u));border-radius:calc(5*var(--u))}
+.lab.dl b{font-size:calc(8.5*var(--u))}
+.note{position:absolute;left:calc(6*var(--u));top:calc(6*var(--u));font-size:calc(7.5*var(--u));font-weight:700;color:#5d574b;background:rgba(255,255,255,.8);border-radius:calc(4*var(--u));padding:calc(1.5*var(--u)) calc(4*var(--u));line-height:1.3;white-space:nowrap}
 .car{width:calc(22*var(--u));height:calc(22*var(--u));border-radius:50%;display:grid;place-items:center;border:calc(2*var(--u)) solid #fff;box-shadow:0 calc(2*var(--u)) calc(6*var(--u)) rgba(0,0,0,.3);opacity:0}
 .car svg{width:calc(13*var(--u));height:calc(13*var(--u))}
 /* controls (not in a recording) */
 .ctl{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:5}
 .ctl button,.ctl a{border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.rec .ctl,.rec .topb{display:none}
+.rec .ctl,.rec .topb,.pub .topb,.pub .adm{display:none}
+.ctl{flex-wrap:wrap;justify-content:flex-end;left:12px}
+.ctl .dl{background:var(--ink);color:#fff}
+.toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(42,38,32,.92);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
 .topb{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;align-items:flex-start}
 .ps{position:relative;flex:1;min-width:0}
 .ps input{width:100%;height:36px;border:1.5px solid transparent;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0 14px 0 34px;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);outline:0;-webkit-appearance:none}
@@ -66,9 +73,10 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 </style>
 </head>
 <body>
-<div class="fr" id="fr"><div class="mapw"><div id="map"></div></div></div>
+<div class="fr" id="fr"><div class="mapw"><div id="map"></div><div id="ov"></div></div></div>
 <div class="topb" id="topb"><a class="exit" href="/admin/compare" data-back>‹ 返回</a><div class="ps" id="ps"></div></div>
-<div class="ctl"><a href="/admin/trip" id="other">换一组</a><button type="button" id="again">重播 ↻</button><button type="button" id="mk">做成 MP4</button></div>
+<div class="ctl"><a href="/admin/trip" id="other" class="adm">换一组</a><button type="button" id="again">重播 ↻</button><button type="button" id="share">分享</button><button type="button" id="mk" class="adm">先录影</button><a id="dl" class="dl" hidden download>下载视频</a></div>
+<div class="toast" id="toast"></div>
 <div class="pick" id="pick"></div>
 <div class="err" id="err"></div>
 <script>
@@ -156,28 +164,130 @@ async function makeMap() {
   await new Promise(r => map.on('load', r));
   const end = [D.to.end[1], D.to.end[0]];
   P = D.homes.map(h => { const l = h.car || h.foot; return path([[h.lng, h.lat], ...(l ? l.line : []), end]); });
-  const all = P.flatMap(p => p.coords), b = new maplibregl.LngLatBounds(); all.forEach(c => b.extend(c));
-  const w = $('map').clientWidth, pad = Math.round(w * .13), u = w / 336;
-  // the place: its landmark above the dot, a small name under it
-  const de = document.createElement('div'); de.className = 'dest';
-  de.innerHTML = (/双子塔/.test(D.to.name) ? ICON.towers : '') + `<i></i><b>${esc(shortPlace(D.to.name))}</b>`;
-  new maplibregl.Marker({ element: de, anchor: 'center' }).setLngLat([D.to.lng, D.to.lat]).addTo(map);
-  // room for that name (half its width each side, and under the place), and for the homes' tags above them
-  const side = Math.round(de.querySelector('b').offsetWidth / 2 + 8 * u);
-  map.fitBounds(b, { padding: { top: pad + Math.round(w * .1), bottom: pad + Math.round(10 * u), left: Math.max(pad, side), right: Math.max(pad, side) }, duration: 0, maxZoom: 15.5 });
+  const all = P.flatMap(p => p.coords), b = new maplibregl.LngLatBounds(); all.forEach(c => b.extend(c)); b.extend([D.to.lng, D.to.lat]);
+  const w = $('map').clientWidth, pad = Math.round(w * .14), u = w / 336;
+  map.fitBounds(b, { padding: pad, duration: 0, maxZoom: 15.5 });
   const lay = { 'line-cap': 'round', 'line-join': 'round' };
   D.homes.forEach((h, i) => {
     const css = h.col;
     map.addSource('r' + i, { type: 'geojson', data: line(P[i].at(0).line) });
     map.addLayer({ id: 'c' + i, type: 'line', source: 'r' + i, layout: lay, paint: { 'line-color': '#fff', 'line-width': 8 * u, 'line-offset': (i ? 2.2 : -2.2) * u } });
     map.addLayer({ id: 'l' + i, type: 'line', source: 'r' + i, layout: lay, paint: { 'line-color': css, 'line-width': 4.6 * u, 'line-offset': (i ? 2.2 : -2.2) * u } });
-    const el = document.createElement('div'); el.className = 'pin'; el.style.setProperty('--pc', css); el.innerHTML = `<b>${h.kind === '地屋' ? ICON.house : ICON.tower}${esc(h.lab)}</b><u></u><i></i>`;
-    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, Math.round(7.5 * u)] }).setLngLat([h.lng, h.lat]).addTo(map);
     // maplibre sets the opacity of a marker's own element, so the fading is done on the one inside
     const c = document.createElement('div'); c.innerHTML = `<div class="car" style="background:${css};color:#fff">${ICON.car}</div>`;
     carM[i] = new maplibregl.Marker({ element: c }).setLngLat([h.lng, h.lat]).addTo(map);
   });
+  overlay();
   await idle();
+}
+
+/* ---- the numbers on a tag: 1.2 公里 · 约 5 分钟 (under 1 km in 米, never under 约 1 分钟) ---- */
+const dist = m => m < 1000 ? Math.round(m / 10) * 10 + ' 米' : (Math.round(m / 100) / 10).toFixed(1) + ' 公里';
+const mins = s => '约 ' + Math.max(1, Math.round(s / 60)) + ' 分钟';
+const nums = (h, g) => h.car ? dist(h.car.m * g) + ' · ' + mins(h.car.s * g) : '';
+
+/* ---- the overlay: each tag goes where it touches no route, no other tag, no dot, not the edge, not the notes.
+   Tried in 8 places around its dot (above first), a little further each round; none free: the map steps out a little and all is tried again.
+   Done once, before the drive: the tags never move after. ---- */
+let LAB = [];
+function overlay() {
+  const ov = $('ov'), W = $('map').clientWidth, H = $('map').clientHeight, u = W / 336;
+  const approx = D.homes.filter(h => !h.exact && !h.given);
+  ov.innerHTML = `<svg class="lk"></svg><div class="note">没算塞车${approx.length ? ' · ' + (approx.length > 1 ? '两套' : approx[0].lab) + '位置为大概' : ''}</div>`;
+  const tags = [];
+  const de = document.createElement('div'); de.className = 'lab dl'; de.innerHTML = `<b>${esc(shortPlace(D.to.name))}</b>`; ov.appendChild(de);
+  tags.push({ el: de, at: () => [D.to.lng, D.to.lat], pref: ['s', 'e', 'w', 'se', 'sw', 'n', 'ne', 'nw'] });
+  D.homes.forEach((h, i) => {
+    const el = document.createElement('div'); el.className = 'lab'; el.style.setProperty('--pc', h.col);
+    el.innerHTML = `<b>${h.kind === '地屋' ? ICON.house : ICON.tower}${esc(h.lab)}</b>${h.car ? `<span>${nums(h, 1)}</span>` : ''}`;
+    ov.appendChild(el);
+    // the widest the counting numbers get, so the tag keeps one size while they run
+    if (h.car) { const sp = el.querySelector('span'), fin = sp.textContent; let wmax = el.offsetWidth; for (const g of [.999 * Math.min(1, 999 / h.car.m), .5]) { sp.textContent = nums(h, g); wmax = Math.max(wmax, el.offsetWidth); } sp.textContent = fin; el.style.width = wmax + 'px'; }
+    tags.push({ el, at: () => [h.lng, h.lat], pref: ['n', 'ne', 'nw', 'e', 'w', 'se', 'sw', 's'], home: i });
+  });
+  for (const t of tags) { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; }
+  const tw = /双子塔/.test(D.to.name);
+  let best = null;
+  for (let round = 0; round < 6; round++) {
+    const r = place(tags, W, H, u, tw);
+    if (!best || r.bad < best.bad) best = r;
+    if (!r.bad) break;
+    map.jumpTo({ zoom: map.getZoom() - .3 });   // no room: the map steps out a little
+  }
+  if (best.bad) { map.jumpTo({ zoom: best.zoom }); }
+  draw(best, tags, u, tw);
+  window.TRIP.layout = { bad: best.bad, zoom: +map.getZoom().toFixed(2) };
+  LAB = D.homes.map((h, i) => tags.find(t => t.home === i).el.querySelector('span'));
+}
+const DIRS = { n: [0, -1], s: [0, 1], e: [1, 0], w: [-1, 0], ne: [1, -1], nw: [-1, -1], se: [1, 1], sw: [-1, 1] };
+function place(tags, W, H, u, tw) {
+  const pr = ll => { const q = map.project(ll); return { x: q.x, y: q.y }; };
+  const segs = []; P.forEach(p => { const q = p.coords.map(pr); for (let i = 1; i < q.length; i++) segs.push([q[i - 1], q[i]]); });
+  const dots = [pr([D.to.lng, D.to.lat]), ...D.homes.map(h => pr([h.lng, h.lat]))];
+  const mr = $('map').getBoundingClientRect(), box = el => { const r = el.getBoundingClientRect(); return { l: r.left - mr.left, t: r.top - mr.top, r: r.right - mr.left, b: r.bottom - mr.top }; };
+  const fixed = [box($('ov').querySelector('.note'))];
+  const at = $('map').querySelector('.maplibregl-ctrl-bottom-right'); if (at) fixed.push(box(at));
+  if (tw) fixed.push({ l: dots[0].x - 9 * u, r: dots[0].x + 9 * u, t: dots[0].y - 31 * u, b: dots[0].y });   // the towers above the place
+  const ROUTE = 6.5 * u, DOT = 8 * u, GAP = 3 * u, EDGE = 5 * u;
+  const out = [], placed = [];
+  let bad = 0; const why = [];
+  for (const t of tags) {
+    const o = pr(t.at());
+    let pick = null, worst = null;
+    for (const g of [9, 15, 23, 33, 45, 60].map(v => v * u)) {
+      for (const k of t.pref) {
+        const [dx, dy] = DIRS[k];
+        const cx = o.x + dx * (g + t.w / 2), cy = o.y + dy * (g + t.h / 2);
+        const R = { l: cx - t.w / 2, r: cx + t.w / 2, t: cy - t.h / 2, b: cy + t.h / 2 };
+        const c = cost(R, o, segs, dots, fixed, placed, W, H, ROUTE, DOT, GAP, EDGE, u);
+        if (!c) { pick = R; break; }
+        if (!worst || c < worst.c) worst = { R, c };
+      }
+      if (pick) break;
+    }
+    if (!pick) { bad += worst.c; pick = worst.R; why.push((t.home == null ? 'dest' : 'h' + t.home) + ':' + worst.c); }
+    placed.push(pick); out.push({ R: pick, o });
+  }
+  return { bad, why, zoom: map.getZoom(), out, dots };
+}
+// how much a tag at rect R is in the way (0 = free)
+function cost(R, o, segs, dots, fixed, placed, W, H, ROUTE, DOT, GAP, EDGE, u) {
+  let c = 0;
+  if (R.l < EDGE || R.t < EDGE || R.r > W - EDGE || R.b > H - EDGE) c += 100;
+  for (const f of fixed.concat(placed)) if (R.l < f.r + GAP && R.r > f.l - GAP && R.t < f.b + GAP && R.b > f.t - GAP) c += 50;
+  for (const d of dots) if ((d.x !== o.x || d.y !== o.y) && dRect(d, R) < DOT) c += 40;
+  if (dRect(o, R) < 7 * u) c += 40;   // its own dot: close, not under it
+  for (const [a, b] of segs) if (dSegRect(a, b, R) < ROUTE) c += 10;
+  // the short line from the dot to the tag: not across a route either (from just outside the dot)
+  const e = nearest(o, R), L = Math.hypot(e.x - o.x, e.y - o.y);
+  if (L > 9 * u) { const s0 = { x: o.x + (e.x - o.x) * 9 * u / L, y: o.y + (e.y - o.y) * 9 * u / L }; for (const [a, b] of segs) if (segSeg(s0, e, a, b)) { c += 5; break; } }
+  return c;
+}
+const nearest = (p, R) => ({ x: Math.max(R.l, Math.min(p.x, R.r)), y: Math.max(R.t, Math.min(p.y, R.b)) });
+const dRect = (p, R) => Math.hypot(Math.max(R.l - p.x, 0, p.x - R.r), Math.max(R.t - p.y, 0, p.y - R.b));
+function dPtSeg(p, a, b) { const vx = b.x - a.x, vy = b.y - a.y, l = vx * vx + vy * vy; let k = l ? ((p.x - a.x) * vx + (p.y - a.y) * vy) / l : 0; k = Math.max(0, Math.min(1, k)); return Math.hypot(p.x - a.x - k * vx, p.y - a.y - k * vy); }
+const ccw = (a, b, c) => (c.y - a.y) * (b.x - a.x) - (b.y - a.y) * (c.x - a.x);
+const segSeg = (a, b, c, d) => (ccw(a, c, d) > 0) !== (ccw(b, c, d) > 0) && (ccw(a, b, c) > 0) !== (ccw(a, b, d) > 0);
+function dSegRect(a, b, R) {
+  const inR = p => p.x >= R.l && p.x <= R.r && p.y >= R.t && p.y <= R.b;
+  if (inR(a) || inR(b)) return 0;
+  const C = [{ x: R.l, y: R.t }, { x: R.r, y: R.t }, { x: R.r, y: R.b }, { x: R.l, y: R.b }];
+  for (let i = 0; i < 4; i++) if (segSeg(a, b, C[i], C[(i + 1) % 4])) return 0;
+  return Math.min(dRect(a, R), dRect(b, R), ...C.map(q => dPtSeg(q, a, b)));
+}
+function draw(r, tags, u, tw) {
+  const ov = $('ov'), svg = ov.querySelector('svg.lk'); let lines = '';
+  tags.forEach((t, i) => {
+    const { R, o } = r.out[i];
+    t.el.style.transform = `translate(${R.l}px,${R.t}px)`;
+    const e = nearest(o, R), col = t.home == null ? '#2a2620' : D.homes[t.home].col;
+    lines += `<line x1="${o.x}" y1="${o.y}" x2="${e.x}" y2="${e.y}" stroke="#fff" stroke-width="${3.6 * u}" stroke-linecap="round"/><line x1="${o.x}" y1="${o.y}" x2="${e.x}" y2="${e.y}" stroke="${col}" stroke-width="${1.6 * u}" stroke-linecap="round"/>`;
+  });
+  svg.innerHTML = lines;
+  const add = (cls, p, css) => { const d = document.createElement('div'); d.className = cls; d.style.left = p.x + 'px'; d.style.top = p.y + 'px'; if (css) d.style.setProperty('--pc', css); ov.appendChild(d); return d; };
+  if (tw) add('tw', { x: r.dots[0].x, y: r.dots[0].y - 4 * u }).innerHTML = ICON.towers;
+  add('dd', r.dots[0]);
+  D.homes.forEach((h, i) => add('hd', r.dots[i + 1], h.col));
 }
 const line = c => ({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } }] });
 const idle = () => new Promise(r => { if (map.loaded() && !map.isMoving() && map.areTilesLoaded()) return requestAnimationFrame(() => requestAnimationFrame(r)); let done = false; const ok = () => { if (!done) { done = true; r(); } }; map.once('idle', ok); setTimeout(ok, 4000); });
@@ -191,6 +301,7 @@ function render(t) {
   D.homes.forEach((h, i) => {
     const ta = arrive(i), f = Math.min(1, Math.max(0, (t - T.drive[0]) / (ta - T.drive[0]))), g = f * f * (3 - 2 * f), part = P[i].at(g);   // gentle start and stop
     const src = map.getSource('r' + i); if (src) src.setData(line(part.line));
+    if (LAB[i]) LAB[i].textContent = nums(h, g);
     carM[i].setLngLat(part.tip); carM[i].getElement().firstChild.style.opacity = t < T.drive[0] ? span(t, T.drive[0] - .3, T.drive[0]) : t <= ta ? 1 : 1 - span(t, ta, ta + .5);
   });
 }
@@ -235,42 +346,69 @@ async function chooser() {
   let places = [], ms = [];
   try { [places, ms] = await Promise.all([api('/api/explore/places').then(d => d.places), api('/api/explore/admin/duel/matches').then(d => d.matches)]); }
   catch (e) { pk.innerHTML = '<h2>路程对比</h2><p class="tip">' + (e.status === 401 ? '请先 <a href="/admin">登录后台</a>，再回来这一页。' : '读取失败，请重试。') + '</p>'; return; }
-  let to = (places.find(p => /双子塔/.test(p[1])) || places[0] || [])[1] || '双子塔';
+  let to = (places.find(p => p[1] === lastTo()) || places.find(p => /双子塔/.test(p[1])) || places[0] || [])[1] || '双子塔';
   ms = Array.isArray(ms) ? ms : [];
   pk.innerHTML = `<h2>路程对比</h2><label>去哪里</label><div class="ps" id="pto"></div>
 <label>哪两套（配对记录）</label>${ms.length ? ms.map((m, i) => { const a = m.house || {}, b = m.condo || {}; return m.gone ? '' : `<button class="m" data-i="${i}"><b>${esc(a.project)}</b> ${wan(a.price || 0)} <span>vs</span><b>${esc(b.project)}</b> ${wan(b.price || 0)}</button>`; }).join('') : '<p class="tip">还没有配对记录。先去 <a href="/admin/compare">每日对比</a> 配一组。</p>'}`;
   pk.onclick = e => { const b = e.target.closest('.m'); if (!b) return; const m = ms[b.dataset.i], a = m.house, c = m.condo;
     location.href = '/admin/trip?' + new URLSearchParams({ a: a.id, b: c.id, to }); };
-  placeSearch($('pto'), sortPlaces(places), to, v => { to = v; });
+  placeSearch($('pto'), sortPlaces(places), to, v => { to = v; keepTo(v); });
 }
 
+// the place: the one in the link, else the one chosen last time on this phone, else 双子塔
+const LAST = 'tripTo';
+const lastTo = () => { try { return localStorage.getItem(LAST) || ''; } catch (e) { return ''; } };
+const keepTo = v => { try { localStorage.setItem(LAST, v); } catch (e) {} };
+let toastT = 0;
+const toast = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1800); };
+const PUB = /\/route$/.test(location.pathname);
+if (PUB) document.body.classList.add('pub');
+
 async function main() {
-  if (!Q.get('a') || !Q.get('b')) return chooser();
+  if (!PUB && (!Q.get('a') || !Q.get('b'))) return chooser();
   $('other').href = '/admin/trip';
+  const to = Q.get('to') || (PUB ? '' : lastTo()) || '双子塔';
+  const q = { a: Q.get('a'), b: Q.get('b'), to, ...(Q.get('apos') ? { apos: Q.get('apos') } : {}), ...(Q.get('bpos') ? { bpos: Q.get('bpos') } : {}) };
   let T0;
-  try { setup(T0 = await api('/api/explore/admin/trip?' + new URLSearchParams({ a: Q.get('a'), b: Q.get('b'), to: Q.get('to') || '双子塔', ...(Q.get('apos') ? { apos: Q.get('apos') } : {}), ...(Q.get('bpos') ? { bpos: Q.get('bpos') } : {}) }))); }
-  catch (e) { if (e.status === 401 && !window.TRIP_KEY) { location.href = '/admin'; return; } $('err').style.display = 'block'; $('err').textContent = '读取失败：' + e.message; throw e; }
+  try { setup(T0 = await api((PUB ? '/api/explore/share?' : '/api/explore/admin/trip?') + new URLSearchParams(q))); }
+  catch (e) {
+    if (!PUB && e.status === 401 && !window.TRIP_KEY) { location.href = '/admin'; return; }
+    $('err').style.display = 'block'; $('err').textContent = PUB ? '这个链接打不开，请向分享的人要新的链接。' : '读取失败：' + e.message; throw e;
+  }
+  // the link always says which two and where, so it can be kept or shared as it is
+  const link = new URLSearchParams({ a: q.a, b: q.b, to: T0.to.name }); if (q.apos) link.set('apos', q.apos); if (q.bpos) link.set('bpos', q.bpos);
+  if (!PUB && !REC && Q.get('to') !== T0.to.name) { const u = new URLSearchParams(location.search); u.set('to', T0.to.name); history.replaceState(history.state, '', location.pathname + '?' + u); }
   await document.fonts.ready; await makeMap(); render(0);
   if (REC) return;
-  api('/api/explore/places').then(d => placeSearch($('ps'), sortPlaces(d.places), T0.to.name, v => { const u = new URLSearchParams(location.search); u.set('to', v); location.replace('/admin/trip?' + u); })).catch(() => {});
+  if (!PUB) api('/api/explore/places').then(d => placeSearch($('ps'), sortPlaces(d.places), T0.to.name, v => { keepTo(v); const u = new URLSearchParams(location.search); u.set('to', v); location.replace('/admin/trip?' + u); })).catch(() => {});
+  const shareUrl = location.origin + '/route?' + link, videoUrl = '/api/explore/share/video?' + link;
+  const hasVideo = v => { $('dl').hidden = !v; $('dl').href = v ? videoUrl : ''; $('mk').textContent = v ? '重新录影' : '先录影'; };
+  hasVideo(!!T0.video);
   let stop = play();
   $('again').onclick = () => { stop(); document.body.dataset.done = ''; render(0); stop = play(); };
-  // the server records it (about 3 minutes) and hands over the MP4
+  // 分享: the phone's own share sheet, else the link is copied. The admin's link is opened for everyone at the same time.
+  $('share').onclick = async () => {
+    if (!PUB) fetch('/api/explore/admin/trip/share', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(window.TRIP_KEY ? { 'X-Trip-Key': window.TRIP_KEY } : {}) }, credentials: 'same-origin', keepalive: true, body: JSON.stringify(q) }).catch(() => {});
+    const title = '地屋 vs 大平层：去' + shortPlace(T0.to.name) + '要多久';
+    if (navigator.share) { try { await navigator.share({ title, url: shareUrl }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(shareUrl); toast('链接已复制'); } catch (e) { prompt('复制这个链接', shareUrl); }
+  };
+  // 录影: the server records it (about 3 minutes) and keeps it for the link; then 下载视频 shows
   $('mk').onclick = async () => {
     const b = $('mk'); if (b.disabled) return; b.disabled = true; b.textContent = '准备中…';
     try {
-      const body = { a: Q.get('a'), b: Q.get('b'), to: Q.get('to') || '双子塔', shape: Q.get('shape') || '1:1' };
-      for (const k of ['apos', 'bpos', 'bg']) if (Q.get(k)) body[k] = Q.get(k);
-      const r = await fetch('/api/explore/admin/trip/video', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json();
+      const body = { ...q, to: T0.to.name, shape: Q.get('shape') || '1:1' };
+      if (Q.get('bg')) body.bg = Q.get('bg');
+      const r = await fetch('/api/explore/admin/trip/video', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(window.TRIP_KEY ? { 'X-Trip-Key': window.TRIP_KEY } : {}) }, body: JSON.stringify(body) }), d = await r.json();
       if (!r.ok) throw new Error(d.error === 'busy' ? '正在录别的，等一下再试' : d.error || r.status);
       for (;;) {
         await new Promise(ok => setTimeout(ok, 3000));
-        const s = await api('/api/explore/admin/trip/video/' + d.job);
-        if (s.state === 'done') { location.href = '/api/explore/admin/trip/video/' + d.job + '?file'; b.textContent = '做成 MP4'; break; }
-        if (s.state === 'fail') throw new Error(s.error || '录影失败');
-        b.textContent = s.state === 'queued' ? '排队中…' : '录影 ' + s.progress + '%';
+        const st = await api('/api/explore/admin/trip/video/' + d.job);
+        if (st.state === 'done') { hasVideo(true); toast('录好了，可以下载'); break; }
+        if (st.state === 'fail') throw new Error(st.error || '录影失败');
+        b.textContent = st.state === 'queued' ? '排队中…' : '录影 ' + st.progress + '%';
       }
-    } catch (e) { b.textContent = '做成 MP4'; $('err').style.display = 'block'; $('err').textContent = e.message; setTimeout(() => { $('err').style.display = ''; }, 4000); }
+    } catch (e) { hasVideo(!$('dl').hidden); $('err').style.display = 'block'; $('err').textContent = e.message; setTimeout(() => { $('err').style.display = ''; }, 4000); }
     b.disabled = false;
   };
 }

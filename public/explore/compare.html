@@ -397,7 +397,7 @@ ${R.map(r => `<tr><td>${r[0]}</td><td class="${r[3] === 'h' ? 'w' : ''}">${r[1]}
 <div><b>地屋</b><ul><li>有自己的地和院子</li><li>隐私高，可以装修扩建</li><li>没有大楼管理费</li><li>保安、维修、清洁要自己处理</li><li>长期升值多靠土地</li></ul></div>
 <div><b>大平层</b><ul><li>有保安、泳池、健身房</li><li>每月要付管理费</li><li>锁门就能出国</li><li>视野好，出租比较容易</li><li>不能自己扩建</li></ul></div></div></div>
 <div class="card"><h3>还要跟中介确认</h3><ol class="chk"><li>地契：永久（Freehold）还是租赁（Leasehold），剩多少年</li><li>地屋的面积是建筑面积还是土地面积</li><li>大平层每月管理费多少</li><li>外国人能不能买，最低价门槛（吉隆坡和雪兰莪不同）</li><li>房子现在有没有人住或出租</li></ol></div>
-<div class="btns"><button type="button" id="copyTx">复制全部对比</button><button type="button" class="pri" id="cmpDone">继续滑</button><a class="trip" href="/admin/trip?${new URLSearchParams({ a: h.id, b: c.id, to: 'KLCC 双子塔' })}">看路线动画（开车去双子塔）›</a></div>`;
+<div class="btns"><button type="button" id="copyTx">复制全部对比</button><button type="button" class="pri" id="cmpDone">继续滑</button><a class="trip" href="/admin/trip?${new URLSearchParams({ a: h.id, b: c.id })}">看路线动画 ›</a></div>`;
   $('copyTx').onclick = () => copyText(h, c, R);
   $('cmpDone').onclick = closePanels;
   $('cmp').querySelector('.pbody').scrollTop = 0;
