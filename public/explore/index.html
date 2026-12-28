@@ -312,9 +312,13 @@ body.com .nocom,body.com .card .bd{display:none!important}
 .mpop{cursor:pointer;-webkit-tap-highlight-color:transparent;position:fixed;right:10px;z-index:71;width:min(300px,calc(100vw - 20px));background:#fff;border-radius:20px;box-shadow:0 14px 40px rgba(20,20,30,.22),0 0 0 1px rgba(20,20,30,.05);overflow:hidden;opacity:0;transform:translateY(8px) scale(.94);transform-origin:85% 100%;pointer-events:none;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.9,.3,1.15)}
 body.popon .mpop{opacity:1;transform:none;pointer-events:auto}
 .mpop .mph{display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:13.5px;font-weight:700;color:#1f2329}.mpop .mph svg{width:18px;height:18px;fill:none;stroke:#1f2329;stroke-width:1.9;stroke-linejoin:round}.mpop .mph i{width:1px;height:13px;background:#c9ccd3}
-.mpop .pm{position:relative;display:block;width:100%;height:146px;background:#eceee9;overflow:hidden;cursor:pointer}
-.mpop .pm .mlm{position:absolute;inset:0}.mpop .pm .maplibregl-canvas{outline:none}
-.mpop .pm:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:220% 100%;animation:mpsh 1.3s linear infinite;transition:opacity .3s}.mpop .pm.ok:after{opacity:0;animation:none}
+.mpop .pm{position:relative;display:block;width:100%;height:146px;background:linear-gradient(100deg,#ebe6d9 30%,#f8f5ec 50%,#ebe6d9 70%);background-size:200% 100%;animation:shim 1.6s linear infinite;overflow:hidden;cursor:pointer}.mpop .pm.ok{animation:none;background:#eceee9}
+.mpop .pm .mlm{position:absolute;inset:0;opacity:0;transition:opacity .4s ease}.mpop .pm.ok .mlm{opacity:1}
+/* the map window, until its map has been drawn: shimmering roads and the pin, then the map fades in */
+.mpop .psk{position:absolute;inset:0;transition:opacity .4s ease}.mpop .pm.ok .psk{opacity:0}
+.mpop .psk i{position:absolute;height:9px;border-radius:5px;background:rgba(255,255,255,.55)}
+.mpop .psk i:nth-child(1){left:-10%;right:-10%;top:34%;transform:rotate(-9deg)}.mpop .psk i:nth-child(2){left:-10%;right:-10%;top:72%;transform:rotate(4deg)}.mpop .psk i:nth-child(3){width:9px;height:auto;top:-10%;bottom:-10%;left:30%;transform:rotate(12deg)}
+.mpop .psk b{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-24px 0 0 -11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#d9d0bb}.mpop .pm .maplibregl-canvas{outline:none}
 @keyframes mpsh{from{background-position:120% 0}to{background-position:-120% 0}}
 .mpop .pb{padding:12px 14px 10px}
 .mpop .pn{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:#1f2329}.mpop .pn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1040,7 +1044,7 @@ async function mapPop(x, card) {
   const walk = st && st.km * 1.25 * 1000 / 80;      // straight line plus a quarter for the streets, at 80 m a minute
   const l1 = st ? (walk <= 20 ? `步行约 ${Math.max(1, Math.round(walk))} 分钟至 ${esc(shortN(st.p))}` : `距 ${esc(shortN(st.p))} 约 ${kmTxt(st.km)}`) : '';
   const l2 = mk ? (mk.km < .7 ? `紧邻 ${esc(shortN(mk.p))}` : `距 ${esc(shortN(mk.p))} 约 ${kmTxt(mk.km)}`) : '';
-  w.innerHTML = `<div class="mph">${ICON_MAP}地图看房<i></i>在地图上看房</div><button class="pm" type="button" id="mpMap" aria-label="进入地图看房"><div class="mlm"></div></button>
+  w.innerHTML = `<div class="mph">${ICON_MAP}地图看房<i></i>在地图上看房</div><button class="pm" type="button" id="mpMap" aria-label="进入地图看房"><div class="psk"><i></i><i></i><i></i><b></b></div><div class="mlm"></div></button>
 <div class="pb"><div class="pn"><span>${esc(x.project)}</span><i></i></div>${l1 ? `<div class="pl">${ICON_WALK}${l1}</div>` : ''}${l2 ? `<div class="pl">${ICON_BLDG}${l2}</div>` : ''}
 <button class="go" type="button" id="mpGo">进入地图看房</button><button class="all" type="button" id="mpAll">查看全景地图</button></div>`;
   const go = zoom => { closePop(); peek = { opened: !$('mapView').classList.contains('on'), at: x }; document.body.classList.add('peek'); openMap({ focus: x, zoom }); };
@@ -1052,10 +1056,11 @@ async function mapPop(x, card) {
   requestAnimationFrame(() => document.body.classList.add('popon'));
   if (!window.maplibregl) return;
   const STYLE = await styleP, pm = $('mpMap'); if (!pm || popFor !== x) return;
-  const m = pm._m = new maplibregl.Map({ container: pm.firstChild, style: STYLE, center: [x.lng, x.lat], zoom: 15.2, interactive: false, attributionControl: false, fadeDuration: 0 });
+  const m = pm._m = new maplibregl.Map({ container: pm.querySelector('.mlm'), style: STYLE, center: [x.lng, x.lat], zoom: 15.2, interactive: false, attributionControl: false, fadeDuration: 0 });
   const mark = (html, cls, at, anchor) => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; new maplibregl.Marker({ element: el, anchor: anchor || 'center' }).setLngLat(at).addTo(m); };
+  const shown = () => pm.classList.add('ok');      // once the streets are drawn, not when the style has merely loaded
+  m.once('idle', shown); setTimeout(shown, 5000);
   m.on('load', () => {
-    pm.classList.add('ok');
     const b = m.getBounds(), inside = g => b.contains([g.lng, g.lat]);
     if (b.contains(TOWERS)) mark(TW_SVG, 'mpTw', TOWERS, 'bottom');
     PLACES.filter(p => p.k === 'train' && inside(p)).forEach(p => mark(PIC.train, 'mpSt', [p.lng, p.lat]));
