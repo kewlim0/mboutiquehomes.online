@@ -718,7 +718,7 @@ app.get('/explore/robots.txt', (req, res) => res.type('text/plain').set('Cache-C
   .send('User-agent: *\nAllow: /\n\nSitemap: https://malaianjiashouji.com/sitemap.xml\n'));
 app.get('/explore/sitemap.xml', (req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(explore.sitemap()));
 // /<area>/<number>: a shared listing (e.g. /mont-kiara/61f5166e05); the page opens it by itself. Old /p/<number> links move to it. The link preview names the listing and shows its first photo, linked straight to the photo site as on the page (no copy is served, no agent).
-app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights)\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
+app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong)\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
   const id = req.params[1], d = explore.item(id).item, at = d && explore.SLUG[d.area];
   if (at && at !== req.params[0]) return res.redirect(301, `/${at}/${id}`);      // the right area, also for old /p/ links
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -729,7 +729,7 @@ app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights)\/([0-9a-f]{
   if (d) {
     const rm = 'RM ' + Number(d.price).toLocaleString('en-US') + (d.kind === 'rent' ? ' /月' : '');
     const t = `${d.project} · ${d.kind === 'rent' ? '出租' : '出售'} ${rm}`, sub = [d.beds ? d.beds + ' 房' : '', d.baths ? d.baths + ' 卫' : '', d.sqft ? Number(d.sqft).toLocaleString('en-US') + ' 平方尺' : ''].filter(Boolean).join(' · ');
-    const AREA_CN = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原' };
+    const AREA_CN = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞' };
     const desc = `${d.project}（吉隆坡 ${AREA_CN[d.area] || ''}）${d.kind === 'rent' ? '出租' : '出售'} ${rm}${sub ? '，' + sub : ''}。在地图上看位置和周边房源，马来安家手记中文顾问协助看房。`;
     html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)      // each listing is its own page for search engines
       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)

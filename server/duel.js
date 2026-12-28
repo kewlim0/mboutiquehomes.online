@@ -23,7 +23,7 @@ const card = (x) => ({ id: x.id, area: x.area, project: x.project, price: x.pric
 function deck(q) {
   const day = /^\d{4}-\d{2}-\d{2}$/.test(q.day || '') ? q.day : myDay(Date.now());
   const lo = Math.max(0, parseInt(q.min, 10) || 0), hi = parseInt(q.max, 10) || Infinity;
-  const AREAS = ['klcc', 'montkiara', 'ampang', 'bukittunku', 'damansara'], area = AREAS.includes(q.area) ? q.area : '';
+  const AREAS = ['klcc', 'montkiara', 'ampang', 'bukittunku', 'damansara', 'kepong'], area = AREAS.includes(q.area) ? q.area : '';
   // a chosen area: both the house and the condo are in it
   const all = explore.get().items.filter((x) => x.kind === 'sale' && !x.com && x.photo && x.price > 0 && (!area || x.area === area));
   const houses = all.filter((x) => LANDED.test(x.type) && !/land/i.test(x.type) && bedsN(x.beds) >= 2 && x.price >= Math.max(800000, lo) && x.price <= Math.min(12e6, hi));
