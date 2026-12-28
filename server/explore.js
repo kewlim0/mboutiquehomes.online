@@ -59,7 +59,7 @@ function build() {
       beds: String(r.beds || ''), baths: String(r.baths || ''), sqft: num(r.size),
       type: String(r.type || ''), furnish: String(r.furnish || ''),
       photo: PHOTO.test(r.photo || '') ? r.photo : '',
-      photos: (Array.isArray(r.photos) ? r.photos : []).filter((u) => PHOTO.test(u)).slice(0, 5),
+      photos: (Array.isArray(r.photos) ? r.photos : []).filter((u) => PHOTO.test(u)).slice(0, 7),
       lat: inBox(r.area, g) ? g.lat : null, lng: inBox(r.area, g) ? g.lng : null, exact: !!(inBox(r.area, g) && !g.approx),
       emb: r.area === 'ampang' && inBox(r.area, g) && inPoly(g.lng, g.lat, EMB),
       seen: r.seen_at || 0,
