@@ -197,7 +197,7 @@ async function report(q) {
       const label = r.e === 'area' ? AREA[r.a] || r.a : r.b || r.a || '';
       const last = steps[steps.length - 1];
       if (last && last.e === r.e && last.l === label) continue;
-      steps.push({ e: r.e, l: label, t: Math.round((r.t - s.t0) / 1000), at: r.t });
+      steps.push({ e: r.e, l: label, t: Math.round((r.t - s.t0) / 1000), at: r.t, ...(r.e === 'listing' && /^[0-9a-f]{10}$/.test(r.a || '') ? { a: r.a } : {}) });   // a: the listing's public number, so the admin page can open it
     }
     steps.forEach((st, i) => { const nx = steps[i + 1]; st.d = Math.min(Math.round(((nx ? nx.at : s.t1) - st.at) / 1000), 3600); delete st.at; });   // seconds until the next step (or the end)
     const mine = byVisitor.get(s.v);

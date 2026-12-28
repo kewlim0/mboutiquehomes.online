@@ -720,7 +720,7 @@ app.get('/explore/sitemap.xml', (req, res) => res.type('application/xml').set('C
 // /<area>/<number>: a shared listing (e.g. /mont-kiara/61f5166e05); the page opens it by itself. Old /p/<number> links move to it. The link preview names the listing and shows its first photo, linked straight to the photo site as on the page (no copy is served, no agent).
 app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-parkcity)\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
   const id = req.params[1], d = explore.item(id).item, at = d && explore.SLUG[d.area];
-  if (at && at !== req.params[0]) return res.redirect(301, `/${at}/${id}`);      // the right area, also for old /p/ links
+  if (at && at !== req.params[0]) return res.redirect(301, `/${at}/${id}` + (req.query.dev === '1' ? '?dev=1' : ''));      // ?dev=1 (from the admin page) stays      // the right area, also for old /p/ links
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let html = await fs.promises.readFile(path.join(__dirname, '..', 'public', 'explore/index.html'), 'utf8');
   html = html.replace('<head>', '<head>\n    <base href="/">');

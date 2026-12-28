@@ -65,6 +65,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .tl li:last-child>i:after{display:none}
 .tl .w{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl .w em{font-style:normal;color:var(--mute);margin-right:5px}
+.tl .w a.lk{color:inherit;text-decoration:underline;text-decoration-color:#d4b97a;text-underline-offset:3px}
 .tl .w small{color:var(--mute);font-size:11.5px;margin-left:6px}
 .tl li.c>i:before{background:var(--wa)}
 .tl li.c .w{color:#13703b;font-weight:600}.tl li.c .w em{color:#13703b}
@@ -277,7 +278,7 @@ function visits() {
     const hit = v.steps.filter(s => CONTACT.has(s.e)).length, cut = v.steps.length > 6 && !opened.has(v.t + v.v);
     const where = [v.cc, v.ci].filter(Boolean).join(' · ') || '未知地区';
     const meta = [where, v.dv + (v.ap ? ' · ' + v.ap : ''), '来自 ' + v.src].map(esc).join(' · ');
-    const steps = v.steps.map((s, j) => `<li class="${CONTACT.has(s.e) ? 'c' : ''}${cut && j >= 5 ? ' hid' : ''}"><time>${hm(v.t + s.t * 1000)}</time><i></i><span class="w"><em>${EV[s.e] || s.e}</em>${esc(s.l)}${s.d >= 3 && !CONTACT.has(s.e) ? `<small>${secTxt(s.d)}</small>` : ''}</span></li>`).join('');
+    const steps = v.steps.map((s, j) => `<li class="${CONTACT.has(s.e) ? 'c' : ''}${cut && j >= 5 ? ' hid' : ''}"><time>${hm(v.t + s.t * 1000)}</time><i></i><span class="w"><em>${EV[s.e] || s.e}</em>${s.a ? `<a class="lk" href="/p/${esc(s.a)}?dev=1" target="_blank" rel="noopener">${esc(s.l)}</a>` : esc(s.l)}${s.d >= 3 && !CONTACT.has(s.e) ? `<small>${secTxt(s.d)}</small>` : ''}</span></li>`).join('');
     return `${head}<article class="vs${hit ? ' hit' : ''}" data-id="${v.t + v.v}">
 <div class="vt"><span class="tm">${hm(v.t)}${v.end - v.t >= 60e3 ? `<span> – ${hm(v.end)}</span>` : ''}</span>${v.nth > 1 ? `<span class="pill">第 ${v.nth} 次来</span>` : ''}${hit ? `<span class="pill g">联系了</span>` : ''}<span class="pill">${v.d ? secTxt(v.d) : '几秒'}</span></div>
 <div class="vm">${meta}</div>${steps ? `<ol class="tl">${steps}</ol>` : '<div class="vm" style="margin-top:8px">回到之前开着的网页，没有点开新画面</div>'}${cut ? `<button type="button" class="tlm">再显示 ${v.steps.length - 5} 步 ⌄</button>` : ''}</article>`;
@@ -295,7 +296,7 @@ function rank() {
   const card = (t, parts) => { const body = parts.filter(([, l]) => l && l.length).map(([sub, l, opt]) => (sub ? `<div class="sub">${sub}</div>` : '') + rowsHtml(l, opt)).join(''); if (body) out.push(`<div class="card"><h2>${t}</h2>${body}</div>`); };
   const cts = [['wa', 'WhatsApp'], ['book', '预约看房'], ['tel', '电话'], ['wechat', '微信'], ['owner', '业主登记'], ['share', '分享房源']].filter(([k]) => c[k]);
   if (cts.length) out.push(`<div class="card"><h2>联系我们 <small>访客按下的按钮</small></h2><div class="chips">${cts.map(([k, t]) => `<span>${t}<b>${nf(c[k])}</b></span>`).join('')}</div>${d.contactFrom.length ? '<div class="sub">在哪里按的</div>' + rowsHtml(d.contactFrom) : ''}</div>`);
-  card('最多人看的房源', [['', d.listings, { name: o => `<a href="/p/${esc(o.k)}" target="_blank" rel="noopener">${esc(o.name || o.k)}</a>` }]]);
+  card('最多人看的房源', [['', d.listings, { name: o => `<a href="/p/${esc(o.k)}?dev=1" target="_blank" rel="noopener">${esc(o.name || o.k)}</a>` }]]);
   card('楼盘 · 区域', [['楼盘', d.condos], ['区域', d.areas]]);
   card('搜索 · 地标', [['搜索了什么', d.searches], ['查看哪个地标附近', d.places]]);
   card('从哪里来', [['', d.sources]]);

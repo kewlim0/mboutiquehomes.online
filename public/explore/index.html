@@ -2088,6 +2088,15 @@ if (sharedId) getJson('/api/explore/item?id=' + sharedId).then(d => {
 /* ===== visit statistics, kept on our own server (server/stats.js): screens opened, buttons tapped, time looked at =====
    The browser keeps a random visitor number; a visit ends after 30 minutes without use. Nothing about the person is sent. */
 let tCur = null;            // the listing whose page was opened last
+/* developer view: a page opened from the admin page (?dev=1) sends no statistics, in this tab, until it is closed */
+const DEV = (() => {
+  try { if (new URLSearchParams(location.search).get('dev') === '1') sessionStorage.setItem('mjdev', '1'); return sessionStorage.getItem('mjdev') === '1'; } catch (e) { return false; }
+})();
+if (DEV) {
+  const b = document.createElement('div'); b.textContent = '开发者模式 · 不计入统计';
+  b.style.cssText = 'position:fixed;z-index:9999;left:8px;bottom:calc(96px + env(safe-area-inset-bottom,0px));opacity:.85;padding:3px 10px;border-radius:99px;background:rgba(35,39,47,.82);color:#fff;font:600 11px/1.4 system-ui,sans-serif;pointer-events:none';
+  document.body.appendChild(b);
+}
 const track = (() => {
   const rnd = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), ok = t => /^[0-9a-f]{16}$/.test(t || '');
   let v = '', s = '', q = [], first = true, timer = 0, seen = 0, from = document.visibilityState === 'visible' ? Date.now() : 0;
@@ -2110,7 +2119,7 @@ const track = (() => {
       fetch('/api/explore/t', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true, credentials: 'same-origin' }).catch(() => {});
     } catch (e) {}
   };
-  const add = (e, a, l, x) => { if (e !== 'hide') visit(); q.push([e, a == null ? '' : String(a), l == null ? '' : String(l), Date.now(), x]); if (q.length > 30) send(); else if (!timer) timer = setTimeout(send, 1500); };
+  const add = (e, a, l, x) => { if (DEV) return; if (e !== 'hide') visit(); q.push([e, a == null ? '' : String(a), l == null ? '' : String(l), Date.now(), x]); if (q.length > 30) send(); else if (!timer) timer = setTimeout(send, 1500); };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') { if (from) seen += Date.now() - from; from = 0; add('hide', '', '', Math.round(seen / 1000)); send(true); }
     else { from = Date.now(); add('show'); }
