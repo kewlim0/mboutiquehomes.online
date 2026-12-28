@@ -20,13 +20,14 @@ a{color:inherit}
 .top{display:flex;align-items:center;gap:8px;padding:10px 0 8px}
 .back{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;font-size:13px;color:var(--mute);text-decoration:none;white-space:nowrap}
 .top h1{margin:0;font-size:17px;line-height:1.15;flex:1;min-width:0;white-space:nowrap}.top h1 small{display:block;font-size:11px;color:var(--mute);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.undo{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}.undo:disabled{opacity:.35}
 .mbtn{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .mbtn i{font-style:normal;background:var(--gold2);color:#fff;border-radius:999px;padding:0 6px;margin-left:5px;font-size:12px}
-.bands{display:flex;gap:4px;background:#ebe5d7;border-radius:12px;padding:3px;margin-bottom:8px}
+.bands{display:flex;gap:4px;background:#ebe5d7;border-radius:12px;padding:3px;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}.bands::-webkit-scrollbar{display:none}
 .areas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px}.areas::-webkit-scrollbar{display:none}
 .areas button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:#5d574b;white-space:nowrap}
 .areas button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
-.bands button{flex:1 1 0;border:0;background:transparent;border-radius:9px;padding:6px 0;font-size:12.5px;color:#5d574b;white-space:nowrap}
+.bands button{flex:1 0 auto;padding-left:10px!important;padding-right:10px!important;border:0;background:transparent;border-radius:9px;padding:6px 0;font-size:12.5px;color:#5d574b;white-space:nowrap}
 .bands button.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 /* the two decks */
 .stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;position:relative}
@@ -135,6 +136,7 @@ a{color:inherit}
   <div class="top">
     <a class="back" href="/admin">‹ 统计</a>
     <h1>每日对比<small id="sub">地屋 vs 大平层</small></h1>
+    <button class="undo" id="undo" type="button" disabled>↶ 撤回</button>
     <button class="mbtn" id="openM" type="button">配对记录<i id="nM">0</i></button>
   </div>
   <div class="bands" id="bands"></div>
@@ -188,17 +190,18 @@ let toastT = 0;
 const toast = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 1800); };
 
 /* ---- only for the signed-in admin: otherwise to the login on /admin ---- */
-const BANDS = [['all', '全部', 0, 0], ['lo', '200万以下', 0, 2e6], ['mid', '200–400万', 2e6, 4e6], ['hi', '400万以上', 4e6, 0]];
+const BANDS = [['all', '全部', 0, 0], ['lo', '200万以下', 0, 2e6], ['mid', '200–300万', 2e6, 3e6], ['m2', '300–400万', 3e6, 4e6], ['h1', '400–500万', 4e6, 5e6], ['h2', '500–600万', 5e6, 6e6], ['h3', '600–800万', 6e6, 8e6], ['h4', '800–1000万', 8e6, 1e7], ['h5', '1000万以上', 1e7, 0]];
 const AREAS = [['', '全部区域'], ['klcc', 'KLCC'], ['montkiara', '满家乐 Mont Kiara'], ['ampang', '安邦 Ampang'], ['bukittunku', '东姑山 Bukit Tunku'], ['damansara', '白沙罗高原 Damansara']];
 let area = localStorage.getItem('duelArea') || '';
-let band = localStorage.getItem('duelBand') || 'mid', D = null, st = null, places = [], matches = [];
+let band = localStorage.getItem('duelBand') || 'mid'; if (!BANDS.some(b => b[0] === band)) band = 'mid';
+let D = null, st = null, places = [], matches = [];
 $('bands').innerHTML = BANDS.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
 $('areas').innerHTML = AREAS.map(([k, t]) => `<button type="button" data-k="${k}">${t}</button>`).join('');
 $('areas').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.k === area) return; area = b.dataset.k; localStorage.setItem('duelArea', area); load(); };
 $('bands').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.k === band) return; band = b.dataset.k; localStorage.setItem('duelBand', band); load(); };
 
 async function load() {
-  [...$('bands').children].forEach(b => b.classList.toggle('on', b.dataset.k === band));
+  [...$('bands').children].forEach(b => { b.classList.toggle('on', b.dataset.k === band); if (b.dataset.k === band) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   [...$('areas').children].forEach(b => { b.classList.toggle('on', b.dataset.k === area); if (b.dataset.k === area) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
   $('hTop').innerHTML = $('hBot').innerHTML = '<div class="cd sk"></div>';
   const [, , lo, hi] = BANDS.find(b => b[0] === band);
@@ -212,10 +215,14 @@ async function load() {
   const key = 'duel:' + D.day + ':' + band + ':' + area;
   try { st = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { st = null; }
   if (!st || typeof st.h !== 'number') st = { h: 0, c: 0, lh: false, lc: false };
+  if (!Array.isArray(st.u)) st.u = [];
   st.key = key;
   draw();
 }
-const save = () => { try { localStorage.setItem(st.key, JSON.stringify({ h: st.h, c: st.c, lh: st.lh, lc: st.lc })); } catch (e) {} };
+const save = () => { try { localStorage.setItem(st.key, JSON.stringify({ h: st.h, c: st.c, lh: st.lh, lc: st.lc, u: st.u })); } catch (e) {} };
+
+const snap = () => { st.u.push([st.h, st.c, st.lh, st.lc]); if (st.u.length > 30) st.u.shift(); };
+$('undo').onclick = () => { const u = st.u.pop(); if (!u) return; [st.h, st.c, st.lh, st.lc] = u; save(); draw(); toast('已撤回'); };
 
 /* ---- the cards ---- */
 const IC_X = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -247,6 +254,7 @@ function half(el, list, idx, kind, liked) {
   }
 }
 function draw() {
+  $('undo').disabled = !st.u.length;
   // two decks on their own: the houses on top, the condos below
   if (!D.houses.length || !D.condos.length) {
     $('vs').hidden = true;
@@ -258,6 +266,7 @@ function draw() {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
+  if (/^restart-/.test(b.dataset.act)) snap();
   if (b.dataset.act === 'restart-h') { st.h = 0; st.lh = false; }
   if (b.dataset.act === 'restart-c') { st.c = 0; st.lc = false; }
   save(); draw();
@@ -290,6 +299,7 @@ function photo(c, kind, dir) {          // a tap on the right half: the next pho
   c.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === p));
 }
 function decide(c, kind, yes) {
+  snap();
   if (yes) {
     // liked: the card springs back and stays, with a green frame
     c.classList.add('back'); c.style.transform = ''; c.querySelectorAll('.stamp').forEach(s => s.style.opacity = 0);

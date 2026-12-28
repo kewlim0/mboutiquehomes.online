@@ -38,7 +38,20 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 /* controls (not in a recording) */
 .ctl{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:5}
 .ctl button,.ctl a{border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.rec .ctl{display:none}
+.rec .ctl,.rec .topb{display:none}
+.topb{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;align-items:flex-start}
+.ps{position:relative;flex:1;min-width:0}
+.ps input{width:100%;height:36px;border:1.5px solid transparent;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0 14px 0 34px;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);outline:0;-webkit-appearance:none}
+.ps input:focus{border-color:var(--gold)}
+.ps svg{position:absolute;left:12px;top:10px;width:16px;height:16px;stroke:#8a8273;fill:none;stroke-width:2.4;stroke-linecap:round;pointer-events:none}
+.ps ul{position:absolute;left:0;right:0;top:42px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.22);max-height:55vh;overflow:auto;display:none}
+.ps.open ul{display:block}
+.ps li{padding:9px 10px;border-radius:9px;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer}
+.ps li small{display:block;font-size:11px;font-weight:500;color:#8a8273}
+.ps li:active,.ps li.hi{background:#f4ecdc}
+.ps .none{color:#8a8273;font-weight:500;cursor:default}
+.pick .ps input{height:44px;border-radius:10px;border:1px solid var(--line);box-shadow:none;background:#fff}.pick .ps svg{top:14px}.pick .ps ul{top:50px}
+.exit{flex:none;height:36px;display:flex;align-items:center;border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 /* the chooser (no pair in the link) */
 .pick{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px 14px 40px;display:none;z-index:9}
 .pick.on{display:block}
@@ -53,6 +66,7 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 </head>
 <body>
 <div class="fr" id="fr"><div class="mapw"><div id="map"></div></div></div>
+<div class="topb" id="topb"><a class="exit" href="/admin/compare">‹ 返回对比</a><div class="ps" id="ps"></div></div>
 <div class="ctl"><a href="/admin/trip" id="other">换一组</a><button type="button" id="again">重播 ↻</button><button type="button" id="mk">做成 MP4</button></div>
 <div class="pick" id="pick"></div>
 <div class="err" id="err"></div>
@@ -188,29 +202,56 @@ function play() {
   requestAnimationFrame(step); return () => { stop = true; };
 }
 
+/* ---- 去哪里: a search over the same places as the map page ---- */
+const KIND = { mark: '地标', school: '学校', mall: '商场', train: '车站', med: '医院' };
+const lowS = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+function placeSearch(el, places, value, onPick) {
+  el.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="去哪里？例如 花园国际学校"><ul></ul>';
+  const inp = el.querySelector('input'), ul = el.querySelector('ul'); inp.value = value || '';
+  let hits = [];
+  const show = () => {
+    const q = lowS(inp.value === value ? '' : inp.value);
+    hits = !q ? places : places.filter(p => lowS(p[1]).includes(q) || lowS(p[2]).includes(q));
+    hits = hits.slice(0, 40);
+    ul.innerHTML = hits.length ? hits.map((p, i) => `<li data-i="${i}">${esc(p[1])}<small>${KIND[p[0]] || ''}</small></li>`).join('') : '<li class="none">没有这个地方。现在只能选地图页上有的地点。</li>';
+    el.classList.add('open');
+  };
+  inp.addEventListener('focus', () => { inp.select(); show(); });
+  inp.addEventListener('input', show);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && hits[0] && inp.value.trim()) { e.preventDefault(); pick(hits[0]); } if (e.key === 'Escape') inp.blur(); });
+  const pick = p => { inp.value = value = p[1]; el.classList.remove('open'); inp.blur(); onPick(p[1]); };
+  ul.addEventListener('pointerdown', e => e.preventDefault());
+  ul.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) pick(hits[li.dataset.i]); });
+  inp.addEventListener('blur', () => setTimeout(() => { el.classList.remove('open'); if (!inp.value.trim()) inp.value = value || ''; }, 150));
+}
+const ORDER = ['mark', 'school', 'mall', 'train', 'med'];
+const sortPlaces = ps => ps.slice().sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
+
 /* ---- no pair in the link: choose one from 配对记录, and a place ---- */
 async function chooser() {
-  const pk = $('pick'); pk.classList.add('on'); document.body.style.overflow = 'auto';
+  const pk = $('pick'); pk.classList.add('on'); $('topb').style.display = 'none'; document.body.style.overflow = 'auto';
   pk.innerHTML = '<h2>路程对比</h2><div class="tip">读取中…</div>';
   let places = [], ms = [];
   try { [places, ms] = await Promise.all([api('/api/explore/places').then(d => d.places), api('/api/explore/admin/duel/matches').then(d => d.matches)]); }
   catch (e) { pk.innerHTML = '<h2>路程对比</h2><p class="tip">' + (e.status === 401 ? '请先 <a href="/admin">登录后台</a>，再回来这一页。' : '读取失败，请重试。') + '</p>'; return; }
-  const order = ['mark', 'school', 'mall', 'train', 'med'], NAME = { mark: '地标', school: '学校', mall: '商场', train: '车站', med: '医院' };
-  const opts = order.map(c => `<optgroup label="${NAME[c]}">` + places.filter(p => p[0] === c).map(p => `<option>${esc(p[1])}</option>`).join('') + '</optgroup>').join('');
+  let to = (places.find(p => /双子塔/.test(p[1])) || places[0] || [])[1] || '双子塔';
   ms = Array.isArray(ms) ? ms : [];
-  pk.innerHTML = `<h2>路程对比</h2><label>去哪里</label><select id="pto">${opts}</select>
+  pk.innerHTML = `<h2>路程对比</h2><label>去哪里</label><div class="ps" id="pto"></div>
 <label>哪两套（配对记录）</label>${ms.length ? ms.map((m, i) => { const a = m.house || {}, b = m.condo || {}; return m.gone ? '' : `<button class="m" data-i="${i}"><b>${esc(a.project)}</b> ${wan(a.price || 0)} <span>vs</span><b>${esc(b.project)}</b> ${wan(b.price || 0)}</button>`; }).join('') : '<p class="tip">还没有配对记录。先去 <a href="/admin/compare">每日对比</a> 配一组。</p>'}`;
   pk.onclick = e => { const b = e.target.closest('.m'); if (!b) return; const m = ms[b.dataset.i], a = m.house, c = m.condo;
-    location.href = '/admin/trip?' + new URLSearchParams({ a: a.id, b: c.id, to: $('pto').value }); };
+    location.href = '/admin/trip?' + new URLSearchParams({ a: a.id, b: c.id, to }); };
+  placeSearch($('pto'), sortPlaces(places), to, v => { to = v; });
 }
 
 async function main() {
   if (!Q.get('a') || !Q.get('b')) return chooser();
   $('other').href = '/admin/trip';
-  try { setup(await api('/api/explore/admin/trip?' + new URLSearchParams({ a: Q.get('a'), b: Q.get('b'), to: Q.get('to') || '双子塔', ...(Q.get('apos') ? { apos: Q.get('apos') } : {}), ...(Q.get('bpos') ? { bpos: Q.get('bpos') } : {}) }))); }
+  let T0;
+  try { setup(T0 = await api('/api/explore/admin/trip?' + new URLSearchParams({ a: Q.get('a'), b: Q.get('b'), to: Q.get('to') || '双子塔', ...(Q.get('apos') ? { apos: Q.get('apos') } : {}), ...(Q.get('bpos') ? { bpos: Q.get('bpos') } : {}) }))); }
   catch (e) { if (e.status === 401 && !window.TRIP_KEY) { location.href = '/admin'; return; } $('err').style.display = 'block'; $('err').textContent = '读取失败：' + e.message; throw e; }
   await document.fonts.ready; await makeMap(); render(0);
   if (REC) return;
+  api('/api/explore/places').then(d => placeSearch($('ps'), sortPlaces(d.places), T0.to.name, v => { const u = new URLSearchParams(location.search); u.set('to', v); location.href = '/admin/trip?' + u; })).catch(() => {});
   let stop = play();
   $('again').onclick = () => { stop(); document.body.dataset.done = ''; render(0); stop = play(); };
   // the server records it (about 3 minutes) and hands over the MP4
