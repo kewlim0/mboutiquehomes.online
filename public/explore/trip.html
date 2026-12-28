@@ -43,23 +43,43 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 /* controls (not in a recording) */
 .ctl{position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:5}
 .ctl button,.ctl a{border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.rec .ctl,.rec .topb,.pub .topb,.pub .adm{display:none}
+.rec .ctl,.rec .topb,.pub .topb,.pub .adm{display:none!important}
 .ctl{flex-wrap:wrap;justify-content:flex-end;left:12px}
 .ctl .dl{background:var(--ink);color:#fff}
 .toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(42,38,32,.92);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;opacity:0;transition:opacity .2s;z-index:20;pointer-events:none;white-space:nowrap}.toast.on{opacity:1}
-.topb{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;display:flex;gap:8px;align-items:flex-start}
-.ps{position:relative;flex:1;min-width:0}
-.ps input{width:100%;height:36px;border:1.5px solid transparent;border-radius:999px;background:rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(0,0,0,.18);padding:0 14px 0 34px;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);outline:0;-webkit-appearance:none}
-.ps input:focus{border-color:var(--gold)}
-.ps svg{position:absolute;left:12px;top:10px;width:16px;height:16px;stroke:#8a8273;fill:none;stroke-width:2.4;stroke-linecap:round;pointer-events:none}
-.ps ul{position:absolute;left:0;right:0;top:42px;margin:0;padding:4px;list-style:none;background:#fff;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.22);max-height:55vh;overflow:auto;display:none}
-.ps.open ul{display:block}
-.ps li{padding:9px 10px;border-radius:9px;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer}
-.ps li small{display:block;font-size:11px;font-weight:500;color:#8a8273}
-.ps li:active,.ps li.hi{background:#f4ecdc}
-.ps .none{color:#8a8273;font-weight:500;cursor:default}
-.pick .ps input{height:44px;border-radius:10px;border:1px solid var(--line);box-shadow:none;background:#fff}.pick .ps svg{top:14px}.pick .ps ul{top:50px}
-.exit{flex:none;height:36px;display:flex;align-items:center;border:0;background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:700;line-height:1;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+/* the top: copied from the map page (round glass back button, glass bar, search pill, 热门地点 chips, result rows) */
+.topb{--vchip:rgba(120,95,40,.08);--vacc:#b08b43;--vaccbg:rgba(197,160,89,.2);--vglass:rgba(255,255,255,.9);--vsh:rgba(60,45,10,.25);--vline:#ebe7dc;--vmute:#7a808c;--gold2:#b08b43}
+.vback0{position:fixed;z-index:7;left:10px;top:calc(env(safe-area-inset-top,0px) + 19px);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--vglass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 28px var(--vsh);color:#23272f;text-decoration:none}
+.vback0:before{content:"";position:absolute;inset:-6px;border-radius:50%}
+.vback0 svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.vback0:active{transform:scale(.94)}
+.vbar{position:fixed;z-index:6;top:calc(env(safe-area-inset-top,0px) + 10px);left:59px;right:10px;padding:7px 8px 8px;background:var(--vglass);backdrop-filter:blur(26px) saturate(1.4);-webkit-backdrop-filter:blur(26px) saturate(1.4);border:1px solid rgba(255,255,255,.9);border-radius:22px;box-shadow:0 8px 28px var(--vsh)}
+.vsearch{display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 14px;background:var(--vchip);border-radius:99px;border:1.5px solid transparent;transition:border-color .15s,background .15s}
+.vsearch:focus-within{border-color:var(--vacc);background:#fff}
+.vsearch>svg{flex:none;width:18px;height:18px;stroke:var(--vmute);fill:none;stroke-width:2.2;stroke-linecap:round}
+.vsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#23272f;font:inherit;font-size:16px;font-weight:700;-webkit-appearance:none;text-overflow:ellipsis}
+.vsearch input::placeholder{color:var(--vmute);font-weight:500}.vsearch input::-webkit-search-cancel-button{display:none}
+.vclear{display:none;flex:none;width:28px;height:28px;border:0;border-radius:50%;background:var(--vchip);color:var(--vmute);font-size:13px;padding:0;cursor:pointer}
+.vsearch.has .vclear{display:block}
+.vres{display:none;margin:8px 0 2px;max-height:50vh;overflow-y:auto;border-top:1px solid var(--vline)}
+.vres.show{display:block}
+.vres.in>*{animation:vresin .36s cubic-bezier(.2,.8,.2,1) both .06s}
+.vres.in .hot button{animation:vresin .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.08s + var(--i,0)*.035s)}
+@keyframes vresin{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.vres.in>*,.vres.in .hot button{animation:none}}
+.vgt{font-size:11.5px;font-weight:700;color:var(--vmute);padding:10px 4px 2px}
+.vgt.fire{display:flex;align-items:center;gap:5px}.vgt.fire svg{width:16px;height:16px;flex:none;margin-top:-2px}
+.hot{display:flex;flex-wrap:wrap;gap:7px 6px;padding:8px 0 6px}
+.hot button{display:flex;align-items:center;gap:5px;border:1px solid var(--vline);background:#fff;border-radius:99px;padding:6px 10px 6px 8px;font:inherit;font-size:12.5px;font-weight:600;color:#23272f;white-space:nowrap;cursor:pointer}
+.hot button.on{border-color:var(--vacc);background:var(--vaccbg)}
+.hot svg,.vhit .vd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hot svg{color:var(--gold2)}
+.vhit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 4px;border:0;border-bottom:1px solid var(--vline);background:none;font:inherit;color:#23272f;cursor:pointer}
+.vhit:last-child{border-bottom:0}
+.vhit .vd{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#23272f}.vhit .vd svg{width:16px;height:16px}
+.vhit b{display:block;font-size:14px;line-height:1.35}.vhit small{color:var(--vmute);font-size:11.5px}
+.vhit.on b{color:var(--vacc)}
+.vhit.none{color:var(--vmute);font-size:13px;cursor:default}
+.pick .vbar{position:static;box-shadow:none;border-color:var(--line)}
 /* the chooser (no pair in the link) */
 .pick{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:16px 14px 40px;display:none;z-index:9}
 .pick.on{display:block}
@@ -74,7 +94,7 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 </head>
 <body>
 <div class="fr" id="fr"><div class="mapw"><div id="map"></div><div id="ov"></div></div></div>
-<div class="topb" id="topb"><a class="exit" href="/admin/compare" data-back>‹ 返回</a><div class="ps" id="ps"></div></div>
+<div class="topb" id="topb"><a class="vback0" href="/admin/compare" data-back aria-label="返回"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></a><div class="vbar" id="ps"></div></div>
 <div class="ctl"><a href="/admin/trip" id="other" class="adm">换一组</a><button type="button" id="again">重播 ↻</button><button type="button" id="share">分享</button><button type="button" id="mk" class="adm">先录影</button><a id="dl" class="dl" hidden download>下载视频</a></div>
 <div class="toast" id="toast"></div>
 <div class="pick" id="pick"></div>
@@ -317,24 +337,40 @@ function play() {
 /* ---- 去哪里: a search over the same places as the map page ---- */
 const KIND = { mark: '地标', school: '学校', mall: '商场', train: '车站', med: '医院' };
 const lowS = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const PIC = Object.fromEntries(Object.entries({ mark: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11ZM12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6Z', school: 'M2 9.5 12 5l10 4.5L12 14ZM6 11.5V16c1.6 1.5 3.7 2.2 6 2.2s4.4-.7 6-2.2v-4.5M22 9.5V15', mall: 'M5 8h14l1 12H4ZM8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5', train: 'M7 4h10a2 2 0 0 1 2 2v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2ZM5 11h14M8 21l1.5-4M16 21l-1.5-4M8.5 14h0M15.5 14h0', med: 'M9 4h6v5h5v6h-5v5H9v-5H4V9h5Z' }).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`]));
+const FIRE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f0622d" d="M12.6 1.8c.5 3.3-1 5.3-2.8 7.3-.6-1-.8-1.9-.8-3C5.9 8.3 4 11.3 4 14.6 4 19 7.5 22.3 12 22.3s8-3.3 8-7.7c0-5.2-3.2-9.8-7.4-12.8z"/><path fill="#ffc24b" d="M12.3 11.3c.2 1.9-.8 2.8-1.7 3.9-.6.8-1.1 1.6-1.1 2.7 0 1.8 1.2 3 2.7 3s2.8-1.2 2.8-3.1c0-2.7-1.1-4.9-2.7-6.5z"/></svg>';
+const shortN = n => { n = n.replace(/（.*）/, ''); const zh = /[\u4e00-\u9fff]{5,}/.exec(n); return n.length > 22 && zh ? zh[0] : n; };
+// the same 热门地点 as the map page
+const HOTN = ['KLCC 双', 'ISKL', '花园国际', 'Mont Kiara Int', 'Pavilion KL', '中国大使馆', 'Alice', 'TRX 敦'];
 function placeSearch(el, places, value, onPick) {
-  el.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" enterkeyhint="search" autocomplete="off" placeholder="去哪里？例如 花园国际学校"><ul></ul>';
-  const inp = el.querySelector('input'), ul = el.querySelector('ul'); inp.value = value || '';
-  let hits = [];
+  el.innerHTML = `<div class="vsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="搜索目的地：学校、商场、地标…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="vclear" type="button" aria-label="清除">✕</button></div><div class="vres"></div>`;
+  const box = el.querySelector('.vsearch'), inp = el.querySelector('input'), res = el.querySelector('.vres');
+  const hot = HOTN.map(t => places.find(p => p[1].startsWith(t))).filter(Boolean);
+  let hits = [], typing = false;
+  const set = v => { inp.value = v; box.classList.toggle('has', !!v && typing); };
+  set(shortN(value || ''));
   const show = () => {
-    const q = lowS(inp.value === value ? '' : inp.value);
-    hits = !q ? places : places.filter(p => lowS(p[1]).includes(q) || lowS(p[2]).includes(q));
-    hits = hits.slice(0, 40);
-    ul.innerHTML = hits.length ? hits.map((p, i) => `<li data-i="${i}">${esc(p[1])}<small>${KIND[p[0]] || ''}</small></li>`).join('') : '<li class="none">没有这个地方。现在只能选地图页上有的地点。</li>';
-    el.classList.add('open');
+    const q = lowS(inp.value);
+    box.classList.toggle('has', !!inp.value);
+    if (!q) {
+      hits = hot;
+      res.innerHTML = `<div class="vgt fire">${FIRE}热门地点 · 点一下换目的地</div><div class="hot">${hot.map((p, i) => `<button type="button" style="--i:${i}" data-i="${i}" class="${p[1] === value ? 'on' : ''}">${PIC[p[0]] || ''}${esc(shortN(p[1]))}</button>`).join('')}</div>`;
+    } else {
+      hits = places.filter(p => lowS(p[1]).includes(q) || lowS(p[2]).includes(q)).slice(0, 30);
+      res.innerHTML = hits.length ? hits.map((p, i) => `<button type="button" class="vhit${p[1] === value ? ' on' : ''}" data-i="${i}"><span class="vd">${PIC[p[0]] || ''}</span><span><b>${esc(p[1])}</b><small>${KIND[p[0]] || ''}</small></span></button>`).join('') : '<div class="vhit none">没有这个地方。现在只能选地图页上有的地点。</div>';
+    }
+    if (!res.classList.contains('show')) { res.classList.add('show', 'in'); setTimeout(() => res.classList.remove('in'), 700); }
   };
-  inp.addEventListener('focus', () => { inp.select(); show(); });
+  inp.addEventListener('focus', () => { typing = true; set(''); show(); });
   inp.addEventListener('input', show);
-  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && hits[0] && inp.value.trim()) { e.preventDefault(); pick(hits[0]); } if (e.key === 'Escape') inp.blur(); });
-  const pick = p => { inp.value = value = p[1]; el.classList.remove('open'); inp.blur(); onPick(p[1]); };
-  ul.addEventListener('pointerdown', e => e.preventDefault());
-  ul.addEventListener('click', e => { const li = e.target.closest('li[data-i]'); if (li) pick(hits[li.dataset.i]); });
-  inp.addEventListener('blur', () => setTimeout(() => { el.classList.remove('open'); if (!inp.value.trim()) inp.value = value || ''; }, 150));
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && inp.value.trim() && hits[0]) { e.preventDefault(); pick(hits[0]); } if (e.key === 'Escape') inp.blur(); });
+  const close = () => { typing = false; res.classList.remove('show'); set(shortN(value || '')); };
+  const pick = p => { value = p[1]; inp.blur(); close(); onPick(p[1]); };
+  el.addEventListener('pointerdown', e => { if (e.target !== inp) e.preventDefault(); });
+  box.addEventListener('click', e => { if (e.target === box || e.target.tagName === 'svg' || e.target.closest('svg') && !e.target.closest('.vclear')) inp.focus(); });
+  el.querySelector('.vclear').addEventListener('click', () => { inp.value = ''; inp.focus(); show(); });
+  res.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) pick(hits[b.dataset.i]); });
+  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) close(); }, 120));
 }
 const ORDER = ['mark', 'school', 'mall', 'train', 'med'];
 const sortPlaces = ps => ps.slice().sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
@@ -348,7 +384,7 @@ async function chooser() {
   catch (e) { pk.innerHTML = '<h2>路程对比</h2><p class="tip">' + (e.status === 401 ? '请先 <a href="/admin">登录后台</a>，再回来这一页。' : '读取失败，请重试。') + '</p>'; return; }
   let to = (places.find(p => p[1] === lastTo()) || places.find(p => /双子塔/.test(p[1])) || places[0] || [])[1] || '双子塔';
   ms = Array.isArray(ms) ? ms : [];
-  pk.innerHTML = `<h2>路程对比</h2><label>去哪里</label><div class="ps" id="pto"></div>
+  pk.innerHTML = `<h2>路程对比</h2><label>去哪里</label><div class="topb"><div class="vbar" id="pto"></div></div>
 <label>哪两套（配对记录）</label>${ms.length ? ms.map((m, i) => { const a = m.house || {}, b = m.condo || {}; return m.gone ? '' : `<button class="m" data-i="${i}"><b>${esc(a.project)}</b> ${wan(a.price || 0)} <span>vs</span><b>${esc(b.project)}</b> ${wan(b.price || 0)}</button>`; }).join('') : '<p class="tip">还没有配对记录。先去 <a href="/admin/compare">每日对比</a> 配一组。</p>'}`;
   pk.onclick = e => { const b = e.target.closest('.m'); if (!b) return; const m = ms[b.dataset.i], a = m.house, c = m.condo;
     location.href = '/admin/trip?' + new URLSearchParams({ a: a.id, b: c.id, to }); };
