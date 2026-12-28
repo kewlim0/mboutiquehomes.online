@@ -20,7 +20,7 @@ const fs = require('fs');
 // plus searches that gave up. Counts only, no listing details.
 const SCRAPE_LOG = process.env.SCRAPE_LOG || '/var/www/qdconnect/digest.log';
 const KIND_ZH = { rent: '租', sale: '售', rent_com: '商业租', sale_com: '商业售' };
-const AREAS = ['KLCC', 'Mont Kiara', 'Ampang', 'Bukit Tunku', 'Damansara Heights'];   // always listed in the total, 0 when nothing new
+const AREAS = ['KLCC', 'Mont Kiara', 'Ampang', 'Bukit Tunku', 'Damansara Heights', 'Kepong'];   // always listed in the total, 0 when nothing new
 const mytNow = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');   // log times are MYT
 function readLog() { try { return fs.readFileSync(SCRAPE_LOG, 'utf8'); } catch { return null; } }
 // the 09:00 run can still be going at 09:15: wait for its end line, at most 20 minutes
