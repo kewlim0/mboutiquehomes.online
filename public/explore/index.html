@@ -1207,7 +1207,7 @@ function placeEmb() {
 }
 /* name labels; KLCC sits above its area, the others inside their own area */
 function namePills(map, tag) {
-  return Object.keys(SHAPE).map(k => {
+  return Object.keys(SHAPE).filter(k => map !== mini || (k !== 'kepong' && k !== 'desaparkcity')).map(k => {   // the home preview shows the middle of town only; these two lie outside it
     const b = shapeBounds([k]), c = b.getCenter(), el = document.createElement('div');
     el.innerHTML = `<${tag} class="apill"${tag === 'button' ? ' type="button"' : ''} style="color:${TINT[k]}"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${AREA_SHORT2[k]} ${DOCKZH[k]}</${tag}>`;
     const at = k === 'desaparkcity' ? [101.6349, 3.1858] : k === 'kepong' ? [101.638, 3.2165] : k === 'bukittunku' ? [101.6812, 3.1645] : k === 'damansara' ? [101.6575, 3.1455] : k === 'montkiara' ? [101.6525, 3.1705] : k === 'klcc' ? [c.lng, b.getNorth()] : [c.lng, map === mini ? 3.146 : c.lat];   // on the preview the caption covers the lower half of Ampang
