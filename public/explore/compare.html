@@ -179,11 +179,11 @@ const nf = n => Math.round(n).toLocaleString('en-US');
 const rmS = p => p >= 1e6 ? 'RM ' + (p / 1e6).toFixed(p % 1e5 ? 2 : 1).replace(/\.?0+$/, '') + 'M' : 'RM ' + nf(p / 1e3) + 'K';
 const wan = p => Math.round(p / 1e4) + ' 万';
 const cnyW = p => '≈ ¥' + Math.round(p * RATE / 1e4) + ' 万';
-const AREA = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞' };
+const AREA = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞', desaparkcity: 'Desa ParkCity 白沙罗花园城' };
 const TYPE = { 'Semi-Detached House': '半独立屋', 'Bungalow House': '独立洋房', 'Terraced House': '排屋', '1-storey Terraced House': '单层排屋', '2-storey Terraced House': '双层排屋', '2.5-storey Terraced House': '两层半排屋', '3-storey Terraced House': '三层排屋', '3.5-storey Terraced House': '三层半排屋', '4-storey Terraced House': '四层排屋', 'Twin Villas': '双拼别墅', 'Cluster House': '联排别墅', 'Townhouse': '联排屋', 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Duplex': '复式公寓', 'Penthouse': '顶层公寓' };
 const FUR = { 'Fully Furnished': '全家具', 'Partially Furnished': '部分家具', 'Unfurnished': '没家具', 'Fully Fitted': '全装修', 'Partially Fitted': '部分装修', 'Bare': '毛坯' };
 const FURN = { 'Fully Furnished': 3, 'Fully Fitted': 3, 'Partially Furnished': 2, 'Partially Fitted': 2, 'Unfurnished': 1, 'Bare': 0 };
-const AREA_S = { klcc: 'KLCC', montkiara: '满家乐', ampang: '安邦', bukittunku: '东姑山', damansara: '白沙罗高原', kepong: '甲洞' };
+const AREA_S = { klcc: 'KLCC', montkiara: '满家乐', ampang: '安邦', bukittunku: '东姑山', damansara: '白沙罗高原', kepong: '甲洞', desaparkcity: '白沙罗花园城' };
 const typ = t => TYPE[t] || t || '房子';
 const beds = b => (String(b || '').match(/\d+/g) || []).reduce((s, n) => s + Number(n), 0);
 const day = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
@@ -193,7 +193,7 @@ const toast = t => { $('toast').textContent = t; $('toast').classList.add('on');
 
 /* ---- only for the signed-in admin: otherwise to the login on /admin ---- */
 const BANDS = [['all', '全部', 0, 0], ['lo', '200万以下', 0, 2e6], ['mid', '200–300万', 2e6, 3e6], ['m2', '300–400万', 3e6, 4e6], ['h1', '400–500万', 4e6, 5e6], ['h2', '500–600万', 5e6, 6e6], ['h3', '600–800万', 6e6, 8e6], ['h4', '800–1000万', 8e6, 1e7], ['h5', '1000万以上', 1e7, 0]];
-const AREAS = [['', '全部区域'], ['klcc', 'KLCC'], ['montkiara', '满家乐 Mont Kiara'], ['ampang', '安邦 Ampang'], ['bukittunku', '东姑山 Bukit Tunku'], ['damansara', '白沙罗高原 Damansara'], ['kepong', '甲洞 Kepong']];
+const AREAS = [['', '全部区域'], ['klcc', 'KLCC'], ['montkiara', '满家乐 Mont Kiara'], ['ampang', '安邦 Ampang'], ['bukittunku', '东姑山 Bukit Tunku'], ['damansara', '白沙罗高原 Damansara'], ['kepong', '甲洞 Kepong'], ['desaparkcity', '白沙罗花园城 Desa ParkCity']];
 let area = localStorage.getItem('duelArea') || '';
 let band = localStorage.getItem('duelBand') || 'mid'; if (!BANDS.some(b => b[0] === band)) band = 'mid';
 let D = null, st = null, places = [], matches = [];

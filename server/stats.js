@@ -185,7 +185,7 @@ async function report(q) {
       }
     });
   }
-  const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Heights', kepong: 'Kepong', near: '地标附近' };
+  const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Heights', kepong: 'Kepong', desaparkcity: 'Desa ParkCity', near: '地标附近' };
   const byVisitor = new Map();      // a visitor's visits in time order: "the 2nd time here"
   for (const s of [...S.values()].sort((a, b) => a.t0 - b.t0)) { if (!byVisitor.has(s.v)) byVisitor.set(s.v, []); byVisitor.get(s.v).push(s); }
   const hourly = Array.from({ length: 24 }, () => 0);

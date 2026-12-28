@@ -718,7 +718,7 @@ app.get('/explore/robots.txt', (req, res) => res.type('text/plain').set('Cache-C
   .send('User-agent: *\nAllow: /\n\nSitemap: https://malaianjiashouji.com/sitemap.xml\n'));
 app.get('/explore/sitemap.xml', (req, res) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(explore.sitemap()));
 // /<area>/<number>: a shared listing (e.g. /mont-kiara/61f5166e05); the page opens it by itself. Old /p/<number> links move to it. The link preview names the listing and shows its first photo, linked straight to the photo site as on the page (no copy is served, no agent).
-app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong)\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
+app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-parkcity)\/([0-9a-f]{10})\/?$/, wrap(async (req, res) => {
   const id = req.params[1], d = explore.item(id).item, at = d && explore.SLUG[d.area];
   if (at && at !== req.params[0]) return res.redirect(301, `/${at}/${id}`);      // the right area, also for old /p/ links
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -729,13 +729,30 @@ app.get(/^\/(p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong)\/([0
   if (d) {
     const rm = 'RM ' + Number(d.price).toLocaleString('en-US') + (d.kind === 'rent' ? ' /月' : '');
     const t = `${d.project} · ${d.kind === 'rent' ? '出租' : '出售'} ${rm}`, sub = [d.beds ? d.beds + ' 房' : '', d.baths ? d.baths + ' 卫' : '', d.sqft ? Number(d.sqft).toLocaleString('en-US') + ' 平方尺' : ''].filter(Boolean).join(' · ');
-    const AREA_CN = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞' };
+    const AREA_CN = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞', desaparkcity: 'Desa ParkCity 白沙罗花园城' };
     const desc = `${d.project}（吉隆坡 ${AREA_CN[d.area] || ''}）${d.kind === 'rent' ? '出租' : '出售'} ${rm}${sub ? '，' + sub : ''}。在地图上看位置和周边房源，马来安家手记中文顾问协助看房。`;
     html = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)      // each listing is its own page for search engines
       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
       .replace(/<title>[^<]*<\/title>/, `<title>${esc(t)} · 马来安家手记</title>`)
       .replace('</head>', `<meta property="og:title" content="${esc(t)}">\n<meta property="og:description" content="${esc((sub ? sub + ' · ' : '') + '马来安家手记 · 吉隆坡租售房源')}">\n<meta property="og:url" content="https://malaianjiashouji.com/${at}/${id}">\n<meta property="og:image" content="${esc(d.photo || (d.photos || [])[0] || 'https://malaianjiashouji.com/explore/app/icon-512.png')}">\n</head>`);
   }
+  res.set('Cache-Control', 'no-cache').type('html').send(html);
+}));
+
+// /<area>: a shared area (e.g. /desa-parkcity); the page opens the map on that area with all its listings
+app.get(/^\/(klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-parkcity)\/?$/, wrap(async (req, res) => {
+  const k = Object.keys(explore.SLUG).find((a) => explore.SLUG[a] === req.params[0]);
+  const AREA_CN = { klcc: 'KLCC 城中城', montkiara: 'Mont Kiara 满家乐', ampang: 'Ampang 安邦', bukittunku: 'Bukit Tunku 东姑山', damansara: 'Damansara Heights 白沙罗高原', kepong: 'Kepong 甲洞', desaparkcity: 'Desa ParkCity 白沙罗花园城' };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const all = explore.get().items.filter((x) => x.area === k && !x.com), r = all.filter((x) => x.kind === 'rent').length, ph = all.find((x) => x.photo);
+  const url = `https://malaianjiashouji.com/${req.params[0]}`, t = `${AREA_CN[k]} 全部租售房源`;
+  const desc = `吉隆坡 ${AREA_CN[k]} 共 ${all.length} 套房源（出租 ${r} 套，出售 ${all.length - r} 套），在地图上看位置，价格同时显示人民币，马来安家手记中文顾问协助看房。`;
+  let html = await fs.promises.readFile(path.join(__dirname, '..', 'public', 'explore/index.html'), 'utf8');
+  html = html.replace('<head>', '<head>\n    <base href="/">')
+    .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(t)} · 马来安家手记</title>`)
+    .replace('</head>', `<meta property="og:title" content="${esc(t)}">\n<meta property="og:description" content="${esc(desc)}">\n<meta property="og:url" content="${url}">\n<meta property="og:image" content="${esc((ph && ph.photo) || 'https://malaianjiashouji.com/explore/app/icon-512.png')}">\n</head>`);
   res.set('Cache-Control', 'no-cache').type('html').send(html);
 }));
 
