@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>路程对比 · 马来安家手记</title>
+<script src="/explore/app/nav.js"></script>
 <link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&display=block" rel="stylesheet">
@@ -66,7 +67,7 @@ body{background:var(--bg);color:var(--ink);font:500 15px/1.4 "Noto Sans SC","Pin
 </head>
 <body>
 <div class="fr" id="fr"><div class="mapw"><div id="map"></div></div></div>
-<div class="topb" id="topb"><a class="exit" href="/admin/compare">‹ 返回对比</a><div class="ps" id="ps"></div></div>
+<div class="topb" id="topb"><a class="exit" href="/admin/compare" data-back>‹ 返回</a><div class="ps" id="ps"></div></div>
 <div class="ctl"><a href="/admin/trip" id="other">换一组</a><button type="button" id="again">重播 ↻</button><button type="button" id="mk">做成 MP4</button></div>
 <div class="pick" id="pick"></div>
 <div class="err" id="err"></div>
@@ -251,7 +252,7 @@ async function main() {
   catch (e) { if (e.status === 401 && !window.TRIP_KEY) { location.href = '/admin'; return; } $('err').style.display = 'block'; $('err').textContent = '读取失败：' + e.message; throw e; }
   await document.fonts.ready; await makeMap(); render(0);
   if (REC) return;
-  api('/api/explore/places').then(d => placeSearch($('ps'), sortPlaces(d.places), T0.to.name, v => { const u = new URLSearchParams(location.search); u.set('to', v); location.href = '/admin/trip?' + u; })).catch(() => {});
+  api('/api/explore/places').then(d => placeSearch($('ps'), sortPlaces(d.places), T0.to.name, v => { const u = new URLSearchParams(location.search); u.set('to', v); location.replace('/admin/trip?' + u); })).catch(() => {});
   let stop = play();
   $('again').onclick = () => { stop(); document.body.dataset.done = ''; render(0); stop = play(); };
   // the server records it (about 3 minutes) and hands over the MP4

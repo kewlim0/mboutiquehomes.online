@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>每日对比 · 马来安家手记</title>
+<script src="/explore/app/nav.js"></script>
 <link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/explore/app/apple-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
@@ -80,6 +81,7 @@ a{color:inherit}
 /* panels: the comparison and the list of pairs */
 .panel{position:fixed;inset:0;z-index:90;background:var(--bg);transform:translateX(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
 .panel.on{transform:none}
+.noanim .panel{transition:none!important}
 #cmp{z-index:95}
 .phd{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;max-width:560px;width:100%;margin:0 auto}
 .phd h2{margin:0;font-size:17px;flex:1}
@@ -134,7 +136,7 @@ a{color:inherit}
 <body>
 <div class="app" id="app">
   <div class="top">
-    <a class="back" href="/admin">‹ 统计</a>
+    <a class="back" href="/admin" data-back>‹ 统计</a>
     <h1>每日对比<small id="sub">地屋 vs 大平层</small></h1>
     <button class="undo" id="undo" type="button" disabled>↶ 撤回</button>
     <button class="mbtn" id="openM" type="button">配对记录<i id="nM">0</i></button>
@@ -381,7 +383,7 @@ function summary(h, c) {
   }
   return S;
 }
-function compare(h, c) {
+function compare(h, c, push = true) {
   cur = { house: h, condo: c };
   const R = rowsFor(h, c), wh = R.filter(r => r[3] === 'h').length, wc = R.filter(r => r[3] === 'c').length;
   const box = (x, k) => `<div class="h"><img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer"><div><small>${k} · ${esc(typ(x.type))}</small><b>${esc(x.project)}</b><span>${rmS(x.price)}</span><br><a href="/p/${esc(x.id)}" target="_blank" rel="noopener">打开房源 ›</a></div></div>`;
@@ -400,6 +402,7 @@ ${R.map(r => `<tr><td>${r[0]}</td><td class="${r[3] === 'h' ? 'w' : ''}">${r[1]}
   $('cmpDone').onclick = closePanels;
   $('cmp').querySelector('.pbody').scrollTop = 0;
   $('cmp').classList.add('on');
+  if (push) history.pushState({ lst: $('lst').classList.contains('on'), cmp: { a: h.id, b: c.id } }, '');
 }
 function copyText(h, c, R) {
   // everything on the page: the score, the main points, the whole table, the general notes and the checklist
@@ -462,16 +465,30 @@ $('lstBody').onclick = async e => {
   }
   const b = e.target.closest('.mrow'); if (!b) return; const m = matches[b.dataset.i]; compare(m.house, m.condo);
 };
-$('openM').onclick = () => { listMatches(); $('lst').querySelector('.pbody').scrollTop = 0; $('lst').classList.add('on'); };
-function closePanels() { $('cmp').classList.remove('on'); $('lst').classList.remove('on'); }
-$('cmpBack').onclick = () => { $('cmp').classList.remove('on'); };
-$('lstBack').onclick = () => { $('lst').classList.remove('on'); };
+/* the panels are steps in the history: the phone's back key closes them, one at a time */
+$('openM').onclick = () => { listMatches(); $('lst').querySelector('.pbody').scrollTop = 0; $('lst').classList.add('on'); history.pushState({ lst: true }, ''); };
+const depth = () => { const s = history.state || {}; return (s.lst ? 1 : 0) + (s.cmp ? 1 : 0); };
+function closePanels() { const n = depth(); if (n) history.go(-n); else { $('cmp').classList.remove('on'); $('lst').classList.remove('on'); } }
+$('cmpBack').onclick = () => (history.state && history.state.cmp ? history.back() : $('cmp').classList.remove('on'));
+$('lstBack').onclick = () => (history.state && history.state.lst ? history.back() : $('lst').classList.remove('on'));
+const pairOf = p => { const m = matches.find(m => m.a === p.a && m.b === p.b); if (m) return [m.house, m.condo]; const h = D && D.houses.find(x => x.id === p.a), c = D && D.condos.find(x => x.id === p.b); return h && c ? [h, c] : null; };
+function showState(s) {
+  s = s || {};
+  if (s.lst && !$('lst').classList.contains('on')) { listMatches(); $('lst').classList.add('on'); }
+  if (!s.lst) $('lst').classList.remove('on');
+  if (s.cmp) { if (!$('cmp').classList.contains('on')) { const p = pairOf(s.cmp); if (p) compare(p[0], p[1], false); } }
+  else $('cmp').classList.remove('on');
+}
+addEventListener('popstate', e => showState(e.state));
 
 (async () => {
   const me = await api('/api/admin/me').catch(() => null);
   if (!me || !me.ok) { location.href = '/admin'; return; }
-  api('/api/explore/places').then(r => r.json()).then(d => { places = d.places || []; }).catch(() => {});
-  load(); loadMatches();
+  const pl = api('/api/explore/places').then(r => r.json()).then(d => { places = d.places || []; }).catch(() => {});
+  const ld = load();
+  await loadMatches();
+  // back here from another page: the panel that was open is open again, without sliding in
+  if (depth()) { await Promise.all([pl, ld]); document.body.classList.add('noanim'); showState(history.state); setTimeout(() => document.body.classList.remove('noanim'), 50); }
 })();
 </script>
 </body>
