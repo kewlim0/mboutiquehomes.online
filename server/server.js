@@ -598,6 +598,16 @@ app.get('/api/explore/admin/duel', sameOrigin, requireAdmin, (req, res) => res.s
 app.get('/api/explore/admin/duel/matches', sameOrigin, requireAdmin, (req, res) => res.set('Cache-Control', 'no-store').json(duel.matches()));
 app.post('/api/explore/admin/duel/matches', sameOrigin, requireAdmin, express.json({ limit: '2kb' }), (req, res) => { const r = duel.save(req.body); res.status(r.error ? 400 : 200).json(r); });
 app.post('/api/explore/admin/duel/remove', sameOrigin, requireAdmin, express.json({ limit: '2kb' }), (req, res) => res.json(duel.remove(req.body)));
+// 收录房源 (addlisting.js): the admin pastes an iProperty link in the developer view of malaianjiashouji.com
+const addListing = require('./addlisting');
+app.post('/api/explore/admin/add', sameOrigin, requireAdmin, express.json({ limit: '4kb' }), (req, res) => {
+  const d = addListing.start(req.body && req.body.url);
+  res.status(d.error ? 400 : 202).set('Cache-Control', 'no-store').json(d);
+});
+app.get('/api/explore/admin/add/:job', sameOrigin, requireAdmin, (req, res) => {
+  const d = addListing.status(req.params.job);
+  d ? res.set('Cache-Control', 'no-store').json(d) : res.status(404).json({ error: '找不到这个收录任务（服务器可能重启过）' });
+});
 // 路程对比 (trip.js): the admin, or the video maker on the Pi with its own key (these two answers only)
 const trip = require('./trip');
 const tripLimiter = rateLimit({ windowMs: 60 * 1000, limit: 30, standardHeaders: false, legacyHeaders: false, message: { error: 'busy' } });

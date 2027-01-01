@@ -1,0 +1,75 @@
+/* 收录房源: a card on malaianjiashouji.com/admin (signed-in admins only). Paste an iProperty listing link; the server
+   reads it, adds it to our listings and answers with our own link. The admin page itself does the sign-in. */
+(() => {
+  const slot = document.getElementById('addSlot');
+  if (!slot || slot.dataset.on) return;
+  slot.dataset.on = '1';
+  const css = document.createElement('style');
+  css.textContent = `
+#addSlot .hint{margin:0 0 10px;color:var(--mute);font-size:12.5px;line-height:1.5}
+#addSlot textarea{box-sizing:border-box;width:100%;height:64px;resize:none;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:14px/1.4 inherit;font-family:inherit;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
+#addSlot textarea:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px rgba(197,160,89,.18)}
+#addSlot .act{display:flex;gap:8px;margin-top:8px}
+#addSlot .act button{flex:1;padding:10px;border:0;border-radius:10px;font:600 14px inherit;font-family:inherit;cursor:pointer}
+#addSlot .b1{background:var(--gold);color:#fff}#addSlot .b1:disabled{opacity:.55}
+#addSlot .b2{background:var(--soft);color:#6b5630}
+#addSlot .msg{margin-top:10px;font-size:13.5px}#addSlot .msg:empty{display:none}
+#addSlot .msg.err{color:#b3261e}
+#addSlot .res{margin-top:10px;padding:12px;border-radius:12px;background:var(--soft);font-size:13.5px}
+#addSlot .res a{color:#8a6a2c;font-weight:600;word-break:break-all}
+#addSlot .res small{display:block;margin:4px 0 8px;color:var(--mute);font-size:12.5px}`;
+  document.head.appendChild(css);
+  slot.innerHTML = `<h2>收录房源<small>iProperty 链接</small></h2>
+  <p class="hint">贴上 iProperty 房源链接，读取后放进网站，给你我们自己的网址。大约 15 秒到 1 分钟。</p>
+  <textarea placeholder="https://www.iproperty.com.my/property/…/rent-123456/"></textarea>
+  <div class="act"><button type="button" class="b1">收录</button></div>
+  <div class="msg" role="status"></div><div class="out"></div>`;
+
+  const q = (s) => slot.querySelector(s);
+  const ta = q('textarea'), go = q('.b1'), msg = q('.msg'), out = q('.out');
+  const say = (t, err) => { msg.textContent = t; msg.classList.toggle('err', !!err); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const AREA = { klcc: 'KLCC', montkiara: 'Mont Kiara', ampang: 'Ampang', bukittunku: 'Bukit Tunku', damansara: 'Damansara Heights', kepong: '甲洞 Kepong', desaparkcity: 'Desa ParkCity' };
+  const signedOut = () => { say('登录已过期，请刷新页面重新登录', true); };
+
+  async function poll(job) {
+    for (;;) {
+      await new Promise((r) => setTimeout(r, 2500));
+      const r = await fetch('/api/explore/admin/add/' + job, { credentials: 'same-origin' });
+      if (r.status === 401) throw new Error('登录已过期，请刷新页面重新登录');
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || '查不到进度');
+      if (d.state === 'running') { say(`正在读取 iProperty… ${d.secs} 秒`); continue; }
+      if (d.state === 'error') throw new Error(d.error);
+      return d.result;
+    }
+  }
+
+  go.onclick = async () => {
+    const text = ta.value.trim();
+    if (!text) { say('请先贴上链接', true); ta.focus(); return; }
+    go.disabled = true; out.innerHTML = '';
+    try {
+      say('开始收录…');
+      const r = await fetch('/api/explore/admin/add', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: text }) });
+      if (r.status === 401) return signedOut();
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || '收录失败');
+      const x = await poll(d.job);
+      say(x.added ? '收录好了，已经显示在网站上' : '这套之前已经收录过，网址如下');
+      out.innerHTML = `<div class="res"><div>${esc(x.project)} · ${x.kind === 'rent' ? '出租' : '出售'} · RM ${Number(x.price).toLocaleString('en')} · ${esc(AREA[x.area] || x.area)}</div>
+  <small>${x.photos} 张照片${x.pin ? '' : ' · 在区域外，地图上没有位置标记，只在列表里'}</small>
+  <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a>
+  <div class="act"><button type="button" class="b2 cp">复制网址</button><button type="button" class="b1 op">打开</button></div></div>`;
+      q('.cp').onclick = async (e) => {
+        try { await navigator.clipboard.writeText(x.url); e.target.textContent = '已复制'; } catch (err) { e.target.textContent = '复制不了，请长按网址'; }
+      };
+      q('.op').onclick = () => window.open(x.url + '?dev=1', '_blank', 'noopener');
+      ta.value = '';
+    } catch (e) {
+      say(e.message || '收录失败', true);
+    } finally {
+      go.disabled = false;
+    }
+  };
+})();

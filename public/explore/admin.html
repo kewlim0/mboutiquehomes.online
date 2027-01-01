@@ -144,6 +144,7 @@ input{-webkit-user-select:text;user-select:text}
   </form>
 
   <main id="main" hidden>
+    <div class="card" id="addSlot"></div>
     <div class="bar0"><div class="tabs" id="tabs" role="tablist"></div></div>
     <div class="card kp" id="kpis"><div class="sk" style="grid-column:1/-1;height:150px;border-radius:0"></div></div>
     <div class="card" id="chartCard"><h2 id="chartT"></h2><div class="chart" id="chart"></div></div>
@@ -172,7 +173,7 @@ async function start() {
   const ok = !!(r && r.ok);
   document.body.classList.toggle('signin', !ok);
   $('login').hidden = ok; $('main').hidden = !ok; $('out').hidden = !ok; $('duel').hidden = !ok;
-  if (ok) load(); else setTimeout(clearPasscode, 50);
+  if (ok) { load(); if (!document.querySelector('script[src="/explore/app/add.js"]')) document.body.appendChild(Object.assign(document.createElement('script'), { src: '/explore/app/add.js' })); } else setTimeout(clearPasscode, 50);
 }
 function showSuccess() {          // right passcode: the boxes turn green from left to right
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, step = calm ? 0 : 110;

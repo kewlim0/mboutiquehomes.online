@@ -75,6 +75,7 @@ function fresh() {
   return cache.body;
 }
 const get = () => fresh();
+const refresh = () => { cache = { at: 0, body: null }; };   // after a listing was added by hand
 
 // ---- the page asks for small pieces (a screen of listings, the map pins, one project), never the whole list ----
 const FURS = ['Fully Furnished', 'Partially Furnished', 'Unfurnished', 'Fully Fitted', 'Partially Fitted', 'Bare'];
@@ -276,4 +277,4 @@ function sitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
-module.exports = { get, build, list, pins, group, send, places, route, routeAt, placeEnd, item, SLUG, sitemap };
+module.exports = { get, refresh, build, list, pins, group, send, places, route, routeAt, placeEnd, item, SLUG, sitemap };
