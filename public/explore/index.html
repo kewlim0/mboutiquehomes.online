@@ -6,6 +6,7 @@
 <title>马来安家手记 · 地图找房</title>
 <meta name="description" content="KLCC、Mont Kiara、Ampang、Bukit Tunku、Damansara Heights、Kepong、Desa ParkCity 精选租售房源，可在地图上浏览，价格同时显示人民币，中文顾问全程协助。">
 <link rel="canonical" href="https://malaianjiashouji.com/">
+<link rel="alternate" hreflang="zh" href="https://malaianjiashouji.com/"><link rel="alternate" hreflang="en" href="https://malaianjiashouji.com/en"><link rel="alternate" hreflang="x-default" href="https://malaianjiashouji.com/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://malaianjiashouji.com/#site","name":"马来安家手记","alternateName":["马来安家手记 · 地图找房","Malaianjiashouji"],"url":"https://malaianjiashouji.com/","inLanguage":"zh-CN","publisher":{"@id":"https://malaianjiashouji.com/#org"}},{"@type":"RealEstateAgent","@id":"https://malaianjiashouji.com/#org","name":"马来安家手记","url":"https://malaianjiashouji.com/","logo":"https://malaianjiashouji.com/explore/app/icon-512.png","image":"https://malaianjiashouji.com/explore/app/icon-512.png","description":"吉隆坡 KLCC、Mont Kiara、Ampang、Bukit Tunku、Damansara Heights、Kepong、Desa ParkCity 租售房源，中文顾问全程协助。","areaServed":"Kuala Lumpur, Malaysia"}]}</script>
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/explore/app/favicon.svg" type="image/svg+xml">
@@ -727,7 +728,7 @@ body.peek .ctag,body.peek .zall{display:none}
 <div class="shell">
 <header>
   <a class="brand" href="https://malaianjiashouji.com/"><span class="lsk" aria-hidden="true"><i></i><u></u></span><img class="logo" src="explore/logo.png" width="136" height="36" alt="马来安家手记" onload="this.classList.add('ok')"></a><script>(function(l){if(l.complete&&l.naturalWidth)l.classList.add('ok')})(document.querySelector('.brand .logo'))</script>
-  <div class="hr"><a class="lang" href="https://mboutiquehomes.online/CH"><b>中</b> / EN</a><a class="wa-top" id="waTop" aria-label="WhatsApp 咨询"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg></a></div>
+  <div class="hr"><a class="lang" href="/en" hreflang="en"><b>中</b> / EN</a><a class="wa-top" id="waTop" aria-label="WhatsApp 咨询"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Z"/></svg></a></div>
 </header>
 
 <section class="hero" id="top">
@@ -836,6 +837,9 @@ body.peek .ctag,body.peek .zall{display:none}
 <script defer id="mlib" src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js"></script>
 <script>
 /* ===== settings ===== */
+// the English page (/en, made from this file by scripts/make-explore-en.js) is the same page with <html lang="en">
+const EN = document.documentElement.lang === 'en', HOME = EN ? '/en' : '/', SITE = 'https://malaianjiashouji.com' + (EN ? '/en' : '');
+const PATH = EN ? location.pathname.replace(/^\/en(?=\/|$)/, '') || '/' : location.pathname;   // the address without /en
 const WA = '601126640533';         // WhatsApp number for this page only (the main site keeps its own)
 const WECHAT = '';                 // WeChat ID: while empty, the WeChat buttons stay hidden
 const RATE = 1.6;                  // 1 RM ≈ 1.6 RMB (estimate)
@@ -869,7 +873,7 @@ const qs = () => new URLSearchParams(Object.fromEntries(Object.entries(state).fi
 const getJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); };
 
 const money = n => n >= 1e6 ? (n / 1e6).toFixed(n % 1e6 ? 2 : 0).replace(/\.?0+$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n % 1e3 ? 1 : 0).replace(/\.0$/, '') + 'K' : String(n);
-const cny = (p, rent) => { const v = p * RATE; return '≈ ¥' + (v >= 1e5 ? Math.round(v / 1e4) + ' 万' : Math.round(v).toLocaleString('en-US')) + (rent ? ' 月租' : ''); };
+const cny = (p, rent) => { if (EN) return ''; const v = p * RATE; return '≈ ¥' + (v >= 1e5 ? Math.round(v / 1e4) + ' 万' : Math.round(v).toLocaleString('en-US')) + (rent ? ' 月租' : ''); };
 const rm = p => 'RM ' + p.toLocaleString('en-US');
 
 function priceOptions() {
@@ -893,7 +897,7 @@ function card(x) {
 <span class="fav${favs.has(x.id) ? ' on' : ''}" data-fav="${x.id}"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></span>
 <span class="ft">${esc(FUR[x.furnish] || '')}</span></div>
 <div class="body"><h3>${esc(x.project)}</h3>
-<div class="price">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="cny">${cny(x.price, rent)}</div>${x.posted ? `<div class="cny">${postedTxt(x.posted)}</div>` : ''}
+<div class="price">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div>${EN ? '' : `<div class="cny">${cny(x.price, rent)}</div>`}${x.posted ? `<div class="cny">${postedTxt(x.posted)}</div>` : ''}
 <div class="loc"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.200 7-12a7 7 0 1 0-14 0c0 5.800 7 12 7 12Zm0-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/></svg>${areaOf(x, AREA_SHORT)}</div>
 <div class="meta"><span class="sq">${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}</span><span class="bd"><svg viewBox="0 0 24 24"><path d="M3 19v-9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9M3 15h18M7 8V6.500A1.500 1.500 0 0 1 8.500 5h7A1.500 1.500 0 0 1 17 6.500V8"/></svg>${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}</span></div>
 <span class="btn">查看详情 <svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div></article>`;
@@ -966,7 +970,7 @@ function openSheet(html, cls) {
   void s.offsetWidth; s.style.transition = '';   // put it at its starting side first (right or below), then let it slide
   $('veil').classList.add('on'); requestAnimationFrame(() => s.classList.add('on'));
 }
-function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); if (sharedId && location.pathname !== '/') history.replaceState(history.state, '', '/'); }   // a shared listing closed: the address is the home page again
+function closeSheet() { $('sheet').classList.remove('on'); $('veil').classList.remove('on'); if (sharedId && location.pathname !== HOME) history.replaceState(history.state, '', HOME); }   // a shared listing closed: the address is the home page again
 $('veil').onclick = closeSheet;
 addEventListener('keydown', e => { if (e.key === 'Escape') goBack(); });
 
@@ -995,7 +999,7 @@ function detail(id) {
   openSheet(`<div class="dwrap"><div class="dph a-${x.area}">${sky(x.area)}${photo}<div class="dsh"></div>${dots}
 <div class="dtop"><button class="dround dgl dback" type="button" id="dBack" aria-label="返回目录"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="tag2 dgl">${rent ? '出租 · For Rent' : '出售 · For Sale'}</span><span class="tag2 dgl">${IC_PIN}${areaOf(x, AREA)}</span></div>
 <div class="dright"><button class="dround dgl" type="button" id="dClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button class="dround dgl" type="button" id="dShare" aria-label="分享"><svg class="sh1" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.600"/><circle cx="6" cy="12" r="2.600"/><circle cx="18" cy="19" r="2.600"/><path d="m8.300 10.800 7.400-4.300M8.300 13.200l7.400 4.300"/></svg><svg class="sh2" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></button></div>
-<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div><div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' 月租' : ''}</div></div></div>
+<div class="dov"><div class="dpr">${rm(x.price)}${rent ? '<small> 月租</small>' : ''}</div>${EN ? '' : `<div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' 月租' : ''}</div>`}</div></div>
 <button class="dfav${fav ? ' on' : ''}" type="button" id="dFav" aria-label="收藏"><svg viewBox="0 0 24 24"><path d="M12 20.500s-7.500-4.600-9.200-9.300C1.700 8 3.800 4.800 7 4.800c2 0 3.400 1 5 3 1.600-2 3-3 5-3 3.200 0 5.300 3.200 4.200 6.400-1.700 4.700-9.200 9.300-9.200 9.300Z"/></svg></button></div>
 <div class="dbody"><h3>${esc(x.project)}</h3>
 <div class="dloc">${IC_PIN}<span>${areaOf(x, AREA)}${TYPE[x.type] ? ' · ' + TYPE[x.type] : ''}</span>${FUR[x.furnish] ? `<span class="dpill">${FUR[x.furnish]}</span>` : ''}${x.posted ? `<span class="dpill">${postedTxt(x.posted)}</span>` : ''}</div>
@@ -1013,7 +1017,7 @@ ${x.lat != null ? `<div class="dgeo"><div class="hh">地理位置 · 地图看�
   const wc = $('wcBtn'); if (wc) wc.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(WECHAT); toast('微信号已复制：' + WECHAT + '，打开微信添加好友'); };
   $('dBack').onclick = closeSheet; $('dClose').onclick = closeSheet;
   $('dShare').onclick = async () => {      // only the link: the page behind it shows the rest
-    const url = `https://malaianjiashouji.com/${SLUG[x.area]}/${x.id}`, b = $('dShare');
+    const url = `${SITE}/${SLUG[x.area]}/${x.id}`, b = $('dShare');
     const tick = () => { b.classList.add('done'); b.setAttribute('aria-label', '已分享'); clearTimeout(b.t); b.t = setTimeout(() => { b.classList.remove('done'); b.setAttribute('aria-label', '分享'); }, 1800); };
     try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } tick(); } catch (e) { /* cancelled: no tick */ }
   };
@@ -1231,7 +1235,7 @@ function namePills(map, tag) {
 }
 function addAround() {
   aroundNames = AROUND.map(a => {
-    const el = document.createElement('div'); el.style.pointerEvents = 'none'; el.innerHTML = `<div class="olab" style="color:${a.c}">${a.n}${a.zh ? `<br>${a.zh}` : ''}</div>`;
+    const el = document.createElement('div'); el.style.pointerEvents = 'none'; el.innerHTML = `<div class="olab" style="color:${a.c}">${a.n}${a.zh && !EN ? `<br>${a.zh}` : ''}</div>`;
     new maplibregl.Marker({ element: el }).setLngLat(a.at).addTo(big); return el;
   });
   big.on('zoom', aroundTick);
@@ -1326,9 +1330,14 @@ $('zAll').onclick = () => { if (near) { if (nearOf(near).list.length) openArea('
 /* ===== places people search for: schools, malls, stations, landmarks =====
    The list comes from server/places.js; listings around are looked up by distance in a straight line. */
 let PLACES = [], HOT = [];
+// English names of places (the English page); the rest keep their own English words
+const PLACE_EN = { 'KLCC 双子塔': 'Petronas Twin Towers', 'TRX 敦拉萨国际贸易中心': 'TRX Tun Razak Exchange', '中国大使馆': 'Embassy of China', '韩国大使馆': 'Embassy of Korea',
+  'Alice Smith 爱丽丝史密斯学校（小学部）': 'Alice Smith School (Primary)', 'UTM 工艺大学吉隆坡校区': 'UTM Kuala Lumpur', 'KLCC 轻轨站': 'KLCC LRT', 'Bukit Bintang 地铁站 武吉免登': 'Bukit Bintang MRT',
+  'Ampang 轻轨站 安邦站': 'Ampang LRT', 'KL Sentral 中央车站': 'KL Sentral', 'KPJ Ampang Puteri 医院': 'KPJ Ampang Puteri Hospital' };
+const placeEn = n => PLACE_EN[n] || n.replace('地铁站', 'MRT').replace('轻轨站', 'LRT').replace('单轨站', 'Monorail').replace(/（[^）]*）/g, '').replace(/[\u3000-\u9fff\uff00-\uffef]+/g, ' ').replace(/\s+/g, ' ').trim();
 const placesP = getJson('/api/explore/places').then(d => {
-  PLACES = d.places.map(([k, n, w, lat, lng], i) => ({ i, k, n, lat, lng, hay: (n + ' ' + w).toLowerCase() }));
-  HOT = ['KLCC 双', 'ISKL', '花园国际', 'Mont Kiara Int', 'Pavilion KL', '中国大使馆', 'Alice', 'TRX 敦'].map(t => PLACES.find(p => p.n.startsWith(t))).filter(Boolean);
+  PLACES = d.places.map(([k, n, w, lat, lng], i) => ({ i, k, n: EN ? placeEn(n) : n, zh: n, lat, lng, hay: (n + ' ' + w + (EN ? ' ' + placeEn(n) : '')).toLowerCase() }));
+  HOT = ['KLCC 双', 'ISKL', '花园国际', 'Mont Kiara Int', 'Pavilion KL', '中国大使馆', 'Alice', 'TRX 敦'].map(t => PLACES.find(p => p.zh.startsWith(t))).filter(Boolean);
 }).catch(() => {});
 /* long two-language names use the Chinese part alone where room is short */
 const shortN = p => { const n = p.n.replace(/（.*）/, ''), zh = /[\u4e00-\u9fff]{5,}/.exec(n); return n.length > 22 && zh ? zh[0] : n; };
@@ -1778,7 +1787,7 @@ function vRow(x) {
   const bits = [x.beds ? x.beds + ' 房' : '', x.baths ? x.baths + ' 卫' : '', x.sqft ? nf0(x.sqft) + ' 平方尺' : '', TYPE[x.type], FUR[x.furnish]].filter(Boolean).map(esc).join(' · ');
   const r = x.kind === 'rent';
   return `<button class="vrow" type="button" data-id="${x.id}"><div class="vph">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}</div>
-<div class="vri"><div><span class="vtag ${x.kind}">${r ? '租' : '售'}</span><span class="vprice">${rm(x.price)}${r ? '<small> 月租</small>' : ''}</span></div>${x.posted ? `<div class="vmeta">${postedTxt(x.posted)}</div>` : ''}<div class="vmeta">${bits}</div><div class="vmeta">${cny(x.price, r)}</div></div><i>›</i></button>`;
+<div class="vri"><div><span class="vtag ${x.kind}">${r ? '租' : '售'}</span><span class="vprice">${rm(x.price)}${r ? '<small> 月租</small>' : ''}</span></div>${x.posted ? `<div class="vmeta">${postedTxt(x.posted)}</div>` : ''}<div class="vmeta">${bits}</div>${EN ? '' : `<div class="vmeta">${cny(x.price, r)}</div>`}</div><i>›</i></button>`;
 }
 const vRowSk = () => `<div class="vrow" style="pointer-events:none"><div class="vsk" style="width:78px;height:62px;border-radius:10px"></div><div class="vri" style="display:grid;gap:8px"><div class="vsk" style="height:14px;width:62%"></div><div class="vsk" style="height:10px;width:90%"></div><div class="vsk" style="height:10px;width:45%"></div></div></div>`;
 const cardSk = () => `<div class="vgc"><div class="vcv ld"></div><div class="vbd"><div class="vsk" style="height:13px;width:80%"></div><div class="vsk" style="height:13px;width:55%;margin-top:6px"></div><div class="vsk" style="height:10px;width:40%;margin-top:10px"></div></div></div>`;
@@ -1831,7 +1840,7 @@ const CI = {
 function cRow(x) {
   const r = x.kind === 'rent', fav = favs.has(x.id), m2 = Math.round(x.sqft * 0.0929);
   const psf = x.sqft ? (x.price / x.sqft) : 0, psfT = psf ? '约 RM ' + (psf >= 100 ? Math.round(psf).toLocaleString('en-US') : psf.toFixed(2)) + '/sqft' : '';
-  const yv = x.price * RATE, cn = '≈ ¥' + (r ? (yv >= 2e4 ? (yv / 1e4).toFixed(2) + '万/月' : Math.round(yv).toLocaleString('en-US') + ' 月租') : (yv >= 1e5 ? Math.round(yv / 1e4) + '万' : Math.round(yv).toLocaleString('en-US'))), sub = [cn, psfT].filter(Boolean).join(' | ');
+  const yv = x.price * RATE, cn = '≈ ¥' + (r ? (yv >= 2e4 ? (yv / 1e4).toFixed(2) + '万/月' : Math.round(yv).toLocaleString('en-US') + ' 月租') : (yv >= 1e5 ? Math.round(yv / 1e4) + '万' : Math.round(yv).toLocaleString('en-US'))), sub = [EN ? '' : cn, psfT].filter(Boolean).join(' | ');
   const bed = x.beds ? esc(x.beds) + ' 房' + (x.baths ? ' | ' + esc(x.baths) + ' 卫' : '') : '';
   return `<div class="ccard" role="button" tabindex="0" data-id="${x.id}"><div class="cph">${x.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(x.photo)}" onload="this.classList.add('ok')" onerror="this.remove()">` : ''}<span class="crib">${r ? '出租' : '出售'}</span></div>
 <div class="cbd"><div class="cr1"><span class="cpr">${rm(x.price)}${r ? '<small> /月</small>' : ''}</span><span class="cbg${r ? ' rent' : ''}">${r ? '出租 · For Rent' : '出售 · For Sale'}</span><button class="cfav${fav ? ' on' : ''}" type="button" data-cfav="${x.id}">${CI.heart}收藏</button></div>
@@ -2044,12 +2053,12 @@ if ('IntersectionObserver' in window) new IntersectionObserver(es => { if (es[0]
 
 /* ===== a shared link (/<area>/<number>) opens that listing on top of the home page ===== */
 const SLUG = { klcc: 'klcc', montkiara: 'mont-kiara', ampang: 'ampang', bukittunku: 'bukit-tunku', damansara: 'damansara-heights', kepong: 'kepong', desaparkcity: 'desa-parkcity' };
-const sharedId = (/^\/(?:p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-parkcity)\/([0-9a-f]{10})\/?$/.exec(location.pathname) || [])[1];
+const sharedId = (/^\/(?:p|klcc|mont-kiara|ampang|bukit-tunku|damansara-heights|kepong|desa-parkcity)\/([0-9a-f]{10})\/?$/.exec(PATH) || [])[1];
 /* ===== an area link (/<area>, e.g. /desa-parkcity) opens the map on that area with its full list of listings ===== */
 async function shareArea(k, b) {
   if (!k || !SLUG[k]) return;
   track('share', k, '区域');
-  const url = `https://malaianjiashouji.com/${SLUG[k]}`;
+  const url = `${SITE}/${SLUG[k]}`;
   try { if (navigator.share) await navigator.share({ title: `${AREA[k]} 全部房源 · 马来安家手记`, url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
 }
 /* a condo link (/<area>/<condo name>, e.g. /desa-parkcity/park-place) opens that condo's page with all its listings */
@@ -2057,11 +2066,11 @@ const pslug = n => String(n || '').toLowerCase().normalize('NFKD').replace(/[^a-
 async function shareCondo(g) {
   if (!SLUG[g.area] || !pslug(g.project)) return;
   track('share', g.area, g.project);
-  const url = `https://malaianjiashouji.com/${SLUG[g.area]}/${pslug(g.project)}`;
+  const url = `${SITE}/${SLUG[g.area]}/${pslug(g.project)}`;
   try { if (navigator.share) await navigator.share({ title: `${g.project} 全部房源 · 马来安家手记`, url }); else { await navigator.clipboard.writeText(url); toast('链接已复制'); } } catch (e) { /* cancelled */ }
 }
 const sharedCondo = (() => {
-  const m = /^\/([a-z-]+)\/([a-z0-9-]+)\/?$/.exec(location.pathname), k = m && Object.keys(SLUG).find(a => SLUG[a] === m[1]);
+  const m = /^\/([a-z-]+)\/([a-z0-9-]+)\/?$/.exec(PATH), k = m && Object.keys(SLUG).find(a => SLUG[a] === m[1]);
   return k && !/^[0-9a-f]{10}$/.test(m[2]) ? { k, s: m[2] } : null;
 })();
 if (sharedCondo) setTimeout(() => {
@@ -2075,7 +2084,7 @@ if (sharedCondo) setTimeout(() => {
   };
   go();
 }, 0);
-const sharedArea = Object.keys(SLUG).find(k => new RegExp(`^/${SLUG[k]}/?$`).test(location.pathname));
+const sharedArea = Object.keys(SLUG).find(k => new RegExp(`^/${SLUG[k]}/?$`).test(PATH));
 if (sharedArea) setTimeout(() => {      // after the whole script has run (openMap uses track, defined further down)
   openMap();
   let n = 0;
@@ -2086,7 +2095,7 @@ if (sharedArea) setTimeout(() => {      // after the whole script has run (openM
   go();
 }, 0);
 if (sharedId) getJson('/api/explore/item?id=' + sharedId).then(d => {
-  if (!d || !d.item) { history.replaceState(history.state, '', '/'); return toast('这套房源已下架，看看其他房源吧'); }
+  if (!d || !d.item) { history.replaceState(history.state, '', HOME); return toast('这套房源已下架，看看其他房源吧'); }
   byId.set(d.item.id, d.item); detail(d.item.id);
 }).catch(() => toast('房源暂时打不开，请稍后再试'));
 
@@ -2135,7 +2144,7 @@ const track = (() => {
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href],button'); if (!a) return;
     const h = a.getAttribute('href') || '';
-    const ev = a.id === 'ownerLink' ? 'owner' : /whatsapp\.com|wa\.me/.test(h) ? (/预约/.test(a.textContent) ? 'book' : 'wa') : h.startsWith('tel:') ? 'tel' : a.id === 'dShare' ? 'share' : a.id === 'wcBtn' ? 'wechat' : '';
+    const ev = a.id === 'ownerLink' ? 'owner' : /whatsapp\.com|wa\.me/.test(h) ? (/预约|Book/.test(a.textContent) ? 'book' : 'wa') : h.startsWith('tel:') ? 'tel' : a.id === 'dShare' ? 'share' : a.id === 'wcBtn' ? 'wechat' : '';
     if (!ev) return;
     const x = $('sheet').classList.contains('on') && $('sheet').classList.contains('det') ? tCur : null, g = !x && $('vSheet').classList.contains('open') ? curG : null;
     add(ev, x ? x.id : '', x ? x.project : g ? g.project : PLACE_OF[a.id] || '');

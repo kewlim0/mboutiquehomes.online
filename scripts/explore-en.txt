@@ -1,0 +1,266 @@
+# Chinese -> English for the English page (see make-explore-en.js). "- " line = text in index.html, "+ " line = English.
+# Lines starting with anything else are notes. Order matters: longer texts first.
+
+## property types
+- const TYPE = { 'Condominium': '公寓', 'Service Residence': '服务式公寓', 'Apartment': '公寓', 'Semi-Detached House': '半独立屋', '2-storey Terraced House': '排屋', 'Residential Land': '住宅地',
++ const TYPE = { 'Condominium': 'Condominium', 'Service Residence': 'Serviced residence', 'Apartment': 'Apartment', 'Semi-Detached House': 'Semi-detached house', '2-storey Terraced House': 'Terraced house', 'Residential Land': 'Residential land',
+-   'Bungalow House': '独栋别墅', 'Link Bungalow': '连栋别墅', 'Zero-Lot Bungalow': '独栋别墅', 'Twin Villas': '双拼别墅', 'Cluster House': '集群排屋', 'Townhouse': '联排别墅', 'Bungalow Land': '别墅地', 'Flat': '组屋', 'Office': '办公室', 'Shop': '店铺', 'Retail Space': '零售店面', 'Retail Office': '商铺办公', 'Shop-Office': '商住店屋', 'Hotel / Resort': '酒店', 'Commercial Land': '商业地',
++   'Bungalow House': 'Bungalow', 'Link Bungalow': 'Link bungalow', 'Zero-Lot Bungalow': 'Bungalow', 'Twin Villas': 'Twin villa', 'Cluster House': 'Cluster house', 'Townhouse': 'Townhouse', 'Bungalow Land': 'Bungalow land', 'Flat': 'Flat', 'Office': 'Office', 'Shop': 'Shop', 'Retail Space': 'Retail space', 'Retail Office': 'Retail office', 'Shop-Office': 'Shop office', 'Hotel / Resort': 'Hotel', 'Commercial Land': 'Commercial land',
+-   'Terraced House': '排屋', '1-storey Terraced House': '排屋', '2.5-storey Terraced House': '排屋', '3-storey Terraced House': '排屋', '3.5-storey Terraced House': '排屋', '4-storey Terraced House': '排屋', '4.5-storey Terraced House': '排屋' };
++   'Terraced House': 'Terraced house', '1-storey Terraced House': 'Terraced house', '2.5-storey Terraced House': 'Terraced house', '3-storey Terraced House': 'Terraced house', '3.5-storey Terraced House': 'Terraced house', '4-storey Terraced House': 'Terraced house', '4.5-storey Terraced House': 'Terraced house' };
+
+## RMB (not shown on the English page; words only so no Chinese is left)
+- return '≈ ¥' + (v >= 1e5 ? Math.round(v / 1e4) + ' 万' : Math.round(v).toLocaleString('en-US')) + (rent ? ' 月租' : '');
++ return '≈ ¥' + Math.round(v).toLocaleString('en-US') + (rent ? ' /mo' : '');
+- <div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' 月租' : ''}</div>
++ <div class="dcn">≈ ¥${cnyFull} &nbsp;|&nbsp; $${usdFull} USD${rent ? ' /mo' : ''}</div>
+- cn = '≈ ¥' + (r ? (yv >= 2e4 ? (yv / 1e4).toFixed(2) + '万/月' : Math.round(yv).toLocaleString('en-US') + ' 月租') : (yv >= 1e5 ? Math.round(yv / 1e4) + '万' : Math.round(yv).toLocaleString('en-US')))
++ cn = '≈ ¥' + Math.round(yv).toLocaleString('en-US') + (r ? ' /mo' : '')
+
+## listing cards
+- '<small> 月租</small>'
++ '<small> /mo</small>'
+- '<small> /月</small>'
++ '<small> /mo</small>'
+- <span class="tag ${x.kind}">${rent ? '出租' : '出售'}</span>
++ <span class="tag ${x.kind}">${rent ? 'For rent' : 'For sale'}</span>
+- ${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '面积待定'}
++ ${x.sqft ? x.sqft.toLocaleString('en-US') + ' sq ft' : 'Size TBC'}
+- ${esc(x.beds || '—')} 房${x.baths ? ' | ' + esc(x.baths) + ' 卫' : ''}
++ ${esc(x.beds || '—')} bed${x.baths ? ' | ' + esc(x.baths) + ' bath' : ''}
+- <span class="btn">查看详情
++ <span class="btn">View details
+- $('total').textContent = allCount.toLocaleString('en-US') + ' 套';
++ $('total').textContent = allCount.toLocaleString('en-US') + ' homes';
+- '<p class="empty">没有符合条件的房源，试试放宽筛选条件。</p>'
++ '<p class="empty">No listings match. Try fewer filters.</p>'
+- toast('读取失败，请再往下滑一次');
++ toast("Couldn't load more. Scroll down again.");
+- '<p class="empty">房源暂时读不出来，请检查网络后再试。</p>'
++ '<p class="empty">Listings could not be loaded. Check your connection and try again.</p>'
+- `${cur.n.toLocaleString('en-US')} 套房源 · ${cur.groups.length} 个楼盘`
++ `${cur.n.toLocaleString('en-US')} listings · ${cur.groups.length} condos`
+- `${cur.n.toLocaleString('en-US')} 套房源 · 按区域浏览`
++ `${cur.n.toLocaleString('en-US')} listings · browse by area`
+- '没有符合条件的房源，试试放宽筛选'
++ 'No listings match. Try fewer filters.'
+
+## WhatsApp messages the visitor sends
+- waLink('你好，我想了解吉隆坡的房源。')
++ waLink("Hi, I'd like to know more about homes in Kuala Lumpur.")
+- waLink('你好，我想出租 / 出售我的房产，想预约上门拍摄与估价。')
++ waLink("Hi, I'd like to rent out / sell my property and book a home visit for photos and a valuation.")
+- waLink('你好，我想咨询吉隆坡的房源。')
++ waLink("Hi, I have a question about homes in Kuala Lumpur.")
+- waLink('你好，我想联系顾问。')
++ waLink("Hi, I'd like to talk to an advisor.")
+- const msg = `你好，我想了解这套房源：${x.project}（${areaOf(x, AREA_SHORT)}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
++ const msg = `Hi, I'd like to know more about this listing: ${x.project} (${areaOf(x, AREA_SHORT)}, ${rent ? 'for rent' : 'for sale'}, ${rm(x.price)}${rent ? ' /mo' : ''}).`;
+- const bookMsg = `你好，我想预约看房：${x.project}（${areaOf(x, AREA_SHORT)}，${rent ? '出租' : '出售'}，${rm(x.price)}${rent ? ' 月租' : ''}）。`;
++ const bookMsg = `Hi, I'd like to book a viewing: ${x.project} (${areaOf(x, AREA_SHORT)}, ${rent ? 'for rent' : 'for sale'}, ${rm(x.price)}${rent ? ' /mo' : ''}).`;
+
+## listing page
+- ${rent ? '出租 · For Rent' : '出售 · For Sale'}
++ ${rent ? 'For Rent' : 'For Sale'}
+- ${r ? '出租 · For Rent' : '出售 · For Sale'}
++ ${r ? 'For Rent' : 'For Sale'}
+- aria-label="分享"
++ aria-label="Share"
+- aria-label="收藏"
++ aria-label="Save"
+- esc(x.beds || '—') + ' 房' + (x.baths ? ' | ' + esc(x.baths) + ' 卫' : '')
++ esc(x.beds || '—') + ' bed' + (x.baths ? ' | ' + esc(x.baths) + ' bath' : '')
+- ${x.beds || !isCom() ? '房型' : '类型'}
++ ${x.beds || !isCom() ? 'Rooms' : 'Type'}
+- <b>${x.sqft ? x.sqft.toLocaleString('en-US') + ' 平方尺' : '—'}</b><span>${x.sqft ? '约 ' + m2 + ' ㎡' + (/Condominium|Apartment|Service/.test(x.type) ? ' · 建筑面积' : '') : '面积'}</span>
++ <b>${x.sqft ? x.sqft.toLocaleString('en-US') + ' sq ft' : '—'}</b><span>${x.sqft ? 'About ' + m2 + ' m²' + (/Condominium|Apartment|Service/.test(x.type) ? ' · built-up' : '') : 'Size'}</span>
+- + ' / 平方尺'}</b><span>令吉 / 平方尺<br>(RM/sqft)</span>
++ + ' / sq ft'}</b><span>Ringgit per sq ft<br>(RM/sqft)</span>
+- <div class="hh">地理位置 · 地图看房</div>
++ <div class="hh">Location · see it on the map</div>
+- <small>查看周边房源 / 交通配套</small>
++ <small>Nearby homes</small>
+- ${x.area === 'klcc' ? 'KLCC 双子塔' : areaOf(x, AREA_SHORT)}
++ ${x.area === 'klcc' ? 'KLCC' : areaOf(x, AREA_SHORT)}
+- 进入地图看房</span>
++ Open on the map</span>
+- <div class="hh">房源亮点 / Highlights</div>
++ <div class="hh">Highlights</div>
+- ['bed', x.beds ? x.beds + ' 房' : ''], ['size', x.sqft ? '约 ' + m2 + ' ㎡' : ''], ['star', recent ? '新上架' : '']
++ ['bed', x.beds ? x.beds + ' bed' : ''], ['size', x.sqft ? 'About ' + m2 + ' m²' : ''], ['star', recent ? 'New listing' : '']
+- ${esc(x.project)} · 优质房源</div><p>价格及是否可${rent ? '租' : '售'}以顾问确认为准。部分房源由合作经纪提供，可安排 co-broke。</p>
++ ${esc(x.project)} · Quality listing</div><p>Price and availability ${rent ? 'for rent' : 'for sale'} are confirmed by our advisors. Some listings come from partner agents; co-broke can be arranged.</p>
+- <small>马来安家手记 · 专属置业顾问</small>
++ <small>Malaianjiashouji · Your property advisor</small>
+- ${ICON_PH}电话咨询</a>
++ ${ICON_PH}Call</a>
+- rel="noopener">预约看房</a>
++ rel="noopener">Book a viewing</a>
+- ${ICON_WC}微信</button>
++ ${ICON_WC}WeChat</button>
+- ${ICON_WA}WhatsApp 咨询</a>
++ ${ICON_WA}WhatsApp</a>
+- toast('微信号已复制：' + WECHAT + '，打开微信添加好友');
++ toast('WeChat ID copied: ' + WECHAT + '. Open WeChat to add us.');
+- b.setAttribute('aria-label', '已分享');
++ b.setAttribute('aria-label', 'Shared');
+- b.setAttribute('aria-label', '分享');
++ b.setAttribute('aria-label', 'Share');
+- toast('链接已复制')
++ toast('Link copied')
+
+## map pop-up on a listing
+- aria-label="地图看房"
++ aria-label="Map view"
+- `步行约 ${Math.max(1, Math.round(walk))} 分钟至 ${esc(shortN(st.p))}`
++ `About ${Math.max(1, Math.round(walk))} min walk to ${esc(shortN(st.p))}`
+- `距 ${esc(shortN(st.p))} 约 ${kmTxt(st.km)}`
++ `About ${kmTxt(st.km)} from ${esc(shortN(st.p))}`
+- `紧邻 ${esc(shortN(mk.p))}`
++ `Next to ${esc(shortN(mk.p))}`
+- `距 ${esc(shortN(mk.p))} 约 ${kmTxt(mk.km)}`
++ `About ${kmTxt(mk.km)} from ${esc(shortN(mk.p))}`
+- ${ICON_MAP}地图看房<i></i>在地图上看房</div>
++ ${ICON_MAP}Map view<i></i>See it on the map</div>
+- aria-label="进入地图看房"
++ aria-label="Open the map"
+- id="mpGo">进入地图看房</button><button class="all" type="button" id="mpAll">查看全景地图</button>
++ id="mpGo">Open the map</button><button class="all" type="button" id="mpAll">See the whole map</button>
+
+## embassy area
+- (x.emb ? ' · 使馆区' : '')
++ (x.emb ? ' · Embassy Row' : '')
+- embTag.textContent = '使馆区';
++ embTag.textContent = 'Embassy Row';
+- </svg>使馆区</${tag}>
++ </svg>Embassy Row</${tag}>
+
+## map
+- `查看附近 ${nf0(nr.n)} 套房源 ›` : '附近暂时没有房源') : `查看 ${AREA_SHORT2[zone]} 全部 ${nf0(a.r + a.s)} 套房源 ›`
++ `See ${nf0(nr.n)} listings nearby ›` : 'No listings nearby yet') : `See all ${nf0(a.r + a.s)} listings in ${AREA_SHORT2[zone]} ›`
+- aria-label="${esc(g.project)} ${g.n} 套"><i></i><span><b>${esc(g.project)}</b>${g.n}套</span>
++ aria-label="${esc(g.project)}, ${g.n} listings"><i></i><span><b>${esc(g.project)}</b>${g.n}</span>
+- const kmTxt = d => d < 1 ? Math.max(50, Math.round(d * 20) * 50) + ' 米' : d.toFixed(1) + ' 公里';
++ const kmTxt = d => d < 1 ? Math.max(50, Math.round(d * 20) * 50) + ' m' : d.toFixed(1) + ' km';
+- return m < 60 ? m + ' 分钟' : Math.floor(m / 60) + ' 小时' + (m % 60 ? ' ' + m % 60 + ' 分' : '');
++ return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '');
+- '暂时算不到路线' : '正在算路线…'
++ 'No route found' : 'Finding the route…'
+- <em>到</em>
++ <em>to</em>
+- ${one('car', '开车')}${one('foot', '走路')}</div><div class="tf"><span>开车时间没有算塞车</span><button type="button" data-go>看这里 ${trip.g.n} 套房源 ›</button>
++ ${one('car', 'Drive')}${one('foot', 'Walk')}</div><div class="tf"><span>Driving time without traffic</span><button type="button" data-go>See ${trip.g.n} listings here ›</button>
+- `<span class="to">到 ${esc(shortN(p))}</span><u>看路线 ›</u><hr>`
++ `<span class="to">To ${esc(shortN(p))}</span><u>Route ›</u><hr>`
+- aria-label="查看 ${esc(at.project)} 的 ${g.n} 套房源">${g.n}<span class="nm">${esc(at.project)}<em>${g.n} 套 ›</em>
++ aria-label="See ${g.n} listings at ${esc(at.project)}">${g.n}<span class="nm">${esc(at.project)}<em>${g.n} listings ›</em>
+
+## map search
+- `${c.r} 公里内 ${nf0(c.n)} 套房源` : '附近暂时没有房源'
++ `${nf0(c.n)} listings within ${c.r} km` : 'No listings nearby yet'
+- 热门地点 · 点一下看附近房源</div>
++ Popular places · tap to see listings nearby</div>
+- '<div class="vgt">地点 · 看附近房源</div>'
++ '<div class="vgt">Places · listings nearby</div>'
+- '<div class="vgt">楼盘</div>'
++ '<div class="vgt">Condos</div>'
+- <small>${AREA_SHORT2[g.area]} · ${g.n} 套房源</small>
++ <small>${AREA_SHORT2[g.area]} · ${g.n} listings</small>
+- '<div class="vhit none">没有找到这个地点，当前筛选下也没有匹配的楼盘</div>'
++ '<div class="vhit none">No place or condo matches this search with the current filters</div>'
+
+## area dock
+- <div class="n">${g.n} <small>套房源</small></div><div class="sp"><span class="km">距离 ${kmTxt(g.km)}</span></div>
++ <div class="n">${g.n} <small>listings</small></div><div class="sp"><span class="km">${kmTxt(g.km)} away</span></div>
+- <span><i class="dg"></i>租 ${g.r}</span>
++ <span><i class="dg"></i>Rent ${g.r}</span>
+- <span><i class="dl"></i>售 ${g.s}</span>
++ <span><i class="dl"></i>Sale ${g.s}</span>
+- '<div class="nrno">附近 5 公里内，当前筛选下没有房源</div>'
++ '<div class="nrno">No listings within 5 km with the current filters</div>'
+- <span><i class="dg"></i>租 ${nf(a.r)}</span><span><i class="dl"></i>售 ${nf(a.s)}</span>
++ <span><i class="dg"></i>Rent ${nf(a.r)}</span><span><i class="dl"></i>Sale ${nf(a.s)}</span>
+
+## dates and rooms
+- md = (d.getMonth() + 1) + '月' + d.getDate() + '日'
++ md = d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]
+- return '发布于 ' + (k <= 0 ? '今天 ' : k === 1 ? '昨天 ' : md + ' ') + hm;
++ return 'Posted ' + (k <= 0 ? 'today ' : k === 1 ? 'yesterday ' : md + ' ') + hm;
+- (b[0] ? b[0] + ' 房' : 'Studio') : (b[0] ? b[0] : 'Studio') + '–' + b[1] + ' 房');
++ (b[0] ? b[0] + ' bed' : 'Studio') : (b[0] ? b[0] : 'Studio') + '–' + b[1] + ' bed');
+- [x.beds ? x.beds + ' 房' : '', x.baths ? x.baths + ' 卫' : '', x.sqft ? nf0(x.sqft) + ' 平方尺' : '', TYPE[x.type], FUR[x.furnish]]
++ [x.beds ? x.beds + ' bed' : '', x.baths ? x.baths + ' bath' : '', x.sqft ? nf0(x.sqft) + ' sq ft' : '', TYPE[x.type], FUR[x.furnish]]
+- <span class="vtag ${x.kind}">${r ? '租' : '售'}</span>
++ <span class="vtag ${x.kind}">${r ? 'Rent' : 'Sale'}</span>
+
+## condo page
+- const SORTS = [['new', '按最新发布排序', '最新发布 ↓'], ['low', '按价格从低到高', '价格最低 ↑'], ['high', '按价格从高到低', '价格最高 ↓']];
++ const SORTS = [['new', 'Sort by newest', 'Newest ↓'], ['low', 'Sort by price: low to high', 'Lowest price ↑'], ['high', 'Sort by price: high to low', 'Highest price ↓']];
+- psfT = psf ? '约 RM '
++ psfT = psf ? 'About RM '
+- const bed = x.beds ? esc(x.beds) + ' 房' + (x.baths ? ' | ' + esc(x.baths) + ' 卫' : '') : '';
++ const bed = x.beds ? esc(x.beds) + ' bed' + (x.baths ? ' | ' + esc(x.baths) + ' bath' : '') : '';
+- <span class="crib">${r ? '出租' : '出售'}</span>
++ <span class="crib">${r ? 'For rent' : 'For sale'}</span>
+- ${CI.heart}收藏</button>
++ ${CI.heart}Save</button>
+- [['all', '全部', c.all], ['rent', '出租', c.rent], ['sale', '出售', c.sale]]
++ [['all', 'All', c.all], ['rent', 'For rent', c.rent], ['sale', 'For sale', c.sale]]
+- [['b-all', '不限房型', gq.beds === 'all'], ['b3', '3房+', gq.beds === '3+'], ['b4', '4房+', gq.beds === '4+']]), ['fur', isCom() ? '有装修' : '带家具', gq.fur === 'any']
++ [['b-all', 'Any rooms', gq.beds === 'all'], ['b3', '3+ beds', gq.beds === '3+'], ['b4', '4+ beds', gq.beds === '4+']]), ['fur', isCom() ? 'Fitted' : 'Furnished', gq.fur === 'any']
+- '<p class="vempty">没有符合条件的房源。</p>'
++ '<p class="vempty">No listings match.</p>'
+- `为您找到 ${nf0(gTotal)} 套房源`
++ `${nf0(gTotal)} listings found`
+- '<p class="vempty">读取失败，请再点一次。</p>'
++ '<p class="vempty">Could not load. Tap again.</p>'
+- + '-' + g.bd[1]) + ' 房' : ''
++ + '-' + g.bd[1]) + ' bed' : ''
+- <span>${AREA_SHORT2[g.area]} · 吉隆坡 | ${g.n} 套房源
++ <span>${AREA_SHORT2[g.area]} · Kuala Lumpur | ${g.n} listings
+- `出租 ${g.r} 套 · 出售 ${g.s} 套` + (g.ps ? ` <em>|</em> 均价 RM ${nf0(g.ps)}/sqft` : '')
++ `${g.r} for rent · ${g.s} for sale` + (g.ps ? ` <em>|</em> average RM ${nf0(g.ps)}/sqft` : '')
+
+## area list
+- <div class="vln"><b>${g.n}</b> 套房源
++ <div class="vln"><b>${g.n}</b> listings
+- `<span class="km">距离 ${kmTxt(g.km)}</span> · ` : ''}${g.n} 套房源${g.r ? ' · 租 ' + g.r : ''}${g.s ? ' · 售 ' + g.s : ''}
++ `<span class="km">${kmTxt(g.km)} away</span> · ` : ''}${g.n} listings${g.r ? ' · rent ' + g.r : ''}${g.s ? ' · sale ' + g.s : ''}
+- shortN(near) + ' 附近' : AREA[k]
++ 'Near ' + shortN(near) : AREA[k]
+- (nr ? `${nr.r} 公里内 ` : '') + `${nf0(a.r + a.s)} 套房源 · 租 ${nf0(a.r)} · 售 ${nf0(a.s)} · ` + (q ? `${pl.length}/${all.length} 个楼盘` : `${all.length} 个楼盘`)
++ (nr ? `Within ${nr.r} km · ` : '') + `${nf0(a.r + a.s)} listings · rent ${nf0(a.r)} · sale ${nf0(a.s)} · ` + (q ? `${pl.length}/${all.length} condos` : `${all.length} condos`)
+- ${q ? '没有匹配“' + esc(areaQ.trim()) + '”的楼盘。' : '这个区域在当前筛选下没有房源。'}
++ ${q ? 'No condo matches “' + esc(areaQ.trim()) + '”.' : 'No listings in this area with the current filters.'}
+- `${nf0(k === 'near' ? nearOf(near).n : a.r + a.s)} 套房源`
++ `${nf0(k === 'near' ? nearOf(near).n : a.r + a.s)} listings`
+
+## add to home screen
+- toast('已添加到桌面')
++ toast('Added to your home screen')
+- <h3>添加到 iPhone 桌面</h3>
++ <h3>Add to your iPhone home screen</h3>
+- <span>点浏览器的<b>分享</b>按钮<br><small style="color:var(--mute)">看不到的话，先点 ⋯ 再点分享</small></span>
++ <span>Tap the browser's <b>Share</b> button<br><small style="color:var(--mute)">Can't see it? Tap ⋯ first, then Share</small></span>
+- <span>往下滑，选<b>添加到主屏幕</b></span>
++ <span>Scroll down and choose <b>Add to Home Screen</b></span>
+- <span>点右上角的<b>添加</b></span>
++ <span>Tap <b>Add</b> at the top right</span>
+
+## sharing and shared links
+- title: `${AREA[k]} 全部房源 · 马来安家手记`
++ title: `All listings in ${AREA[k]} · Malaianjiashouji`
+- title: `${g.project} 全部房源 · 马来安家手记`
++ title: `All listings at ${g.project} · Malaianjiashouji`
+- toast('这个楼盘暂时没有房源，看看这个区域的其他房源吧')
++ toast('This condo has no listings right now. Here are others in the same area.')
+- toast('这套房源已下架，看看其他房源吧')
++ toast('This listing is no longer available. Have a look at the others.')
+- toast('房源暂时打不开，请稍后再试')
++ toast("This listing can't be opened right now. Please try again later.")
+- b.textContent = '开发者模式 · 不计入统计';
++ b.textContent = 'Developer mode · not counted in stats';
+
+## layout: English words are longer
+- .frow{display:grid;grid-template-columns:36px minmax(0,1fr);
++ .frow{display:grid;grid-template-columns:50px minmax(0,1fr);

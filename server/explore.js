@@ -268,6 +268,11 @@ function sitemap() {
   const urls = [`<url><loc>https://malaianjiashouji.com/</loc><lastmod>${day(items[0] && items[0].seen)}</lastmod></url>`]
     .concat(Object.values(SLUG).map((s) => `<url><loc>https://malaianjiashouji.com/${s}</loc><lastmod>${day(items[0] && items[0].seen)}</lastmod></url>`))
     .concat(items.map((x) => `<url><loc>https://malaianjiashouji.com/${SLUG[x.area]}/${x.id}</loc><lastmod>${day(x.seen)}</lastmod></url>`));
+  // the English copies (/en/...); one sitemap holds at most 50,000 addresses, so English listings stop short of that
+  const en = [`<url><loc>https://malaianjiashouji.com/en</loc><lastmod>${day(items[0] && items[0].seen)}</lastmod></url>`]
+    .concat(Object.values(SLUG).map((s) => `<url><loc>https://malaianjiashouji.com/en/${s}</loc><lastmod>${day(items[0] && items[0].seen)}</lastmod></url>`))
+    .concat(items.map((x) => `<url><loc>https://malaianjiashouji.com/en/${SLUG[x.area]}/${x.id}</loc><lastmod>${day(x.seen)}</lastmod></url>`));
+  urls.push(...en.slice(0, Math.max(0, 49000 - urls.length)));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
