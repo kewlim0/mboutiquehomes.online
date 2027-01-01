@@ -40,14 +40,18 @@ function start(text) {
   if (!url) return { error: '请贴 iProperty 的房源链接（像 iproperty.com.my/property/…/rent-123456/）' };
   if (running) return { error: '上一个还在收录，请等它完成' };
   const key = crypto.randomBytes(8).toString('hex');
-  const job = { state: 'running', at: Date.now() };
+  const job = { state: 'running', step: 'start', at: Date.now() };
   jobs.set(key, job);
   running = key;
   for (const [k, j] of jobs) if (Date.now() - j.at > 30 * 60e3) jobs.delete(k);
   let out = '';
   const p = spawn(QD + '/venv/bin/python', [QD + '/add_listing.py', url, '--dir', DATA_DIR], { cwd: QD, stdio: ['ignore', 'pipe', 'ignore'] });
   const timer = setTimeout(() => p.kill('SIGTERM'), 240e3);
-  p.stdout.on('data', (b) => { out += b; if (out.length > 1e5) out = out.slice(-1e4); });
+  p.stdout.on('data', (b) => {
+    out += b; if (out.length > 1e5) out = out.slice(-1e4);
+    const m = out.match(/\{"step": "(\w+)"\}\n(?![\s\S]*\{"step")/);   // the latest step line
+    if (m) job.step = m[1];
+  });
   p.on('error', () => { clearTimeout(timer); finish(job, { error: '服务器上的收录程序启动不了' }); });
   p.on('close', () => {
     clearTimeout(timer);
@@ -62,7 +66,7 @@ function start(text) {
 function status(key) {
   const j = /^[0-9a-f]{16}$/.test(key) && jobs.get(key);
   if (!j) return null;
-  return { state: j.state, error: j.error, result: j.result, secs: Math.round((Date.now() - j.at) / 1000) };
+  return { state: j.state, step: j.step, error: j.error, result: j.result, secs: Math.round((Date.now() - j.at) / 1000) };
 }
 
 module.exports = { start, status, linkOf };
