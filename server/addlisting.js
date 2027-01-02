@@ -19,7 +19,7 @@ function linkOf(text) {
     const u = new URL(m[0]);
     if (!/(^|\.)iproperty\.com\.my$/i.test(u.hostname)) return null;
     if (/\/(rent|sale)-\d{5,12}\/?$/.test(u.pathname)) return 'https://www.iproperty.com.my' + u.pathname;
-    if (/^\/(commercial-)?property-for-(rent|sale)\/?$|^\/(in|property)-[a-z0-9-]+\/?$/.test(u.pathname)) return 'https://www.iproperty.com.my' + u.pathname + u.search;
+    if (/^\/[a-z0-9-]+(\/[a-z0-9-]+)*\/?$/i.test(u.pathname) && !/^\/agen(t|cy)/.test(u.pathname)) return 'https://www.iproperty.com.my' + u.pathname + u.search;   // search pages, project pages
     return null;
   } catch (e) { return null; }
 }
@@ -66,7 +66,7 @@ function finishMany(job, d) {
 
 function start(text) {
   const url = linkOf(text);
-  if (!url) return { error: '请贴 iProperty 的房源链接（像 iproperty.com.my/property/…/rent-123456/）' };
+  if (!url) return { error: '请贴 iProperty 的房源链接或搜索结果页链接' };
   if (running) return { error: '上一个还在收录，请等它完成' };
   const key = crypto.randomBytes(8).toString('hex');
   const job = { state: 'running', step: 'start', at: Date.now() };
