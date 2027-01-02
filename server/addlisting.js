@@ -11,27 +11,56 @@ const DATA_DIR = process.env.EXPLORE_DATA_DIR || QD;
 const jobs = new Map();
 let running = null;
 
+// one listing (…/rent-123456/) or a search result page (…/property-for-rent?…): add_listing.py handles both
 function linkOf(text) {
   const m = /https?:\/\/[^\s"'<>，。]+/i.exec(String(text || ''));
   if (!m) return null;
   try {
     const u = new URL(m[0]);
-    if (!/(^|\.)iproperty\.com\.my$/i.test(u.hostname) || !/\/(rent|sale)-\d{5,12}\/?$/.test(u.pathname)) return null;
-    return 'https://www.iproperty.com.my' + u.pathname;
+    if (!/(^|\.)iproperty\.com\.my$/i.test(u.hostname)) return null;
+    if (/\/(rent|sale)-\d{5,12}\/?$/.test(u.pathname)) return 'https://www.iproperty.com.my' + u.pathname;
+    if (/^\/(commercial-)?property-for-(rent|sale)\/?$|^\/(in|property)-[a-z0-9-]+\/?$/.test(u.pathname)) return 'https://www.iproperty.com.my' + u.pathname + u.search;
+    return null;
   } catch (e) { return null; }
 }
+const pslug = (n) => String(n || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const hashOf = (raw) => crypto.createHash('sha1').update('mbh-explore|' + raw).digest('hex').slice(0, 10);
 
 function finish(job, d) {
   running = null;
   if (!d || !d.ok) { job.state = 'error'; job.error = (d && d.error) || '收录失败，请稍后再试'; return; }
-  const id = crypto.createHash('sha1').update('mbh-explore|' + d.id).digest('hex').slice(0, 10);
   explore.refresh();
+  if (d.mode === 'many') return finishMany(job, d);
+  const id = hashOf(d.id);
   const x = explore.get().items.find((i) => i.id === id);
   if (!x) { job.state = 'error'; job.error = '读到了，但这套房源没能放进网站（价格或区域不对）'; return; }
   job.state = 'done';
   job.result = {
     added: !!d.added, project: x.project, kind: x.kind, area: x.area, price: x.price, photos: x.photos.length, pin: x.lat != null,
     url: `https://malaianjiashouji.com/${explore.SLUG[x.area]}/${id}`,
+  };
+}
+
+// a search page: how many were new, and our page of each condo (homes) or the listing links (offices, shops)
+function finishMany(job, d) {
+  const byId = new Map(explore.get().items.map((x) => [x.id, x]));
+  const groups = new Map();
+  let added = 0, had = 0, missing = 0;
+  for (const it of d.items || []) {
+    const x = byId.get(hashOf(it.id));
+    if (!x) { missing++; continue; }
+    if (it.added) added++; else had++;
+    const k = x.area + '|' + x.project;
+    const g = groups.get(k) || { project: x.project, area: x.area, n: 0, rent: 0, sale: 0, com: x.com, pin: x.lat != null, links: [] };
+    g.n++; g[x.kind]++;
+    g.links.push({ kind: x.kind, price: x.price, beds: x.beds, url: `https://malaianjiashouji.com/${explore.SLUG[x.area]}/${x.id}` });
+    groups.set(k, g);
+  }
+  if (!groups.size) { job.state = 'error'; job.error = '读到了，但这些房源没能放进网站'; return; }
+  job.state = 'done';
+  job.result = {
+    mode: 'many', added, had, missing, pages: d.pages, skipped: d.skipped || [],
+    condos: [...groups.values()].map((g) => ({ ...g, url: g.com ? null : `https://malaianjiashouji.com/${explore.SLUG[g.area]}/${pslug(g.project)}` })),
   };
 }
 
@@ -46,11 +75,11 @@ function start(text) {
   for (const [k, j] of jobs) if (Date.now() - j.at > 30 * 60e3) jobs.delete(k);
   let out = '';
   const p = spawn(QD + '/venv/bin/python', [QD + '/add_listing.py', url, '--dir', DATA_DIR], { cwd: QD, stdio: ['ignore', 'pipe', 'ignore'] });
-  const timer = setTimeout(() => p.kill('SIGTERM'), 240e3);
+  const timer = setTimeout(() => p.kill('SIGTERM'), 600e3);   // a search reads up to 5 pages + 10 listing pages
   p.stdout.on('data', (b) => {
     out += b; if (out.length > 1e5) out = out.slice(-1e4);
-    const m = out.match(/\{"step": "(\w+)"\}\n(?![\s\S]*\{"step")/);   // the latest step line
-    if (m) job.step = m[1];
+    const m = out.match(/\{"step": "(\w+)", "i": (\d+), "n": (\d+)\}\n(?![\s\S]*\{"step")/);   // the latest step line
+    if (m) { job.step = m[1]; job.i = +m[2]; job.n = +m[3]; }
   });
   p.on('error', () => { clearTimeout(timer); finish(job, { error: '服务器上的收录程序启动不了' }); });
   p.on('close', () => {
@@ -66,7 +95,7 @@ function start(text) {
 function status(key) {
   const j = /^[0-9a-f]{16}$/.test(key) && jobs.get(key);
   if (!j) return null;
-  return { state: j.state, step: j.step, error: j.error, result: j.result, secs: Math.round((Date.now() - j.at) / 1000) };
+  return { state: j.state, step: j.step, i: j.i, n: j.n, error: j.error, result: j.result, secs: Math.round((Date.now() - j.at) / 1000) };
 }
 
 module.exports = { start, status, linkOf };
